@@ -3,6 +3,7 @@ setlocal
 chcp 65001 >nul
 set PYTHONUTF8=1
 cd /d "%~dp0"
+if not exist "my-opc-core\requirements.txt" goto thieu_thu_muc
 title Cai dat PCCC-QS-OPC
 set "PY="
 py -3 -c "import sys; sys.exit(sys.version_info < (3, 11))" >nul 2>nul && set "PY=py -3"
@@ -40,5 +41,13 @@ exit /b 1
 :loi
 echo.
 echo CO LOI. Chup man hinh nay gui cho Claude de xu ly.
+pause
+exit /b 1
+:thieu_thu_muc
+echo Khong thay thu muc my-opc-core nam canh file nay.
+echo Dang chay tai: "%CD%"
+echo Neu ban mo file ngay trong file ZIP: dong lai, bam chuot phai vao file ZIP,
+echo chon "Extract All...", roi mo thu muc vua giai nen va bam dup lai file nay.
+echo Khong chep rieng file .bat ra cho khac.
 pause
 exit /b 1
