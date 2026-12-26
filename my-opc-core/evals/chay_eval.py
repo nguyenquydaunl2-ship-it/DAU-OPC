@@ -5,6 +5,7 @@ Nếu máy có LibreOffice, bài 1, 2, 4 và 5 còn kiểm tra công thức tron
 """
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import io
 import os
@@ -12,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import ezdxf
@@ -320,7 +322,7 @@ def gt08(tam: Path) -> None:
     khung = "-1000,-1000,50000,20000"
     ra = menu("1", "3", "1", "Tầng 1", khung, "3", f'"{dc / "t1.dxf"}"', "Tầng 2", khung, "0")
     so("đếm hai tầng, không ghi đè nhau", len(list(dc.glob("kl-*.csv"))), 2)
-    boq = [f.name for f in sorted((da / "01_lam_viec").glob("*.xlsx"))] + ["boq.csv"]
+    boq = sorted(f.name for m in ("*.xlsx", "*.csv") for f in (da / "01_lam_viec").glob(m))
     ra = menu("1", "4", "1,2", str(boq.index("boq.csv") + 1), "9", "10", "99", "4", "77", "0")
     kq = next(iter(dc.glob("ket-qua-*.csv")), None)
     so("đối chiếu ra kết quả", kq is not None and sum(d["ket_qua"] == c.THIEU for d in c.doc_csv(kq)), 7)
@@ -348,21 +350,35 @@ def khoa_c3() -> None:
     so("chặn mẫu đã nhập giá", bool(quet(ten, b.getvalue())), True)
 
 
+BAI = {"1": gt01, "2": gt02, "3": gt03, "4": gt04, "5": gt05, "6": gt06, "7": gt07, "8": gt08, "C3": khoa_c3}
+KHONG_CAN_THU_MUC = ("3", "6", "C3")
+
+
+def chay_mot(ten: str) -> int:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+        BAI[ten](*(() if ten in KHONG_CAN_THU_MUC else (Path(t),)))
+    return 1 if loi else 0
+
+
+def chay_rieng(ten: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, __file__, "--bai", ten], capture_output=True, text=True, encoding="utf-8",
+                          env={**os.environ, "PYTHONUTF8": "1"})
+
+
 if __name__ == "__main__":
     c.utf8()
-    with tempfile.TemporaryDirectory() as t:
-        def thu_muc(ten: str) -> Path:
-            (Path(t) / ten).mkdir()
-            return Path(t) / ten
-
-        gt01(thu_muc("1"))
-        gt02(thu_muc("2"))
-        gt03()
-        gt04(thu_muc("4"))
-        gt05(thu_muc("5"))
-        gt06()
-        gt07(thu_muc("7"))
-        gt08(thu_muc("8"))
-    khoa_c3()
-    print(f"KẾT QUẢ: {'TẤT CẢ ĐẠT' if not loi else f'{loi} MỤC TRƯỢT'}")
-    raise SystemExit(1 if loi else 0)
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--bai", choices=BAI, help="chỉ chạy một bài")
+    a = p.parse_args()
+    if a.bai:
+        raise SystemExit(chay_mot(a.bai))
+    # Các bài độc lập với nhau nên chạy song song, mỗi bài một tiến trình.
+    truot = []
+    with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as nhom:
+        for ten, kq in zip(BAI, nhom.map(chay_rieng, BAI)):
+            print(kq.stdout, end="", flush=True)
+            if kq.returncode:
+                truot.append(ten)
+                print(kq.stderr, end="")
+    print(f"KẾT QUẢ: {'TẤT CẢ ĐẠT' if not truot else 'TRƯỢT BÀI ' + ', '.join(truot)}")
+    raise SystemExit(1 if truot else 0)
