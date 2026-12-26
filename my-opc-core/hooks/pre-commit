@@ -1,0 +1,5 @@
+#!/bin/sh
+# Bật một lần: git config core.hooksPath my-opc-core/hooks
+PY=python
+command -v python >/dev/null 2>&1 || PY=python3
+exec "$PY" my-opc-core/tools/kiem_tra_kho.py

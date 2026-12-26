@@ -1,0 +1,46 @@
+# Dữ liệu dự án (C2) KHÔNG BAO GIỜ vào Git
+projects/
+projects*/
+
+# Bản vẽ, hồ sơ, bảng tính: chặn hết, chỉ mở cho biểu mẫu trống trong Core
+*.dwg
+*.dxf
+*.rvt
+*.rfa
+*.ifc
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.xlsm
+*.xlsb
+*.zip
+*.rar
+*.7z
+!my-opc-core/templates/*.xlsx
+
+# Bản sao lưu và tệp tạm
+*_BAK*
+*.bak
+~$*
+*.dwl
+*.dwl2
+
+# C3: giá, tài chính, hợp đồng
+*don-gia*
+*don_gia*
+*bao-gia*
+*bao_gia*
+*hop-dong*
+*hop_dong*
+C3/
+
+# Hệ thống
+__pycache__/
+*.pyc
+.venv/
+.env*
+.obsidian/workspace*
+.DS_Store
+Thumbs.db

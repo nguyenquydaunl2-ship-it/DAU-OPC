@@ -1,0 +1,7 @@
+loai,ten,ma,quy_cach,he_so
+block,SPK_DOWN,CCN-SPK,K5.6 hướng xuống,
+layer,ONG-DN100,CCN-ONG,DN100,
+layer,ONG-DN50,CCN-ONG,DN50,
+block,DB_KHOI,BC-DBK,Địa chỉ,
+block,NUT_AN,BC-NAN,Địa chỉ,
+block,HONG_NUOC,CCN-HNV,DN50,

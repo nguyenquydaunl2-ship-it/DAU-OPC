@@ -1,0 +1,40 @@
+# PHIẾU VIỆC - lưu tại projects/<mã>/, không lưu trong Core
+id: TASK-0001
+tieu_de: ""
+du_an: ""                # mã dự án, không ghi tên khách hàng
+owner: qs                # đúng 1 trong: brain | fp | qs | check
+phoi_hop: []
+cap_tham_quyen: L0       # L0 | L1 | L2 | L3
+muc_bao_mat: C2          # C0 | C1 | C2 (gặp C3 thì dừng)
+trang_thai: moi          # moi | dang_lam | cho_rfi | cho_duyet | xong
+ngay_tao: YYYY-MM-DD
+han: YYYY-MM-DD
+
+muc_tieu: ""
+pham_vi:
+  he: []                 # Chữa cháy nước | Báo cháy tự động | Đèn sự cố & EXIT | Hút khói & cấp bù
+  khu_vuc: []
+  ngoai_pham_vi: []
+
+dau_vao:
+  - tep: ""
+    phien_ban: ""
+    ngay_phat_hanh: YYYY-MM-DD
+
+tieu_chuan_vien_dan: []  # số hiệu đủ năm, đã qua kiem_tra_hieu_luc.py
+dau_ra: []
+tieu_chi_hoan_thanh: []
+
+kiem_tra_tat_dinh:       # check điền
+  - lenh: ""
+    ket_qua: ""
+
+sao_luu:                 # bắt buộc nếu ghi file chính
+  can_ghi_file_chinh: false
+  ban_bak: ""
+
+rfi: []
+phe_duyet:               # chỉ chủ OPC điền
+  quyet_dinh: ""         # duyet | sua_lai | tu_choi
+  ngay: ""
+  ghi_chu: ""

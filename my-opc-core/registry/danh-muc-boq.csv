@@ -1,0 +1,77 @@
+ma,he,loai,ten,don_vi,kem_theo,muc,co_so_tinh
+CCN-ONG,Chữa cháy nước,chinh,Ống thép chữa cháy,m,,,Đo theo tuyến; tách theo DN và kiểu nối
+CCN-SPK,Chữa cháy nước,chinh,Đầu phun sprinkler,cái,,,Đếm ký hiệu; tách theo kiểu lắp/nhiệt độ/hệ số K
+CCN-HNV,Chữa cháy nước,chinh,Tủ họng nước vách tường trọn bộ,bộ,,,Đếm ký hiệu; ghi rõ thành phần của bộ
+CCN-BOM,Chữa cháy nước,chinh,Máy bơm chữa cháy (chính/dự phòng/bù áp),cái,,,Đếm theo sơ đồ nguyên lý trạm bơm
+CCN-TDK,Chữa cháy nước,chinh,Tủ điều khiển bơm chữa cháy,tủ,,,Theo sơ đồ nguyên lý điện
+CCN-VBD,Chữa cháy nước,chinh,Van báo động (alarm valve) trọn bộ,bộ,,,Theo sơ đồ nguyên lý
+CCN-TTN,Chữa cháy nước,chinh,Trụ nước/trụ tiếp nước chữa cháy,cái,,,Đếm trên tổng mặt bằng
+CCN-BCC,Chữa cháy nước,chinh,Bình chữa cháy xách tay/xe đẩy,bình,,,Đếm ký hiệu; tách theo loại và khối lượng chất
+CCN-CON,Chữa cháy nước,phu,Côn thu,cái,CCN-ONG,bat_buoc,Đếm tại mỗi vị trí đổi DN trên tuyến
+CCN-TEE,Chữa cháy nước,phu,Tê (đều/thu),cái,CCN-ONG,bat_buoc,Đếm tại mỗi nhánh rẽ
+CCN-CO,Chữa cháy nước,phu,Co/cút 90° và 45°,cái,CCN-ONG,bat_buoc,Đếm tại mỗi điểm đổi hướng kể cả ống đứng
+CCN-KNO,Chữa cháy nước,phu,Khớp nối (rãnh/ren/rắc co),bộ,CCN-ONG,bat_buoc,Theo chiều dài cây ống và số phụ kiện; hàn thì loại trừ có lý do
+CCN-BIC,Chữa cháy nước,phu,Mặt bích kèm bu lông và gioăng,bộ,CCN-BOM|CCN-VBD,bat_buoc,Theo số đầu nối bích của bơm/van/thiết bị
+CCN-VCH,Chữa cháy nước,phu,Van chặn (cổng/bướm) có tín hiệu giám sát,cái,CCN-ONG|CCN-BOM,bat_buoc,Đếm theo sơ đồ nguyên lý
+CCN-VMC,Chữa cháy nước,phu,Van một chiều,cái,CCN-BOM,bat_buoc,Theo sơ đồ nguyên lý trạm bơm
+CCN-VXK,Chữa cháy nước,phu,Van xả khí,cái,CCN-ONG,tuy_dieu_kien,Điểm cao nhất của tuyến theo thiết kế
+CCN-VXA,Chữa cháy nước,phu,Van xả đáy/cụm thử nghiệm cuối tuyến,bộ,CCN-SPK,bat_buoc,Theo từng tầng/khu vực trong thiết kế
+CCN-CTD,Chữa cháy nước,phu,Công tắc dòng chảy,cái,CCN-SPK,tuy_dieu_kien,Theo sơ đồ nguyên lý; đối chiếu với module bên báo cháy
+CCN-KNM,Chữa cháy nước,phu,Khớp nối mềm chống rung,cái,CCN-BOM,bat_buoc,Đầu hút và đầu đẩy của bơm theo nguyên lý
+CCN-YLO,Chữa cháy nước,phu,Y lọc/rọ hút,cái,CCN-BOM,tuy_dieu_kien,Theo sơ đồ nguyên lý đường hút
+CCN-DHA,Chữa cháy nước,phu,Đồng hồ áp lực kèm van khóa,bộ,CCN-BOM|CCN-VBD,bat_buoc,Theo sơ đồ nguyên lý
+CCN-CTA,Chữa cháy nước,phu,Công tắc áp lực,cái,CCN-BOM,bat_buoc,Theo số bơm và nguyên lý điều khiển
+CCN-BTA,Chữa cháy nước,phu,Bình tích áp,cái,CCN-BOM,tuy_dieu_kien,Theo sơ đồ nguyên lý trạm bơm
+CCN-OMS,Chữa cháy nước,phu,Ống mềm nối đầu phun và nắp che,bộ,CCN-SPK,tuy_dieu_kien,Khu vực có trần giả
+CCN-TYT,Chữa cháy nước,phu,Ty treo kèm tắc kê và đai ốc,bộ,CCN-ONG,bat_buoc,Theo bước treo của từng DN trong thiết kế
+CCN-GDO,Chữa cháy nước,phu,Giá đỡ/cùm ống/giằng chống rung,bộ,CCN-ONG,bat_buoc,Theo bước đỡ và chi tiết điển hình
+CCN-SON,Chữa cháy nước,phu,Sơn ống và dán nhãn hướng dòng chảy,m²,CCN-ONG,bat_buoc,Diện tích mặt ngoài ống theo DN
+CCN-LOT,Chữa cháy nước,phu,Ống lồng xuyên tường/sàn và chèn bịt chống cháy,vị trí,CCN-ONG,bat_buoc,Đếm vị trí xuyên kết cấu ngăn cháy
+CCN-DAO,Chữa cháy nước,phu,Đào đắp và hoàn trả mặt bằng cho ống ngầm,m³,CCN-TTN,tuy_dieu_kien,Chiều dài ống ngầm nhân mặt cắt rãnh
+CCN-CAP,Chữa cháy nước,phu,Cáp nguồn/điều khiển chống cháy cho trạm bơm,m,CCN-BOM|CCN-TDK,bat_buoc,Đo theo tuyến; ghi ranh giới với gói điện
+CCN-NCL,Chữa cháy nước,nhan_cong,Nhân công lắp đặt hệ chữa cháy nước,hệ,CCN-ONG|CCN-SPK|CCN-BOM|CCN-HNV,bat_buoc,Ghi rõ đã gồm trong đơn vị công tác hay tách riêng
+CCN-THU,Chữa cháy nước,nhan_cong,Thử áp và súc xả đường ống,hệ,CCN-ONG,bat_buoc,Theo phân đoạn thử áp
+CCN-CHT,Chữa cháy nước,nhan_cong,Chạy thử và hiệu chỉnh trạm bơm,hệ,CCN-BOM,bat_buoc,Theo số trạm bơm
+BC-TTT,Báo cháy tự động,chinh,Tủ trung tâm báo cháy,tủ,,,Theo sơ đồ nguyên lý
+BC-DBK,Báo cháy tự động,chinh,Đầu báo khói,cái,,,Đếm ký hiệu; tách địa chỉ/thường
+BC-DBN,Báo cháy tự động,chinh,Đầu báo nhiệt,cái,,,Đếm ký hiệu
+BC-DBT,Báo cháy tự động,chinh,Đầu báo tia chiếu (beam),bộ,,,Đếm theo bộ phát-thu hoặc phát-phản xạ
+BC-NAN,Báo cháy tự động,chinh,Nút ấn báo cháy,cái,,,Đếm ký hiệu
+BC-CHD,Báo cháy tự động,chinh,Chuông/còi/đèn báo cháy,cái,,,Đếm ký hiệu; nếu là tổ hợp thì ghi rõ thành phần
+BC-MOD,Báo cháy tự động,chinh,Module giám sát/điều khiển,cái,,,Đếm theo sơ đồ nguyên lý và bảng liên động
+BC-DAY,Báo cháy tự động,chinh,Dây tín hiệu/cáp chống cháy,m,,,Đo theo tuyến cộng đoạn đứng; tách theo tiết diện
+BC-ONG,Báo cháy tự động,phu,Ống luồn dây,m,BC-DAY,bat_buoc,Theo tuyến dây; tách nổi/âm
+BC-PKO,Báo cháy tự động,phu,Phụ kiện ống luồn (nối/co/kẹp),bộ,BC-DAY,bat_buoc,Theo chiều dài và chi tiết điển hình
+BC-HNO,Báo cháy tự động,phu,Hộp nối/hộp kỹ thuật,cái,BC-DAY,bat_buoc,Đếm điểm rẽ nhánh và hộp trục đứng
+BC-DEB,Báo cháy tự động,phu,Đế đầu báo,cái,BC-DBK|BC-DBN,bat_buoc,Bằng số đầu báo nếu đế bán rời
+BC-DCT,Báo cháy tự động,phu,Điện trở cuối đường dây,cái,BC-TTT,tuy_dieu_kien,Theo số kênh/mạch cần giám sát cuối tuyến
+BC-ACQ,Báo cháy tự động,phu,Ắc quy dự phòng cho tủ trung tâm,bộ,BC-TTT,bat_buoc,Theo bảng tính dung lượng
+BC-NGU,Báo cháy tự động,phu,Cáp nguồn và tiếp địa cho tủ,m,BC-TTT,bat_buoc,Đo theo tuyến; ghi ranh giới với gói điện
+BC-CHB,Báo cháy tự động,phu,Chèn bịt chống cháy vị trí xuyên kết cấu,vị trí,BC-DAY,bat_buoc,Đếm vị trí xuyên kết cấu ngăn cháy
+BC-LDG,Báo cháy tự động,phu,Dây và đấu nối liên động (bơm/quạt/thang/cửa),bộ,BC-MOD,bat_buoc,Theo bảng liên động
+BC-NCL,Báo cháy tự động,nhan_cong,Nhân công lắp đặt hệ báo cháy,hệ,BC-TTT|BC-DBK|BC-DBN|BC-DAY,bat_buoc,Ghi rõ đã gồm hay tách riêng
+BC-CHT,Báo cháy tự động,nhan_cong,Lập trình đo kiểm và chạy thử liên động,hệ,BC-TTT,bat_buoc,Theo số tủ trung tâm
+DSC-DEN,Đèn sự cố & EXIT,chinh,Đèn chiếu sáng sự cố,cái,,,Đếm ký hiệu
+DSC-EXI,Đèn sự cố & EXIT,chinh,Đèn EXIT/biển chỉ hướng thoát nạn,cái,,,Đếm ký hiệu; tách 1 mặt/2 mặt và hướng mũi tên
+DSC-DAY,Đèn sự cố & EXIT,chinh,Dây/cáp cấp nguồn đèn sự cố,m,,,Đo theo tuyến cộng đoạn đứng
+DSC-ONG,Đèn sự cố & EXIT,phu,Ống luồn dây và phụ kiện,m,DSC-DAY,bat_buoc,Theo tuyến dây
+DSC-HNO,Đèn sự cố & EXIT,phu,Hộp nối/ổ cắm chờ,cái,DSC-DEN|DSC-EXI,bat_buoc,Theo số đèn và điểm rẽ
+DSC-APT,Đèn sự cố & EXIT,phu,Áp tô mát mạch đèn sự cố,cái,DSC-DAY,bat_buoc,Theo sơ đồ nguyên lý
+DSC-TRE,Đèn sự cố & EXIT,phu,Phụ kiện treo đèn EXIT,bộ,DSC-EXI,tuy_dieu_kien,Với đèn treo trần
+DSC-NCL,Đèn sự cố & EXIT,nhan_cong,Nhân công lắp đặt đèn sự cố và EXIT,hệ,DSC-DEN|DSC-EXI,bat_buoc,Ghi rõ đã gồm hay tách riêng
+DSC-CHT,Đèn sự cố & EXIT,nhan_cong,Đo độ rọi và thử thời gian duy trì pin,hệ,DSC-DEN|DSC-EXI,bat_buoc,Theo khu vực thử
+HK-QUA,Hút khói & cấp bù,chinh,Quạt hút khói/quạt cấp khí,cái,,,Theo bảng thiết bị và sơ đồ nguyên lý
+HK-ONG,Hút khói & cấp bù,chinh,Ống gió hút khói/cấp bù,m²,,,Diện tích khai triển theo cỡ ống
+HK-CUA,Hút khói & cấp bù,chinh,Miệng gió/cửa hút khói,cái,,,Đếm ký hiệu; tách theo kích thước
+HK-VAN,Hút khói & cấp bù,chinh,Van ngăn cháy/van khói kèm động cơ,cái,,,Đếm ký hiệu và đối chiếu bảng liên động
+HK-TDK,Hút khói & cấp bù,chinh,Tủ điều khiển quạt,tủ,,,Theo sơ đồ nguyên lý điện
+HK-PKO,Hút khói & cấp bù,phu,Phụ kiện ống gió (co/tê/côn/chân rẽ),m²,HK-ONG,bat_buoc,Diện tích khai triển từng phụ kiện
+HK-BAO,Hút khói & cấp bù,phu,Bọc chống cháy ống gió,m²,HK-ONG,tuy_dieu_kien,Theo giới hạn chịu lửa thiết kế yêu cầu
+HK-BIC,Hút khói & cấp bù,phu,Mặt bích gioăng chịu nhiệt và keo,bộ,HK-ONG,bat_buoc,Theo số mối nối
+HK-GDO,Hút khói & cấp bù,phu,Ty treo và giá đỡ ống gió,bộ,HK-ONG,bat_buoc,Theo bước treo và chi tiết điển hình
+HK-KNM,Hút khói & cấp bù,phu,Khớp nối mềm chịu nhiệt,cái,HK-QUA,bat_buoc,Đầu hút và đầu đẩy của quạt
+HK-GCR,Hút khói & cấp bù,phu,Giảm chấn và bệ quạt,bộ,HK-QUA,bat_buoc,Theo số quạt
+HK-CAP,Hút khói & cấp bù,phu,Cáp nguồn/điều khiển chống cháy cho quạt và van,m,HK-QUA|HK-VAN,bat_buoc,Đo theo tuyến; ghi ranh giới với gói điện
+HK-CHB,Hút khói & cấp bù,phu,Chèn bịt chống cháy vị trí xuyên kết cấu,vị trí,HK-ONG,bat_buoc,Đếm vị trí xuyên kết cấu ngăn cháy
+HK-NCL,Hút khói & cấp bù,nhan_cong,Nhân công lắp đặt hệ hút khói và cấp bù,hệ,HK-QUA|HK-ONG,bat_buoc,Ghi rõ đã gồm hay tách riêng
+HK-CHT,Hút khói & cấp bù,nhan_cong,Đo lưu lượng cân chỉnh và chạy thử liên động,hệ,HK-QUA,bat_buoc,Theo số hệ quạt
