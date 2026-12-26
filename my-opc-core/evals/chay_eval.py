@@ -1,7 +1,7 @@
-"""Chạy 3 bài kiểm thử chuẩn: python my-opc-core/evals/chay_eval.py
+"""Chạy 4 bài kiểm thử chuẩn: python my-opc-core/evals/chay_eval.py
 
 Dữ liệu hoàn toàn giả định (C0). Đáp án nằm trong dap-an.csv của từng bài.
-Nếu máy có LibreOffice, bài 1 và 2 còn kiểm tra công thức trong mẫu Excel cho cùng kết quả.
+Nếu máy có LibreOffice, bài 1, 2 và 4 còn kiểm tra công thức trong mẫu Excel cho cùng kết quả.
 """
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ sys.path.insert(0, str(DAY.parent / "tools"))
 import chung as c  # noqa: E402
 from dem_dxf import ap_anh_xa, dem  # noqa: E402
 from doi_chieu import doc_boq, doi_chieu, tim_sot  # noqa: E402
+import ra_soat_fp as fp  # noqa: E402
 from kiem_tra_kho import quet  # noqa: E402
 from kiem_tra_hieu_luc import vien_dan, xet_bai_hoc, xet_van_ban  # noqa: E402
 
@@ -65,12 +66,20 @@ def ve_dxf(f: Path) -> None:
     doc.saveas(f)
 
 
-def excel_tinh(ban_ve: list[dict], boq: list[dict], tam: Path):
-    """Điền dữ liệu vào mẫu, cho LibreOffice tính, trả về workbook kết quả."""
+def tinh_lai(vao: Path, tam: Path) -> Path | None:
+    """Cho LibreOffice tính lại công thức. Trả None nếu máy không có LibreOffice."""
     soffice = shutil.which("soffice")
     if not soffice:
         print("  [BỎ QUA] Không có LibreOffice để kiểm tra công thức Excel")
         return None
+    ra = tam / "ra"
+    subprocess.run([soffice, f"-env:UserInstallation={(tam / 'lo').as_uri()}", "--headless", "--convert-to", "xlsx",
+                    "--outdir", str(ra), str(vao)], check=True, capture_output=True, timeout=180)
+    return ra / vao.name
+
+
+def excel_tinh(ban_ve: list[dict], boq: list[dict], tam: Path):
+    """Điền dữ liệu vào mẫu, cho LibreOffice tính, trả về workbook kết quả."""
     wb = openpyxl.load_workbook(DAY.parent / "templates" / "checklist-boq-pccc.xlsx")
     ws = wb["BOQ"]
     cot = {o.value: o.column for o in ws[4]}
@@ -84,11 +93,9 @@ def excel_tinh(ban_ve: list[dict], boq: list[dict], tam: Path):
                        ("Đơn vị", d["don_vi"]), ("KL bản vẽ", c.doc_so(d["bv"], "")),
                        ("% dự phòng", c.doc_so(d.get("du_phong"), "")), ("KL BOQ", c.doc_so(d["khoi_luong"], ""))]:
             ws.cell(r, cot[ten]).value = v
-    vao, ra = tam / "vao.xlsx", tam / "ra"
+    vao = tam / "vao.xlsx"
     wb.save(vao)
-    subprocess.run([soffice, f"-env:UserInstallation={(tam / 'lo').as_uri()}", "--headless", "--convert-to", "xlsx",
-                    "--outdir", str(ra), str(vao)], check=True, capture_output=True, timeout=180)
-    return ra / "vao.xlsx"
+    return tinh_lai(vao, tam)
 
 
 def gt01(tam: Path) -> None:
@@ -142,6 +149,74 @@ def gt03() -> None:
         so(k, kq.get(k), v)
 
 
+def gt04(tam: Path) -> None:
+    print("GT-04 Kiểm phiếu rà soát kỹ thuật và thông số lệch (tiêu chuẩn giả định)")
+    wb = openpyxl.load_workbook(DAY.parent / "templates" / "ra-soat-ky-thuat-pccc.xlsx")
+    hd = wb["HUONG_DAN"]
+    dong_nhom = {hd.cell(r, 1).value: r for r in range(10, 20)}
+    for ten, r in dong_nhom.items():
+        if ten in ("Chung", "Báo cháy tự động", "Đèn sự cố & EXIT", "Hút khói & cấp bù", "Điện & liên động",
+                   "Yêu cầu nghiệm thu"):
+            hd.cell(r, 2).value, hd.cell(r, 3).value = "Không", "Ngoài gói thử"
+
+    def dien(ws, cot: dict, tep: str) -> None:
+        o_dau = {cot[o.value]: o.column for o in ws[4] if o.value in cot}
+        dong = {ws.cell(r, 1).value: r for r in range(5, ws.max_row + 1)}
+        for d in c.doc_csv(DAY / "GT-04" / tep):
+            for k, v in d.items():
+                if k == "ma":
+                    continue
+                try:
+                    v = float(v)
+                except ValueError:
+                    v = v or None
+                ws.cell(dong[d["ma"]], o_dau[k]).value = v
+
+    dien(wb["RA_SOAT"], fp.COT_RS, "ra-soat.csv")
+    dien(wb["THONG_SO"], fp.COT_TS, "thong-so.csv")
+    f = tam / "phieu.xlsx"
+    wb.save(f)
+    ngay = dt.date(2026, 12, 26)
+    muc = dict(so_hieu="TCVN 0001:2020", loai="tcvn", trang_thai="con_hieu_luc", hieu_luc_tu="", van_ban_lien_quan="",
+               doi_chieu_ban_goc="2026-12-01", ra_lai="2027-12-01", ghi_chu="")
+    kq = fp.ra_soat(f, {muc["so_hieu"]: muc}, ngay)
+    thuc = {d["ma"]: d["kiem"] for d in kq["ra_soat"] + kq["thong_so"]}
+    da = {d["ma"]: d["ket_qua"] for d in c.doc_csv(DAY / "GT-04/dap-an.csv")}
+    for k, v in da.items():
+        so(k, thuc.get(k), v)
+    so("kết luận chung", kq["ket_luan"], fp.KL_CHUA_DAT)
+
+    x = tinh_lai(f, tam)
+    if x:
+        kx = openpyxl.load_workbook(x, data_only=True)
+        ex = {r[0]: r[14] for r in kx["RA_SOAT"].iter_rows(min_row=5, values_only=True) if r[0]}
+        ex |= {r[0]: r[9] for r in kx["THONG_SO"].iter_rows(min_row=5, values_only=True) if r[0]}
+        so("công thức Excel cho cùng kết quả ở mọi dòng", ex, thuc)
+        so("kết luận Excel", ket_luan_excel(kx), fp.KL_CHUA_DAT)
+
+    # Phiếu sạch: đạt khi văn bản dùng được, bị chặn khi chưa đối chiếu bản gốc.
+    ws, wt = wb["RA_SOAT"], wb["THONG_SO"]
+    for r in range(5, ws.max_row + 1):
+        if ws.cell(r, 2).value == "Chữa cháy nước":
+            for cot, v in zip(range(6, 15), ["TCVN 0001:2020", "Điều X", None, None, None, fp.DAT, "CC-101", None, None]):
+                ws.cell(r, cot).value = v
+    for r in range(5, wt.max_row + 1):
+        for cot in range(5, 10):
+            wt.cell(r, cot).value = None
+    f2 = tam / "sach.xlsx"
+    wb.save(f2)
+    so("phiếu sạch thì đạt", fp.ra_soat(f2, {muc["so_hieu"]: muc}, ngay)["ket_luan"], fp.KL_DAT)
+    chua = dict(muc, doi_chieu_ban_goc="")
+    so("văn bản chưa đối chiếu thì chặn", fp.ra_soat(f2, {muc["so_hieu"]: chua}, ngay)["ket_luan"], fp.KL_CHUA_DU)
+    x = tinh_lai(f2, tam)
+    if x:
+        so("kết luận Excel của phiếu sạch", ket_luan_excel(openpyxl.load_workbook(x, data_only=True)), fp.KL_DAT)
+
+
+def ket_luan_excel(wb) -> str:
+    return next(r[1] for r in wb["TONG_HOP"].iter_rows(values_only=True) if r[0] == "Kết luận")
+
+
 def khoa_c3() -> None:
     print("Khóa C3: chặn đơn giá và tệp dự án trước khi commit")
     # Ghép chuỗi để chính tệp này không bị bộ quét chặn.
@@ -164,7 +239,7 @@ def khoa_c3() -> None:
 if __name__ == "__main__":
     c.utf8()
     with tempfile.TemporaryDirectory() as t:
-        for i, bai in enumerate((gt01, gt02)):
+        for i, bai in enumerate((gt01, gt02, gt04)):
             (Path(t) / str(i)).mkdir()
             bai(Path(t) / str(i))
     gt03()

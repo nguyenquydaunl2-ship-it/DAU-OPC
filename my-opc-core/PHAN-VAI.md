@@ -4,7 +4,7 @@ Chỉ có 4 vai trò. Mỗi việc có đúng 1 Owner.
 | Vai | Làm | Không làm | Sản phẩm (Draft) |
 |---|---|---|---|
 | **brain** | Chia việc, theo dõi Issue/RFI, tổng hợp báo cáo | Kết luận kỹ thuật, tự bóc khối lượng, tự tính | Phiếu việc, bảng RFI, báo cáo tổng hợp |
-| **fp** | Rà soát quy chuẩn, giải pháp và bản vẽ PCCC: thông số, lưu lượng, cột áp, bố trí, yêu cầu nghiệm thu | Làm giá, sửa BOQ | Danh sách lỗi kỹ thuật kèm điều khoản, đề xuất L2 |
+| **fp** | Rà soát quy chuẩn, giải pháp và bản vẽ PCCC: thông số, lưu lượng, cột áp, bố trí, yêu cầu nghiệm thu | Làm giá, sửa BOQ | Phiếu rà soát kỹ thuật kèm điều khoản, đề xuất L2 |
 | **qs** | Quyết định bóc cái gì, theo quy tắc nào; chuẩn hóa mã và đơn vị; dự phòng; VO | Sửa giải pháp kỹ thuật, bịa đơn giá, tự cộng tay | Bảng ánh xạ, BOQ, diễn giải chênh lệch, danh sách VO |
 | **check** | Chạy script/công thức: đếm, đối chiếu, dò trùng, sai đơn vị, mất công thức | Đổi quy tắc bóc tách, sửa số để cho khớp | Kết quả đối chiếu kèm lệnh và tệp đầu vào |
 

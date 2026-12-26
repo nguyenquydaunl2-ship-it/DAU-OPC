@@ -44,16 +44,25 @@ Obsidian: chọn *Open folder as vault* rồi trỏ vào `my-opc-core/`.
    ```
 6. Ghi điểm chưa rõ vào sheet `RFI`, trình chủ OPC duyệt.
 
+## Quy trình rà soát kỹ thuật (fp)
+1. Copy `templates/ra-soat-ky-thuat-pccc.xlsx` sang `01_lam_viec/` của dự án, chọn hệ trong phạm vi.
+2. Điền theo `roles/fp/quy-tac-ra-soat.md`, trị số yêu cầu lấy từ bản gốc của văn bản.
+3. Kiểm phiếu và hiệu lực văn bản:
+   ```bash
+   python my-opc-core/tools/ra_soat_fp.py ../projects/DA001/01_lam_viec/ra-soat-ky-thuat-pccc.xlsx --xuat ../projects/DA001/04_draft/ton-tai.csv
+   ```
+
 ## Công cụ
 | Tệp | Việc |
 |---|---|
 | `tools/dem_dxf.py` | Đếm block, đo chiều dài theo layer (hiểu block động, block lồng) |
 | `tools/doi_chieu.py` | Thiếu, trùng, sai đơn vị, lệch; vật tư phụ sót; công thức bị gõ đè |
+| `tools/ra_soat_fp.py` | Kiểm phiếu rà soát kỹ thuật, thông số lệch giữa tài liệu, văn bản làm căn cứ |
 | `tools/kiem_tra_hieu_luc.py` | Viện dẫn hết hiệu lực, bài học quá hạn |
 | `tools/sao_luu.py` | Sao lưu `{TenDuAn}_{YYYYMMDD}_{HHMM}_BAK` có kiểm tra khớp |
 | `tools/tao_du_an.py` | Tạo thư mục dự án ngoài Git |
 | `tools/kiem_tra_kho.py` | Chặn tệp dự án và đơn giá trước khi commit |
-| `tools/tao_checklist.py` | Tạo lại mẫu Excel sau khi sửa danh mục |
+| `tools/tao_checklist.py`, `tools/tao_ra_soat_fp.py` | Tạo lại mẫu Excel sau khi sửa danh mục |
 
 ## Giới hạn cần biết
 - Chiều dài đo từ nét vẽ 2D: chưa gồm ống đứng, đoạn lên xuống. Bổ sung từ sơ đồ không gian.

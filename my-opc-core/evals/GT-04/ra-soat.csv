@@ -1,0 +1,14 @@
+ma,van_ban,dieu,so_sanh,yeu_cau,thuc_te,ket_luan,bang_chung,xu_ly,rfi
+CC-01,TCVN 0001:2020,Bảng X1,,,,ĐẠT,Thuyết minh trang 5,,
+CC-02,TCVN 0001:2020,Bảng X2,≥,10,12,ĐẠT,Bảng tính mục 2,,
+CC-03,TCVN 0001:2020,Điều X3,≤,4,4.5,ĐẠT,CC-101 trục A-B,,
+CC-04,TCVN 0001:2020,,,,,ĐẠT,CC-201,,
+CC-06,TCVN 0001:2020,Điều X6,,,,KHÔNG ĐẠT,CC-101 phòng kho,,
+CC-07,TCVN 0001:2020,Điều X7,≥,2,1,KHÔNG ĐẠT,CC-102,Đề xuất thêm 1 họng (L2),
+CC-08,TCVN 0001:2020,Điều X8,≥,100,,ĐẠT,Bảng tính,,
+CC-09,,,,,,CHƯA ĐỦ SỐ LIỆU,,,
+CC-10,,,,,,CHƯA ĐỦ SỐ LIỆU,,,RFI-01
+CC-11,,,,,,KHÔNG ÁP DỤNG,,,
+CC-12,,,,,,KHÔNG ÁP DỤNG,,Không có trong phạm vi gói,
+CC-14,Nội bộ,,,,,ĐẠT,CC-101 và bảng ký hiệu,,
+CC-13,,,,,,Tạm được,,,

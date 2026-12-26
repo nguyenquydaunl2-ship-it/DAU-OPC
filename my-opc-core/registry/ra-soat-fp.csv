@@ -1,0 +1,56 @@
+ma,nhom,muc,noi_dung,can_tra,xem_o_dau
+CH-01,Chung,A,Hồ sơ đủ thành phần và cùng một phiên bản giữa bản vẽ/thuyết minh/bảng tính,105/2025/NĐ-CP,Danh mục bản vẽ
+CH-02,Chung,A,Mọi văn bản viện dẫn còn hiệu lực và ghi đủ số hiệu kèm năm,Nội bộ,Thuyết minh; ghi chú chung
+CH-03,Chung,A,Quy mô nhất quán: diện tích/khối tích/số tầng/chiều cao PCCC,QCVN 06:2022/BXD,Kiến trúc; thuyết minh
+CH-04,Chung,A,Hạng nguy hiểm cháy nổ và bậc chịu lửa đã xác định và dùng chung cho mọi hệ,QCVN 06:2022/BXD,Thuyết minh; kết cấu
+CH-05,Chung,A,Danh mục hệ thống phải trang bị khớp quy mô và công năng,QCVN 10:2025/BCA,Thuyết minh
+CH-06,Chung,A,Các kết luận nới lỏng nhờ chữa cháy tự động đã được liệt kê và còn đúng,QCVN 06:2022/BXD,Thuyết minh
+CH-07,Chung,B,Ký hiệu trên mặt bằng khớp bảng ký hiệu và khung tên đủ thông tin,Nội bộ,Tất cả bản vẽ
+CC-01,Chữa cháy nước,A,Nhóm nguy cơ phát sinh cháy và thông số thiết kế chọn đúng theo hàng hóa và chiều cao xếp,TCVN 7336:2021,Thuyết minh; bảng tính
+CC-02,Chữa cháy nước,A,Cường độ phun và diện tích tính toán đạt yêu cầu,TCVN 7336:2021,Bảng tính thủy lực
+CC-03,Chữa cháy nước,A,Khoảng cách giữa các đầu phun và tới tường nằm trong giới hạn,TCVN 7336:2021,Mặt bằng sprinkler
+CC-04,Chữa cháy nước,A,Khoảng cách đầu phun tới trần/mái và tới vật cản đạt yêu cầu,TCVN 7336:2021,Mặt cắt; chi tiết lắp đặt
+CC-05,Chữa cháy nước,A,Loại đầu phun/hệ số K/nhiệt độ tác động phù hợp vị trí lắp,TCVN 7336:2021,Mặt bằng; thống kê thiết bị
+CC-06,Chữa cháy nước,A,Không bỏ sót khu vực cần bảo vệ; vùng không lắp có căn cứ,TCVN 7336:2021; QCVN 10:2025/BCA,Mặt bằng sprinkler; trần
+CC-07,Chữa cháy nước,A,Họng nước vách tường: số tia phun tới mỗi điểm và bán kính phục vụ,QCVN 10:2025/BCA; TCVN 7336:2021,Mặt bằng họng nước
+CC-08,Chữa cháy nước,A,Lưu lượng bơm không nhỏ hơn tổng lưu lượng các hệ hoạt động đồng thời,TCVN 7336:2021; QCVN 02:2020/BCA,Bảng tính; nguyên lý trạm bơm
+CC-09,Chữa cháy nước,A,Cột áp bơm đủ cho điểm bất lợi nhất gồm cao độ/tổn thất/áp lực đầu ra,TCVN 7336:2021; QCVN 02:2020/BCA,Bảng tính thủy lực; sơ đồ không gian
+CC-10,Chữa cháy nước,A,Thể tích nước chữa cháy hữu ích đủ cho thời gian yêu cầu,TCVN 7336:2021; QCVN 10:2025/BCA,Bảng tính; bản vẽ bể
+CC-11,Chữa cháy nước,A,Bơm dự phòng/bơm bù áp/nguồn cấp và chế độ khởi động,QCVN 02:2020/BCA,Nguyên lý trạm bơm; nguyên lý điện
+CC-12,Chữa cháy nước,B,Van chặn/van một chiều/van báo động/công tắc dòng chảy đủ và đúng vị trí,TCVN 7336:2021,Nguyên lý; sơ đồ không gian
+CC-13,Chữa cháy nước,B,DN ống khớp giữa mặt bằng/sơ đồ không gian/bảng tính,TCVN 7336:2021,Mặt bằng; sơ đồ không gian
+CC-14,Chữa cháy nước,B,Loại/số lượng/khoảng cách di chuyển tới bình chữa cháy,TCVN 7435-1:2004; QCVN 10:2025/BCA,Mặt bằng bình chữa cháy
+BC-01,Báo cháy tự động,A,Loại đầu báo phù hợp công năng/chiều cao/môi trường,TCVN 7568-14:2025,Mặt bằng; thuyết minh
+BC-02,Báo cháy tự động,A,Khoảng cách và diện tích bảo vệ của đầu báo nằm trong giới hạn,TCVN 7568-14:2025,Mặt bằng báo cháy
+BC-03,Báo cháy tự động,A,Không bỏ sót không gian phải bảo vệ kể cả trên trần giả/hố kỹ thuật,TCVN 7568-14:2025; QCVN 10:2025/BCA,Mặt bằng; mặt cắt
+BC-04,Báo cháy tự động,A,Đầu báo tránh miệng gió/dầm/vật cản theo khoảng cách yêu cầu,TCVN 7568-14:2025,Mặt bằng chồng lớp thông gió
+BC-05,Báo cháy tự động,A,Vị trí/chiều cao/khoảng cách di chuyển tới nút ấn,TCVN 7568-14:2025,Mặt bằng báo cháy
+BC-06,Báo cháy tự động,A,Mức âm thanh và tín hiệu nhìn thấy tại mọi khu vực,TCVN 7568-14:2025,Mặt bằng; bảng tính
+BC-07,Báo cháy tự động,A,Phân vùng phát hiện cháy và số địa chỉ mỗi loop trong giới hạn,TCVN 7568-14:2025,Nguyên lý báo cháy
+BC-08,Báo cháy tự động,A,Dung lượng ắc quy đủ cho chế độ trực và báo động,TCVN 7568-14:2025,Bảng tính ắc quy
+BC-09,Báo cháy tự động,B,Vị trí tủ trung tâm và phòng trực phù hợp,TCVN 7568-14:2025; QCVN 06:2022/BXD,Mặt bằng phòng trực
+BC-10,Báo cháy tự động,B,Số thiết bị trên mặt bằng khớp sơ đồ nguyên lý,Nội bộ,Mặt bằng; nguyên lý
+DS-01,Đèn sự cố & EXIT,A,Độ rọi trên đường thoát nạn và khu vực trống đạt yêu cầu,TCVN 13456:2022,Bảng tính độ rọi
+DS-02,Đèn sự cố & EXIT,A,Có đèn tại cửa/cầu thang/chỗ đổi hướng/chỗ đặt phương tiện PCCC,TCVN 13456:2022,Mặt bằng đèn
+DS-03,Đèn sự cố & EXIT,A,Biển EXIT và chỉ hướng nhìn thấy được trên toàn bộ lối thoát nạn,TCVN 13456:2022,Mặt bằng đèn
+DS-04,Đèn sự cố & EXIT,A,Hướng mũi tên khớp hướng thoát nạn của kiến trúc,TCVN 13456:2022; QCVN 06:2022/BXD,Mặt bằng thoát nạn
+DS-05,Đèn sự cố & EXIT,A,Thời gian duy trì nguồn dự phòng đạt yêu cầu,TCVN 13456:2022,Thuyết minh; thông số đèn
+DS-06,Đèn sự cố & EXIT,B,Chiều cao chữ và khoảng cách nhận biết của biển,TCVN 13456:2022,Chi tiết biển
+HK-01,Hút khói & cấp bù,A,Xác định đúng khu vực phải hút khói; khu vực miễn trừ có căn cứ,QCVN 06:2022/BXD,Thuyết minh
+HK-02,Hút khói & cấp bù,A,Diện tích vùng khói và khoảng cách tới miệng hút trong giới hạn,QCVN 06:2022/BXD; TCVN 5687:2024,Mặt bằng hút khói
+HK-03,Hút khói & cấp bù,A,Lưu lượng hút khói đạt giá trị tính toán,QCVN 06:2022/BXD; TCVN 5687:2024,Bảng tính
+HK-04,Hút khói & cấp bù,A,Cấp không khí bù đủ và đúng vị trí thấp,QCVN 06:2022/BXD; TCVN 5687:2024,Bảng tính; mặt bằng
+HK-05,Hút khói & cấp bù,A,Tăng áp buồng thang/khoang đệm/giếng thang khi quy chuẩn yêu cầu,QCVN 06:2022/BXD,Nguyên lý
+HK-06,Hút khói & cấp bù,A,Giới hạn chịu lửa của quạt/ống gió/van đúng yêu cầu,QCVN 06:2022/BXD,Thống kê thiết bị; chi tiết
+HK-07,Hút khói & cấp bù,A,Van ngăn cháy tại vị trí ống xuyên kết cấu ngăn cháy,QCVN 06:2022/BXD,Mặt bằng; mặt cắt
+HK-08,Hút khói & cấp bù,B,Vị trí thải khói không ảnh hưởng miệng lấy gió và lối thoát nạn,QCVN 06:2022/BXD; TCVN 5687:2024,Mặt bằng mái; mặt đứng
+DI-01,Điện & liên động,A,Nguồn cấp cho phụ tải PCCC có dự phòng độc lập theo yêu cầu,QCVN 06:2022/BXD; QCVN 02:2020/BCA,Nguyên lý điện
+DI-02,Điện & liên động,A,Cáp chống cháy và tuyến đi riêng cho hệ PCCC,QCVN 06:2022/BXD; TCVN 7568-14:2025,Nguyên lý điện; mặt bằng tuyến
+DI-03,Điện & liên động,A,Công suất nguồn dự phòng đủ cho các phụ tải PCCC chạy đồng thời,QCVN 02:2020/BCA,Bảng tính phụ tải
+DI-04,Điện & liên động,A,Bảng liên động đủ: báo cháy với bơm/quạt/van/thang máy/cửa/cắt điện,TCVN 7568-14:2025; QCVN 06:2022/BXD,Bảng liên động; nguyên lý
+DI-05,Điện & liên động,B,Chèn bịt chống cháy tại mọi vị trí xuyên kết cấu ngăn cháy,QCVN 06:2022/BXD,Chi tiết điển hình
+NT-01,Yêu cầu nghiệm thu,A,Đã xác định thủ tục nghiệm thu áp dụng theo thời điểm hồ sơ,55/2024/QH15; 105/2025/NĐ-CP,Thuyết minh
+NT-02,Yêu cầu nghiệm thu,B,Có tiêu chí thử áp/súc xả/chạy thử cho hệ nước,TCVN 7336:2021; QCVN 02:2020/BCA,Thuyết minh; ghi chú
+NT-03,Yêu cầu nghiệm thu,B,Có tiêu chí thử từng thiết bị và thử liên động báo cháy,TCVN 7568-14:2025,Thuyết minh
+NT-04,Yêu cầu nghiệm thu,B,Có tiêu chí đo độ rọi và thử thời gian duy trì đèn sự cố,TCVN 13456:2022,Thuyết minh
+NT-05,Yêu cầu nghiệm thu,B,Thiết bị thuộc diện quản lý có yêu cầu về hồ sơ chất lượng,105/2025/NĐ-CP,Thuyết minh; thống kê thiết bị

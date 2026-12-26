@@ -50,8 +50,8 @@ def o_bang(o, nhap: bool, so: bool = False) -> None:
         o.number_format = "#,##0.00"
 
 
-def to_mau(ws, vung: str, o_dau: str) -> None:
-    for mau, nhan in MAU_KQ.items():
+def to_mau(ws, vung: str, o_dau: str, bang_mau: dict = MAU_KQ) -> None:
+    for mau, nhan in bang_mau.items():
         dk = ",".join(f'{o_dau}="{n}"' for n in nhan)
         ws.conditional_formatting.add(vung, FormulaRule(formula=[f"OR({dk})"], fill=PatternFill(bgColor=mau)))
 

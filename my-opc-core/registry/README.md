@@ -1,5 +1,6 @@
 # SỔ ĐĂNG KÝ
 - `danh-muc-boq.csv`: nguồn duy nhất cho mã, đơn vị và quan hệ hạng mục chính - vật tư phụ (`kem_theo`). `muc`: `bat_buoc` cho kết quả SÓT, `tuy_dieu_kien` cho kết quả HỎI LẠI.
+- `ra-soat-fp.csv`, `thong-so-fp.csv`: danh sách rà soát kỹ thuật và thông số đối chiếu chéo. Sửa xong chạy `tools/tao_ra_soat_fp.py`.
 - `tieu-chuan.csv`: hiệu lực văn bản PCCC.
 
 ## Cách xác nhận một tiêu chuẩn

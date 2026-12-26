@@ -1,0 +1,26 @@
+ma,nhom,thong_so,don_vi
+TS-01,Chung,Diện tích sàn/khu vực bảo vệ,m²
+TS-02,Chung,Chiều cao PCCC,m
+TS-03,Chung,Hạng nguy hiểm cháy nổ,-
+TS-04,Chung,Bậc chịu lửa,-
+TS-05,Chữa cháy nước,Cường độ phun thiết kế,L/s.m²
+TS-06,Chữa cháy nước,Diện tích tính toán,m²
+TS-07,Chữa cháy nước,Lưu lượng bơm chữa cháy,m³/h
+TS-08,Chữa cháy nước,Cột áp bơm chữa cháy,m
+TS-09,Chữa cháy nước,Số bơm chính + dự phòng,cái
+TS-10,Chữa cháy nước,Thể tích nước chữa cháy hữu ích,m³
+TS-11,Chữa cháy nước,DN ống góp đẩy,mm
+TS-12,Chữa cháy nước,Số đầu phun sprinkler,cái
+TS-13,Chữa cháy nước,Số họng nước vách tường,bộ
+TS-14,Báo cháy tự động,Số đầu báo (tổng),cái
+TS-15,Báo cháy tự động,Số nút ấn,cái
+TS-16,Báo cháy tự động,Số loop/kênh của tủ,-
+TS-17,Báo cháy tự động,Dung lượng ắc quy,Ah
+TS-18,Đèn sự cố & EXIT,Số đèn sự cố,cái
+TS-19,Đèn sự cố & EXIT,Số đèn EXIT,cái
+TS-20,Đèn sự cố & EXIT,Thời gian duy trì,phút
+TS-21,Hút khói & cấp bù,Lưu lượng quạt hút khói,m³/h
+TS-22,Hút khói & cấp bù,Cột áp quạt hút khói,Pa
+TS-23,Hút khói & cấp bù,Lưu lượng cấp bù,m³/h
+TS-24,Điện & liên động,Công suất điện bơm chữa cháy,kW
+TS-25,Điện & liên động,Công suất máy phát dự phòng,kVA

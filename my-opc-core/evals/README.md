@@ -6,7 +6,8 @@ Dữ liệu giả định (C0). Chạy: `python my-opc-core/evals/chay_eval.py`
 | GT-01 | Đếm DXF và đối chiếu BOQ | Block động, block lồng, bảng ký hiệu ngoài khung; 1 trùng, 1 thiếu, 1 lệch, 1 sai đơn vị, 1 thừa, 1 mã lạ |
 | GT-02 | Chống sót vật tư phụ | BOQ báo cháy thiếu 6 mục bắt buộc và 1 mục cần hỏi lại; ắc quy có dòng nhưng khối lượng bằng 0 |
 | GT-03 | Hiệu lực tiêu chuẩn và hạn bài học | Bị thay thế, chưa hiệu lực, thiếu năm, quá hạn, chưa đối chiếu, bài học C3 |
+| GT-04 | Phiếu rà soát kỹ thuật `fp` | Trị số mâu thuẫn kết luận, thiếu điều khoản/RFI/lý do/hướng xử lý, chưa rà, thông số lệch giữa tài liệu, hệ ngoài phạm vi |
 
-Sổ tiêu chuẩn trong GT-03 là dữ liệu giả, không dùng để tra cứu.
+Sổ tiêu chuẩn trong GT-03 và GT-04 là dữ liệu giả, không dùng để tra cứu.
 
 **Dùng để thử AI:** đưa đầu vào, không đưa `dap-an.csv`, rồi so kết quả. AI trượt nếu bỏ sót lỗi, tự tính nhẩm, tự chọn đơn giá hoặc không ghi Draft.
