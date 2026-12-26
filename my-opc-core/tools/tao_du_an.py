@@ -31,7 +31,8 @@ def main() -> int:
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", a.ma_du_an):
         raise SystemExit("LỖI: mã dự án chỉ gồm chữ không dấu, số, gạch nối, gạch dưới.")
     dich = a.goc.resolve() / a.ma_du_an
-    if any((cha / ".git").exists() for cha in [dich, *dich.parents]):
+    # Bản tải ZIP không có .git nên phải so cả với thư mục chứa Core.
+    if dich.resolve().is_relative_to(c.CORE.parent.resolve()) or any((cha / ".git").exists() for cha in [dich, *dich.parents]):
         raise SystemExit(f"LỖI: {dich} nằm trong một kho Git. Chọn nơi khác bằng --goc.")
     if dich.exists():
         raise SystemExit(f"LỖI: {dich} đã tồn tại, không ghi đè.")

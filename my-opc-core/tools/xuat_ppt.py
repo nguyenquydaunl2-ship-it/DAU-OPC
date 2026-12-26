@@ -129,6 +129,8 @@ def lap(da: Path, luc: dt.datetime) -> Presentation:
 def ra_pdf(f: Path) -> str:
     """Chỉ dùng phần mềm đã có trên máy. Thử PowerPoint (Windows) rồi LibreOffice."""
     pdf = f.with_suffix(".pdf")
+    if os.environ.get("OPC_KHONG_PDF"):
+        return "Bỏ qua bước xuất PDF."
     if os.name == "nt":
         ps = ("$ErrorActionPreference='Stop';$a=New-Object -ComObject PowerPoint.Application;"
               "try{$d=$a.Presentations.Open($env:OPC_VAO,-1,0,0);$d.SaveAs($env:OPC_RA,32);$d.Close()}"

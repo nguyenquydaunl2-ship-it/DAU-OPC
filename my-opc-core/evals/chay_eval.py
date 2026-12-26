@@ -348,9 +348,12 @@ def gt09(tam: Path) -> None:
     web.BO_NHO, web.DE_XUAT, goc_core = core / "memory/roles", core / "memory/de-xuat", c.CORE
     for f in web.DE_XUAT.glob("*.md"):
         f.unlink()
-    subprocess.run(["git", "init", "-q", str(tam / "kho")], check=True)
-    for k, v in (("user.name", "eval"), ("user.email", "eval@example.invalid"), ("commit.gpgsign", "false")):
-        subprocess.run(["git", "-C", str(tam / "kho"), "config", k, v], check=True)
+    co_git = shutil.which("git") is not None  # máy không có Git vẫn dùng được, chỉ là không commit
+    if co_git:
+        subprocess.run(["git", "init", "-q", str(tam / "kho")], check=True)
+        for k, v in (("user.name", "eval"), ("user.email", "eval@example.invalid"), ("commit.gpgsign", "false")):
+            subprocess.run(["git", "-C", str(tam / "kho"), "config", k, v], check=True)
+    os.environ["OPC_KHONG_PDF"] = "1"  # không mở PowerPoint trong lúc kiểm thử
     web.TrungTam._commit.__globals__["c"] = type("C", (), {**vars(c), "CORE": core})
     goc = tam / "projects"
     mc = web.tao_may_chu(goc, 0)
@@ -411,8 +414,8 @@ def gt09(tam: Path) -> None:
         so("không duyệt nội dung khác bản đã đọc", goi("POST", "/api/duyet_bo_nho", {"tep": ["tot.md"], "noi_dung": {"tot.md": "khác"}}, the)[0], 400)
         r = goi("POST", "/api/duyet_bo_nho", {"tep": ["tot.md"], "noi_dung": {"tot.md": cho["tot.md"]["noi_dung"]}}, the)
         qs = (web.BO_NHO / "qs.md").read_text(encoding="utf-8")
-        so("duyệt thì vào bộ nhớ, ghi người duyệt và commit",
-           (r[0], xet_bai_hoc(qs, dt.date.today())[0][1], "Commit" in r[1].get("thong_bao", ""), (web.DE_XUAT / "tot.md").exists()),
+        so("duyệt thì vào bộ nhớ, ghi người duyệt" + (" và commit" if co_git else ", báo rõ máy không có Git"),
+           (r[0], xet_bai_hoc(qs, dt.date.today())[0][1], ("Commit" if co_git else "Chưa commit") in r[1].get("thong_bao", ""), (web.DE_XUAT / "tot.md").exists()),
            (200, "DÙNG ĐƯỢC", True, False))
         so("từ chối phải có lý do", goi("POST", "/api/tu_choi_bo_nho", {"tep": "xau.md"}, the)[0], 400)
     finally:
