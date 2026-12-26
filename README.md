@@ -9,7 +9,14 @@ Công ty Một người (OPC) cho công việc phòng cháy chữa cháy (PCCC) 
 └── projects/           dữ liệu dự án C2, NGOÀI Git
 ```
 
-## Cài đặt một lần
+## Dùng trên Windows (không cần gõ lệnh)
+1. Cài [Python](https://www.python.org/downloads/) 3.11 trở lên, đánh dấu *Add python.exe to PATH*.
+2. Bấm đúp `cai-dat.bat`. Chỉ làm một lần, cần có mạng.
+3. Bấm đúp `OPC.bat` để mở menu: tạo dự án, đếm DXF, đối chiếu BOQ, rà soát, VO, sao lưu, báo cáo.
+
+Trong menu có thể chọn file theo số thứ tự hoặc kéo thả file vào cửa sổ. Các phần dưới đây dành cho người muốn chạy từng lệnh.
+
+## Cài đặt bằng dòng lệnh
 Cần Python 3.11 trở lên. Chạy lần lượt trong thư mục kho:
 
 ```bash
@@ -76,6 +83,7 @@ python my-opc-core/tools/kiem_tra_excel.py duong-dan/BOQ.xlsx
 ## Công cụ
 | Tệp | Việc |
 |---|---|
+| `tools/menu.py` | Menu tiếng Việt, mở bằng `OPC.bat` |
 | `tools/dem_dxf.py` | Đếm block, đo chiều dài theo layer (hiểu block động, block lồng) |
 | `tools/doi_chieu.py` | Thiếu, trùng, sai đơn vị, lệch; vật tư phụ sót; công thức bị gõ đè |
 | `tools/so_phien_ban.py` | So khối lượng hai phiên bản, lập danh sách VO |
@@ -93,4 +101,5 @@ python my-opc-core/tools/kiem_tra_excel.py duong-dan/BOQ.xlsx
 - XREF không được đếm: cần Bind trước khi xuất DXF. Nét nằm trong block cũng không được đo chiều dài.
 - Đối tượng proxy của phần mềm vẽ MEP không đếm được: chuyển về đối tượng AutoCAD thường trên bản copy.
 - PDF không đếm tự động. Số đếm từ PDF phải do người xác nhận.
+- `cai-dat.bat` và `OPC.bat` chưa được chạy thử trên máy Windows thật.
 - Công thức mẫu Excel đã kiểm bằng LibreOffice, chưa kiểm trên Microsoft Excel.

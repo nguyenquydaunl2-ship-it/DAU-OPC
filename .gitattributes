@@ -1,0 +1,4 @@
+* text=auto
+*.bat text eol=crlf
+my-opc-core/hooks/* text eol=lf
+*.xlsx binary

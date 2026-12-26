@@ -1,4 +1,4 @@
-"""Chạy 7 bài kiểm thử chuẩn: python my-opc-core/evals/chay_eval.py
+"""Chạy 8 bài kiểm thử chuẩn: python my-opc-core/evals/chay_eval.py
 
 Dữ liệu hoàn toàn giả định (C0). Đáp án nằm trong dap-an.csv của từng bài.
 Nếu máy có LibreOffice, bài 1, 2, 4 và 5 còn kiểm tra công thức trong mẫu Excel cho cùng kết quả.
@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime as dt
 import io
+import os
 import shutil
 import subprocess
 import sys
@@ -298,6 +299,36 @@ def gt07(tam: Path) -> None:
     so("báo cáo không lấy nhầm bảng ánh xạ", "anh-xa.csv" in bc, False)
 
 
+def gt08(tam: Path) -> None:
+    print("GT-08 Dùng menu từ đầu tới cuối")
+
+    def menu(*phim: str) -> str:
+        kq = subprocess.run([sys.executable, str(DAY.parent / "tools/menu.py"), "--goc", str(tam / "projects")],
+                            input="\n".join(phim) + "\n", capture_output=True, text=True, encoding="utf-8",
+                            env={**os.environ, "PYTHONUTF8": "1"})
+        return kq.stdout + kq.stderr
+
+    da = tam / "projects" / "DA001"
+    ra = menu("M", "DA001", "3", "", "0")
+    so("tạo dự án, bỏ trống thì quay lại menu", (da.is_dir(), "quay lại menu" in ra), (True, True))
+    dc = da / "02_doi_chieu"
+    ve_dxf(dc / "t1.dxf")
+    shutil.copy2(DAY / "GT-01/boq.csv", da / "01_lam_viec/boq.csv")
+    ra = menu("1", "3", "1", "0")
+    so("tự tạo bảng ánh xạ trống", (dc / "anh-xa.csv").exists(), True)
+    shutil.copy2(DAY / "GT-01/anh-xa.csv", dc / "anh-xa.csv")
+    khung = "-1000,-1000,50000,20000"
+    ra = menu("1", "3", "1", "Tầng 1", khung, "3", f'"{dc / "t1.dxf"}"', "Tầng 2", khung, "0")
+    so("đếm hai tầng, không ghi đè nhau", len(list(dc.glob("kl-*.csv"))), 2)
+    boq = [f.name for f in sorted((da / "01_lam_viec").glob("*.xlsx"))] + ["boq.csv"]
+    ra = menu("1", "4", "1,2", str(boq.index("boq.csv") + 1), "9", "10", "99", "4", "77", "0")
+    kq = next(iter(dc.glob("ket-qua-*.csv")), None)
+    so("đối chiếu ra kết quả", kq is not None and sum(d["ket_qua"] == c.THIEU for d in c.doc_csv(kq)), 7)
+    so("lập báo cáo", len(list((da / "04_draft").glob("bao-cao-*.md"))), 1)
+    so("chọn sai thì báo, không dừng", ("Lựa chọn không hợp lệ" in ra, "số thứ tự không hợp lệ" in ra), (True, True))
+    so("không có lỗi Python lọt ra", "Traceback" in ra, False)
+
+
 def khoa_c3() -> None:
     print("Khóa C3: chặn đơn giá và tệp dự án trước khi commit")
     # Ghép chuỗi để chính tệp này không bị bộ quét chặn.
@@ -331,6 +362,7 @@ if __name__ == "__main__":
         gt05(thu_muc("5"))
         gt06()
         gt07(thu_muc("7"))
+        gt08(thu_muc("8"))
     khoa_c3()
     print(f"KẾT QUẢ: {'TẤT CẢ ĐẠT' if not loi else f'{loi} MỤC TRƯỢT'}")
     raise SystemExit(1 if loi else 0)

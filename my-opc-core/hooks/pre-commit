@@ -1,5 +1,8 @@
 #!/bin/sh
-# Bật một lần: git config core.hooksPath my-opc-core/hooks
-PY=python
-command -v python >/dev/null 2>&1 || PY=python3
+# Bật một lần bằng cai-dat.bat, hoặc: git config core.hooksPath my-opc-core/hooks
+if [ -x .venv/Scripts/python.exe ]; then PY=.venv/Scripts/python.exe
+elif [ -x .venv/bin/python ]; then PY=.venv/bin/python
+elif command -v python >/dev/null 2>&1; then PY=python
+else PY=python3
+fi
 exec "$PY" my-opc-core/tools/kiem_tra_kho.py
