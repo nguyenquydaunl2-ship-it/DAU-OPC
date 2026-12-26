@@ -12,9 +12,20 @@ Công ty Một người (OPC) cho công việc phòng cháy chữa cháy (PCCC) 
 ## Dùng trên Windows (không cần gõ lệnh)
 1. Cài [Python](https://www.python.org/downloads/) 3.11 trở lên, đánh dấu *Add python.exe to PATH*.
 2. Bấm đúp `cai-dat.bat`. Chỉ làm một lần, cần có mạng.
-3. Bấm đúp `OPC.bat` để mở menu: tạo dự án, đếm DXF, đối chiếu BOQ, rà soát, VO, sao lưu, báo cáo.
+3. Bấm đúp `OPC.bat`. Trình duyệt mở **Trung tâm điều hành** tại `http://127.0.0.1:8765`.
 
-Trong menu có thể chọn file theo số thứ tự hoặc kéo thả file vào cửa sổ. Các phần dưới đây dành cho người muốn chạy từng lệnh.
+Bản cũ nâng lên: chạy lại `cai-dat.bat` một lần để có thư viện PowerPoint.
+
+| Trang | Dùng để |
+|---|---|
+| Tổng quan | Việc chờ duyệt, RFI, hiệu lực tiêu chuẩn, hoạt động gần đây |
+| Dự án | Tạo dự án, kéo thả DXF/BOQ, chạy công cụ, xuất báo cáo PowerPoint và PDF |
+| Việc, Giao việc | Lập phiếu, duyệt L2, chép lệnh sang Claude |
+| Phê duyệt bộ nhớ | Đọc rồi duyệt hoặc từ chối bài học AI đề xuất; commit trên máy, không tự đẩy lên GitHub |
+| Tra cứu nhanh | Trị số tiêu chuẩn kèm điều khoản, gõ không dấu cũng tìm được |
+| Tiêu chuẩn | Hiệu lực văn bản, mở file trong thư viện trên máy |
+
+Web chỉ nhận kết nối từ chính máy đó, không gọi API và không phát sinh phí. Đóng cửa sổ đen là tắt. `OPC-menu.bat` là menu dạng chữ cũ, dùng khi không mở được trình duyệt.
 
 ## Cài đặt bằng dòng lệnh
 Cần Python 3.11 trở lên. Chạy lần lượt trong thư mục kho:
@@ -83,7 +94,9 @@ python my-opc-core/tools/kiem_tra_excel.py duong-dan/BOQ.xlsx
 ## Công cụ
 | Tệp | Việc |
 |---|---|
-| `tools/menu.py` | Menu tiếng Việt, mở bằng `OPC.bat` |
+| `tools/trung_tam.py` | Giao diện web, mở bằng `OPC.bat` |
+| `tools/xuat_ppt.py` | Báo cáo dự án dạng PowerPoint, kèm PDF nếu máy có PowerPoint hoặc LibreOffice |
+| `tools/menu.py` | Menu dạng chữ, mở bằng `OPC-menu.bat` |
 | `tools/dem_dxf.py` | Đếm block, đo chiều dài theo layer (hiểu block động, block lồng) |
 | `tools/doi_chieu.py` | Thiếu, trùng, sai đơn vị, lệch; vật tư phụ sót; công thức bị gõ đè |
 | `tools/so_phien_ban.py` | So khối lượng hai phiên bản, lập danh sách VO |
@@ -101,5 +114,5 @@ python my-opc-core/tools/kiem_tra_excel.py duong-dan/BOQ.xlsx
 - XREF không được đếm: cần Bind trước khi xuất DXF. Nét nằm trong block cũng không được đo chiều dài.
 - Đối tượng proxy của phần mềm vẽ MEP không đếm được: chuyển về đối tượng AutoCAD thường trên bản copy.
 - PDF không đếm tự động. Số đếm từ PDF phải do người xác nhận.
-- `cai-dat.bat` và `OPC.bat` chưa được chạy thử trên máy Windows thật.
+- `cai-dat.bat`, `OPC.bat` và bước xuất PDF bằng PowerPoint chưa được chạy thử trên máy Windows thật.
 - Công thức mẫu Excel đã kiểm bằng LibreOffice, chưa kiểm trên Microsoft Excel.

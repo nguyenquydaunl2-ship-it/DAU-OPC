@@ -12,7 +12,7 @@ import openpyxl
 
 import chung as c
 
-DUOI_CAM = (".dwg", ".dxf", ".rvt", ".rfa", ".ifc", ".pdf", ".doc", ".docx", ".xls", ".xlsm", ".xlsb",
+DUOI_CAM = (".dwg", ".dxf", ".rvt", ".rfa", ".ifc", ".pdf", ".doc", ".docx", ".xls", ".xlsm", ".xlsb", ".ppt", ".pptx",
             ".zip", ".rar", ".7z")
 SO_TIEN = re.compile(r"\d[\d.,]*\s*(?:VNĐ|VND|đồng|₫|(?:triệu|tỷ)\s*(?:đồng|VNĐ|VND))", re.I)
 GIA = re.compile(r"(?:đơn giá|thành tiền|giá dự thầu|giá trị hợp đồng|lợi nhuận)[^\n\d]{0,20}(?:\d{1,3}(?:[.,]\d{3})+|\d{4,})", re.I)

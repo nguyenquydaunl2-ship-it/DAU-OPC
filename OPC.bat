@@ -5,7 +5,7 @@ set PYTHONUTF8=1
 cd /d "%~dp0"
 title PCCC-QS-OPC
 if not exist ".venv\Scripts\python.exe" goto chua_cai
-".venv\Scripts\python.exe" my-opc-core\tools\menu.py
+".venv\Scripts\python.exe" my-opc-core\tools\trung_tam.py
 pause
 exit /b 0
 :chua_cai

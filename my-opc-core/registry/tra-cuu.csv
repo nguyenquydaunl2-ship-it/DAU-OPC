@@ -1,0 +1,102 @@
+ma,he,noi_dung,gia_tri,don_vi,dieu_kien,van_ban,dieu_khoan
+TR-001,Diện phải trang bị,"Kho hạng C xếp hàng trên giá đỡ cao trên 5,5 m: báo cháy và chữa cháy tự động",Bắt buộc,,Không phụ thuộc diện tích,QCVN 10:2025/BCA,Bảng A.1 mục 30
+TR-002,Diện phải trang bị,"Kho hạng B, C cao từ 2 tầng: báo cháy và chữa cháy tự động",Bắt buộc,,Không phụ thuộc diện tích,QCVN 10:2025/BCA,Bảng A.1 mục 31
+TR-003,Diện phải trang bị,"Gian phòng kho hạng A, B: chữa cháy tự động",≥ 300,m²,Báo cháy: không phụ thuộc diện tích,QCVN 10:2025/BCA,Bảng A.3 mục 1.1
+TR-004,Diện phải trang bị,"Gian phòng kho cao su, hạt nhựa, diêm, len: chữa cháy tự động",≥ 100,m²,Báo cháy: không phụ thuộc diện tích,QCVN 10:2025/BCA,Bảng A.3 mục 1.2
+TR-005,Diện phải trang bị,Gian phòng kho C1 trên mặt đất: báo cháy và chữa cháy tự động,≥ 300,m²,,QCVN 10:2025/BCA,Bảng A.3 mục 1.4.2
+TR-006,Diện phải trang bị,"Gian phòng kho C2, C3 trên mặt đất: báo cháy và chữa cháy tự động",≥ 1000,m²,,QCVN 10:2025/BCA,Bảng A.3 mục 1.5.2
+TR-007,Diện phải trang bị,"Gian phòng sản xuất hạng A, B: chữa cháy tự động",≥ 300,m²,Báo cháy: không phụ thuộc diện tích,QCVN 10:2025/BCA,Bảng A.3 mục 2.1
+TR-008,Diện phải trang bị,Gian phòng sản xuất C1 trên mặt đất: chữa cháy tự động,≥ 300,m²,Báo cháy: không phụ thuộc diện tích,QCVN 10:2025/BCA,Bảng A.3 mục 2.2.2
+TR-009,Diện phải trang bị,"Gian phòng sản xuất C2, C3 trên mặt đất: báo cháy tự động",≥ 300,m²,,QCVN 10:2025/BCA,Bảng A.3 mục 2.3.2
+TR-010,Diện phải trang bị,"Gian phòng sản xuất C2, C3 trên mặt đất: chữa cháy tự động",≥ 1000,m²,,QCVN 10:2025/BCA,Bảng A.3 mục 2.3.2
+TR-011,Diện phải trang bị,"Nhà sản xuất, kho hạng A, B, C, D: họng nước trong nhà",≥ 500,m²,Tổng diện tích sàn; trừ chất gặp nước sinh cháy nổ (chú thích 3),QCVN 10:2025/BCA,Bảng B.1 mục 2
+TR-012,Diện phải trang bị,Cho phép bỏ đầu báo cháy khi gian phòng F5 đã có chữa cháy tự động liên động báo cháy,≤ 10,m,Chiều cao gian phòng; thiết bị báo cháy khác vẫn phải có,QCVN 10:2025/BCA,1.5.6
+TR-013,Diện phải trang bị,Khu vực được miễn báo cháy và chữa cháy tự động gồm gian phòng hạng E và C4,Miễn trừ,,Có danh sách kèm theo; hạng D không nằm trong danh sách miễn,QCVN 10:2025/BCA,1.5.11
+TR-014,Chữa cháy nước,"Cường độ phun nước tối thiểu, nhóm 1","0,08",L/s.m²,Phòng cao dưới 10 m,TCVN 7336:2021,Bảng 1
+TR-015,Chữa cháy nước,"Lưu lượng nước tối thiểu, nhóm 1",10,L/s,Phòng cao dưới 10 m,TCVN 7336:2021,Bảng 1
+TR-016,Chữa cháy nước,"Diện tích tính toán tối thiểu, nhóm 1",60,m²,,TCVN 7336:2021,Bảng 1
+TR-017,Chữa cháy nước,"Thời gian phun nước tối thiểu, nhóm 1",30,phút,,TCVN 7336:2021,Bảng 1
+TR-018,Chữa cháy nước,"Cường độ phun nước tối thiểu, nhóm 2","0,12",L/s.m²,Phòng cao dưới 10 m,TCVN 7336:2021,Bảng 1
+TR-019,Chữa cháy nước,"Lưu lượng nước tối thiểu, nhóm 2",30,L/s,Phòng cao dưới 10 m,TCVN 7336:2021,Bảng 1
+TR-020,Chữa cháy nước,"Diện tích tính toán tối thiểu, nhóm 2",120,m²,,TCVN 7336:2021,Bảng 1
+TR-021,Chữa cháy nước,"Thời gian phun nước tối thiểu, nhóm 2",60,phút,,TCVN 7336:2021,Bảng 1
+TR-022,Chữa cháy nước,"Cường độ phun nước tối thiểu, nhóm 3","0,24",L/s.m²,Phòng cao dưới 10 m,TCVN 7336:2021,Bảng 1
+TR-023,Chữa cháy nước,"Lưu lượng nước tối thiểu, nhóm 3",60,L/s,Phòng cao dưới 10 m,TCVN 7336:2021,Bảng 1
+TR-024,Chữa cháy nước,"Diện tích tính toán tối thiểu, nhóm 3",120,m²,,TCVN 7336:2021,Bảng 1
+TR-025,Chữa cháy nước,"Thời gian phun nước tối thiểu, nhóm 3",60,phút,,TCVN 7336:2021,Bảng 1
+TR-026,Chữa cháy nước,"Cường độ phun nước tối thiểu, nhóm 4.1","0,3",L/s.m²,Phòng cao dưới 10 m,TCVN 7336:2021,Bảng 1
+TR-027,Chữa cháy nước,"Lưu lượng nước tối thiểu, nhóm 4.1",110,L/s,Phòng cao dưới 10 m,TCVN 7336:2021,Bảng 1
+TR-028,Chữa cháy nước,"Diện tích tính toán tối thiểu, nhóm 4.1",180,m²,,TCVN 7336:2021,Bảng 1
+TR-029,Chữa cháy nước,"Thời gian phun nước tối thiểu, nhóm 4.1",60,phút,,TCVN 7336:2021,Bảng 1
+TR-030,Chữa cháy nước,"Diện tích tính toán tối thiểu, kho nhóm 5, 6, 7",90,m²,Cường độ và lưu lượng theo Bảng 2,TCVN 7336:2021,Bảng 1
+TR-031,Chữa cháy nước,"Kho nhóm 5, xếp hàng cao đến 1 m: cường độ | lưu lượng nước","0,08 | 15",L/s.m² | L/s,,TCVN 7336:2021,Bảng 2
+TR-032,Chữa cháy nước,"Kho nhóm 6, xếp hàng cao đến 1 m: cường độ | lưu lượng nước","0,16 | 30",L/s.m² | L/s,,TCVN 7336:2021,Bảng 2
+TR-033,Chữa cháy nước,"Kho nhóm 5, xếp hàng cao trên 1 đến 2 m: cường độ | lưu lượng nước","0,16 | 30",L/s.m² | L/s,,TCVN 7336:2021,Bảng 2
+TR-034,Chữa cháy nước,"Kho nhóm 6, xếp hàng cao trên 1 đến 2 m: cường độ | lưu lượng nước","0,32 | 60",L/s.m² | L/s,,TCVN 7336:2021,Bảng 2
+TR-035,Chữa cháy nước,"Kho nhóm 5, xếp hàng cao trên 2 đến 3 m: cường độ | lưu lượng nước","0,24 | 45",L/s.m² | L/s,,TCVN 7336:2021,Bảng 2
+TR-036,Chữa cháy nước,"Kho nhóm 6, xếp hàng cao trên 2 đến 3 m: cường độ | lưu lượng nước","0,40 | 75",L/s.m² | L/s,,TCVN 7336:2021,Bảng 2
+TR-037,Chữa cháy nước,"Kho nhóm 5, xếp hàng cao trên 3 đến 4 m: cường độ | lưu lượng nước","0,32 | 60",L/s.m² | L/s,,TCVN 7336:2021,Bảng 2
+TR-038,Chữa cháy nước,"Kho nhóm 6, xếp hàng cao trên 3 đến 4 m: cường độ | lưu lượng nước","0,40 | 75",L/s.m² | L/s,,TCVN 7336:2021,Bảng 2
+TR-039,Chữa cháy nước,"Kho nhóm 5, xếp hàng cao trên 4 đến 5,5 m: cường độ | lưu lượng nước","0,4 | 75",L/s.m² | L/s,,TCVN 7336:2021,Bảng 2
+TR-040,Chữa cháy nước,"Kho nhóm 6, xếp hàng cao trên 4 đến 5,5 m: cường độ | lưu lượng nước","0,50 | 90",L/s.m² | L/s,,TCVN 7336:2021,Bảng 2
+TR-041,Chữa cháy nước,"Kho xếp đến 5,5 m trong phòng cao hơn 10 m: tăng lưu lượng và cường độ",+10% mỗi 2 m,,Theo chiều cao tăng thêm của phòng,TCVN 7336:2021,"Bảng 2, chú thích 3"
+TR-042,Chữa cháy nước,"Khoảng cách tối đa giữa các đầu phun, nhóm 1, 2, 3, 4.1",4,m,,TCVN 7336:2021,Bảng 1
+TR-043,Chữa cháy nước,"Khoảng cách tối đa giữa các đầu phun, nhóm 4.2, 5, 6, 7",3,m,,TCVN 7336:2021,Bảng 1
+TR-044,Chữa cháy nước,Khoảng cách tối thiểu giữa các đầu phun,"1,5",m,Theo phương ngang,TCVN 7336:2021,5.2.22
+TR-045,Chữa cháy nước,"Khoảng cách tối đa đầu phun tới tường K0, K1",1/2 khoảng cách đầu phun,,"Tường K2, K3: 1,2 m; hoặc theo nhà sản xuất",TCVN 7336:2021,5.2.22
+TR-046,Chữa cháy nước,Khoảng cách phần tử nhiệt đầu phun tới trần,"0,08 đến 0,30",m,"Trường hợp đặc biệt đến 0,40 m",TCVN 7336:2021,5.2.12
+TR-047,Chữa cháy nước,Khoảng cách phần tử nhiệt đầu phun ngang tới trần,"0,07 đến 0,15",m,,TCVN 7336:2021,5.2.13
+TR-048,Chữa cháy nước,Số đầu phun tối đa một cụm bảo vệ,800,cái,1200 khi có công tắc dòng chảy từng vùng,TCVN 7336:2021,5.2.3
+TR-049,Chữa cháy nước,Áp suất tối đa tại đầu phun,1,MPa,,TCVN 7336:2021,5.1.4
+TR-050,Chữa cháy nước,Áp suất tối đa tại họng nước khi kết hợp với sprinkler,"0,4",MPa,Lớn hơn thì phải giảm áp,TCVN 7336:2021,5.2.23
+TR-051,Chữa cháy nước,Đầu phun sprinkler dự phòng: dưới 100 | dưới 1000 | từ 1000 đầu,3 | 10 | 15,cái,Chưa gồm lượng dự trữ phục vụ thử nghiệm,TCVN 7336:2021,5.1.12
+TR-052,Chữa cháy nước,"Họng nước trong nhà, nhà sản xuất và kho bậc I, II, hạng A, B, C: đến 150 000 m³ | lớn hơn","2 x 2,5 | 3 x 2,5",L/s,"Cấp S0, S1; chiều cao PCCC đến 50 m",QCVN 10:2025/BCA,Bảng H.6
+TR-053,Chữa cháy nước,"Họng nước trong nhà, nhà sản xuất và kho bậc III, hạng A, B, C: đến 150 000 m³ | lớn hơn","2 x 2,5 | 3 x 2,5",L/s,Cấp S0,QCVN 10:2025/BCA,Bảng H.6
+TR-054,Chữa cháy nước,"Họng nước trong nhà, nhà sản xuất và kho bậc IV, hạng C, S0, S1: đến 150 000 m³ | lớn hơn","2 x 2,5 | 2 x 5",L/s,,QCVN 10:2025/BCA,Bảng H.6
+TR-055,Chữa cháy nước,"Kết cấu thép không bọc chống cháy, nhà bậc III, IV: cộng thêm lưu lượng họng nước",+5,L/s,"Nhóm S2, S3",QCVN 10:2025/BCA,H.2.3
+TR-056,Chữa cháy nước,Áp suất giữa van và đầu nối họng nước phải giảm áp khi lớn hơn,"0,45",MPa,"Kết hợp sprinkler xem thêm 5.2.23 TCVN 7336: 0,4 MPa",QCVN 10:2025/BCA,H.2.6
+TR-057,Chữa cháy nước,Thời gian làm việc của họng nước khi không có chữa cháy tự động,1,giờ,Có chữa cháy tự động bằng nước: lấy theo hệ đó,QCVN 10:2025/BCA,H.2.9
+TR-058,Chữa cháy nước,Độ cao miệng họng nước so với sàn,"1,20 ± 0,15",m,,QCVN 10:2025/BCA,H.2.12
+TR-059,Chữa cháy nước,Số họng nước tối đa bị khóa trên một đoạn ống cùng tầng,5,bộ,,QCVN 10:2025/BCA,H.2.17
+TR-060,Chữa cháy nước,Bơm dự phòng: 1 đến 3 bơm chính | từ 4 bơm chính,≥ 1 | ≥ 2,cái,"Lưu lượng, áp lực không nhỏ hơn bơm chính",QCVN 10:2025/BCA,H.3.1
+TR-061,Chữa cháy nước,Số ống hút khi trạm có từ 2 bơm chữa cháy,≥ 2,ống,Không áp dụng cho bơm tua bin trục đứng,QCVN 10:2025/BCA,H.3.1
+TR-062,Chữa cháy nước,Thời gian kích hoạt bơm kể từ khi có tin báo cháy,≤ 3,phút,Khi lưu lượng ngoài nhà yêu cầu từ 25 L/s,QCVN 10:2025/BCA,H.3.3
+TR-063,Chữa cháy nước,Bán kính phục vụ của trụ nước ngoài nhà,≤ 400,m,Từ 25 L/s trở lên: tối thiểu 2 trụ,QCVN 10:2025/BCA,H.1.4.7
+TR-064,Chữa cháy nước,Thời gian chữa cháy ngoài nhà,3,giờ,2 giờ nếu nhà bậc I và II hạng D và E; 1 giờ nếu nhà F5 cần đến 20 L/s; 5 giờ cho kho gỗ dạng hở,QCVN 10:2025/BCA,H.1.3.3
+TR-065,Báo cháy tự động,"Khoảng cách tối đa giữa các đầu báo khói, trần phẳng","10,2",m,,TCVN 7568-14:2025,5.9.1.1.2
+TR-066,Báo cháy tự động,Khoảng cách tối đa từ điểm bất kỳ trên trần tới đầu báo khói gần nhất,"7,2",m,,TCVN 7568-14:2025,5.9.1.1.2
+TR-067,Báo cháy tự động,Khoảng cách đầu báo khói tới tường,"0,5 đến 5,1",m,,TCVN 7568-14:2025,5.9.1.1.4
+TR-068,Báo cháy tự động,Khoảng cách tối thiểu đầu báo khói tới miệng cấp gió,"0,4",m,,TCVN 7568-14:2025,5.9.1.1.4
+TR-069,Báo cháy tự động,"Cảm biến đầu báo khói tới trần, trần dưới 4 m","0,025 đến 0,3",m,"Trần từ 4 đến 15 m: không quá 0,6 m",TCVN 7568-14:2025,5.9.1.1.1
+TR-070,Báo cháy tự động,"Khoảng cách tối đa giữa các đầu báo nhiệt, trần phẳng","7,2",m,,TCVN 7568-14:2025,5.9.2.1.2
+TR-071,Báo cháy tự động,Khoảng cách tối đa từ điểm bất kỳ tới đầu báo nhiệt gần nhất,"5,1",m,,TCVN 7568-14:2025,5.9.2.1.2
+TR-072,Báo cháy tự động,Khoảng cách tối thiểu đầu báo nhiệt tới lỗ cấp không khí,"0,6",m,,TCVN 7568-14:2025,5.9.2.1.4
+TR-073,Báo cháy tự động,Khoảng cách tối đa giữa các tia chiếu | tới tường,"14,4 | 7,2",m,Chiều cao trần đến 40 m (5.9.1.3.1),TCVN 7568-14:2025,5.9.1.3.2
+TR-074,Báo cháy tự động,Diện tích tối đa một vùng phát hiện cháy trong nhà,2000,m²,Kích thước lớn nhất 100 m,TCVN 7568-14:2025,5.7.2.1
+TR-075,Báo cháy tự động,Khoảng cách tối đa giữa các hộp nút ấn,45,m,,TCVN 7568-14:2025,5.10.3
+TR-076,Báo cháy tự động,Chiều cao lắp hộp nút ấn,"1,4 ± 0,2",m,,TCVN 7568-14:2025,5.10.4
+TR-077,Báo cháy tự động,Mức âm báo cháy,65 đến 105,dBA,Lớn hơn tiếng ồn nền ít nhất 10 dBA; khu ngủ 15 dBA và không dưới 75 dBA,TCVN 7568-14:2025,5.11.2.1
+TR-078,Báo cháy tự động,Chiều cao phần điều khiển tủ trung tâm so với sàn,"0,75 đến 1,85",m,,TCVN 7568-14:2025,5.12.7
+TR-079,Báo cháy tự động,Dung lượng ắc quy: thường trực | khi có cháy,24 giờ | 30 phút,,,TCVN 7568-14:2025,5.13
+TR-080,Báo cháy tự động,Tiết diện lõi đồng tối thiểu của dây tín hiệu,"0,75",mm²,,TCVN 7568-14:2025,5.14.5
+TR-081,Báo cháy tự động,Tổng điện trở đường dây tín hiệu mỗi kênh,≤ 100,Ω,Và không lớn hơn giá trị của hãng,TCVN 7568-14:2025,5.14.5
+TR-082,Đèn sự cố & EXIT,Thời gian hoạt động liên tục của đèn sự cố và biển báo,≥ 120,phút,,TCVN 13456:2022,4.5
+TR-083,Đèn sự cố & EXIT,Độ rọi trung bình dọc tâm đường thoát nạn rộng đến 2 m,≥ 1,lux,,TCVN 13456:2022,5.1.2
+TR-084,Đèn sự cố & EXIT,Độ rọi gian phòng (chống hoảng loạn),"≥ 0,5",lux,"Không tính viền 0,5 m theo chu vi",TCVN 13456:2022,5.1.3
+TR-085,Đèn sự cố & EXIT,"Độ rọi tại tủ báo cháy, nút ấn, phương tiện chữa cháy ngoài đường thoát nạn",≥ 5,lux,,TCVN 13456:2022,5.1.6
+TR-086,Đèn sự cố & EXIT,Tỷ lệ độ rọi lớn nhất trên nhỏ nhất,≤ 40:1,,,TCVN 13456:2022,5.1.4
+TR-087,Đèn sự cố & EXIT,Gian phòng có người làm việc phải có đèn khi điểm xa nhất tới lối ra lớn hơn,13,m,,TCVN 13456:2022,5.1.1 f
+TR-088,Đèn sự cố & EXIT,Khoảng cách tối đa giữa các biển báo an toàn,25,m,Không gồm biển tầm thấp,TCVN 13456:2022,5.2.6
+TR-089,Đèn sự cố & EXIT,Chiều cao tối thiểu của biển: h = L/Z,Z = 100 | 200,,Chiếu sáng từ ngoài | từ trong; L là khoảng cách nhìn,TCVN 13456:2022,5.2.7
+TR-090,Hút khói & cấp bù,Diện tích tối đa một vùng khói,3000,m²,Gian phòng lớn hơn 3000 m² phải chia vùng,TCVN 5687:2024,7.6
+TR-091,Hút khói & cấp bù,Diện tích tối đa phục vụ của một cửa thu khói,1000,m²,,TCVN 5687:2024,7.6 và 7.8 c
+TR-092,Hút khói & cấp bù,Khoảng cách tối thiểu từ vị trí xả khói tới cửa lấy gió,5,m,,TCVN 5687:2024,7.8 d và 7.15 d
+TR-093,Hút khói & cấp bù,Chiều cao ống xả khói trên mái tối thiểu nếu mái bằng vật liệu cháy,2,m,Cho phép thấp hơn khi mái được bảo vệ,TCVN 5687:2024,7.8 d
+TR-094,Hút khói & cấp bù,Áp suất dư của hệ cấp không khí chống khói,20 đến 50,Pa,,TCVN 5687:2024,7.12
+TR-095,Hút khói & cấp bù,Áp suất tối đa lên cửa đóng kín trên đường thoát nạn,150,Pa,,TCVN 5687:2024,7.14 d
+TR-096,Hút khói & cấp bù,Mép dưới cửa thông gió dùng thoát khói tự nhiên cách sàn,"≥ 2,2",m,Phòng rộng không quá 15 m,TCVN 5687:2024,7.7
+TR-097,Bình chữa cháy,"Đám cháy loại A, nguy hiểm thấp: công suất | khoảng cách di chuyển | diện tích tối đa mỗi bình",2-A | 20 m | 300 m²,,,TCVN 7435-1:2004,Bảng 1
+TR-098,Bình chữa cháy,"Đám cháy loại A, nguy hiểm trung bình: công suất | khoảng cách di chuyển | diện tích tối đa mỗi bình",3-A | 20 m | 150 m²,,,TCVN 7435-1:2004,Bảng 1
+TR-099,Bình chữa cháy,"Đám cháy loại A, nguy hiểm cao: công suất | khoảng cách di chuyển | diện tích tối đa mỗi bình",4-A | 15 m | 100 m²,,,TCVN 7435-1:2004,Bảng 1
+TR-100,Bình chữa cháy,Số bình tối thiểu mỗi tầng,2,bình,Tầng nhỏ hơn 100 m²: có thể 1 bình,TCVN 7435-1:2004,7.2.2
+TR-101,Bình chữa cháy,Công trình đang thi công: bình bột ABC ≥ 4 kg,1 bình mỗi 500 m²,,Bán kính bảo vệ 25 m; gấp đôi nếu xe chữa cháy không tiếp cận được,QCVN 10:2025/BCA,2.6.5

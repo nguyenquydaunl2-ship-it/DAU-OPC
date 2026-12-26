@@ -22,6 +22,7 @@ CCN-YLO,Chữa cháy nước,phu,Y lọc/rọ hút,cái,CCN-BOM,tuy_dieu_kien,Th
 CCN-DHA,Chữa cháy nước,phu,Đồng hồ áp lực kèm van khóa,bộ,CCN-BOM|CCN-VBD,bat_buoc,Theo sơ đồ nguyên lý
 CCN-CTA,Chữa cháy nước,phu,Công tắc áp lực,cái,CCN-BOM,bat_buoc,Theo số bơm và nguyên lý điều khiển
 CCN-BTA,Chữa cháy nước,phu,Bình tích áp,cái,CCN-BOM,tuy_dieu_kien,Theo sơ đồ nguyên lý trạm bơm
+CCN-SPKDP,Chữa cháy nước,phu,Đầu phun sprinkler dự phòng,cái,CCN-SPK,bat_buoc,Theo 5.1.12 TCVN 7336:2021 (3/10/15 cái theo quy mô hệ)
 CCN-OMS,Chữa cháy nước,phu,Ống mềm nối đầu phun và nắp che,bộ,CCN-SPK,tuy_dieu_kien,Khu vực có trần giả
 CCN-TYT,Chữa cháy nước,phu,Ty treo kèm tắc kê và đai ốc,bộ,CCN-ONG,bat_buoc,Theo bước treo của từng DN trong thiết kế
 CCN-GDO,Chữa cháy nước,phu,Giá đỡ/cùm ống/giằng chống rung,bộ,CCN-ONG,bat_buoc,Theo bước đỡ và chi tiết điển hình

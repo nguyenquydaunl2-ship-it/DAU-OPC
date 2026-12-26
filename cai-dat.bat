@@ -11,7 +11,7 @@ if not defined PY goto thieu_python
 echo [1/4] Tao moi truong rieng trong thu muc .venv
 if not exist ".venv\Scripts\python.exe" %PY% -m venv .venv
 if errorlevel 1 goto loi
-echo [2/4] Cai thu vien mien phi: openpyxl, ezdxf, PyYAML
+echo [2/4] Cai thu vien mien phi: openpyxl, ezdxf, PyYAML, python-pptx
 ".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -q -r my-opc-core\requirements.txt
 if errorlevel 1 goto loi
 echo [3/4] Bat lop chan don gia truoc khi commit

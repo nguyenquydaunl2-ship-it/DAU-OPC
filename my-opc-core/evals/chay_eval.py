@@ -1,4 +1,4 @@
-"""Chạy 8 bài kiểm thử chuẩn: python my-opc-core/evals/chay_eval.py
+"""Chạy 9 bài kiểm thử chuẩn: python my-opc-core/evals/chay_eval.py
 
 Dữ liệu hoàn toàn giả định (C0). Đáp án nằm trong dap-an.csv của từng bài.
 Nếu máy có LibreOffice, bài 1, 2, 4 và 5 còn kiểm tra công thức trong mẫu Excel cho cùng kết quả.
@@ -331,6 +331,100 @@ def gt08(tam: Path) -> None:
     so("không có lỗi Python lọt ra", "Traceback" in ra, False)
 
 
+def gt09(tam: Path) -> None:
+    print("GT-09 Giao diện web: khóa truy cập, giao việc, chạy công cụ, duyệt bộ nhớ, xuất PowerPoint")
+    import http.client
+    import json
+    import threading
+    from urllib.parse import quote
+
+    from pptx import Presentation
+
+    import trung_tam as web
+
+    # Bộ nhớ và kho Git tạm, để bài kiểm thử không đụng bộ nhớ thật.
+    core = tam / "kho" / "my-opc-core"
+    shutil.copytree(DAY.parent / "memory", core / "memory")
+    web.BO_NHO, web.DE_XUAT, goc_core = core / "memory/roles", core / "memory/de-xuat", c.CORE
+    for f in web.DE_XUAT.glob("*.md"):
+        f.unlink()
+    subprocess.run(["git", "init", "-q", str(tam / "kho")], check=True)
+    for k, v in (("user.name", "eval"), ("user.email", "eval@example.invalid"), ("commit.gpgsign", "false")):
+        subprocess.run(["git", "-C", str(tam / "kho"), "config", k, v], check=True)
+    web.TrungTam._commit.__globals__["c"] = type("C", (), {**vars(c), "CORE": core})
+    goc = tam / "projects"
+    mc = web.tao_may_chu(goc, 0)
+    threading.Thread(target=mc.serve_forever, daemon=True).start()
+    cong = mc.server_address[1]
+
+    def goi(kieu: str, duong: str, than=None, the="", host=f"127.0.0.1:{cong}"):
+        k = http.client.HTTPConnection("127.0.0.1", cong, timeout=120)
+        dl = than if isinstance(than, bytes) else json.dumps(than).encode() if than is not None else None
+        k.request(kieu, duong, dl, {"Host": host, "X-OPC-The": the})
+        r = k.getresponse()
+        nd = r.read()
+        k.close()
+        return r.status, json.loads(nd) if r.getheader("Content-Type").startswith("application/json") else nd
+
+    try:
+        trang = goi("GET", "/")[1].decode()
+        the = trang.split('name="opc-the" content="')[1].split('"')[0]
+        so("chặn tên miền lạ", goi("GET", "/api/tong_quan", host="xau.example")[0], 403)
+        so("chặn lệnh ghi không có mã phiên", goi("POST", "/api/tao_du_an", {"ma": "X"})[0], 403)
+        so("chặn đọc tệp ngoài thư mục web", goi("GET", "/%2e%2e/trung_tam.py")[0], 404)
+        so("tạo dự án", goi("POST", "/api/tao_du_an", {"ma": "DA001"}, the)[0], 200)
+        so("chặn mã dự án thoát thư mục", goi("POST", "/api/tao_du_an", {"ma": "../X"}, the)[0], 400)
+        so("chặn tải tệp ngoài dự án", goi("GET", "/tep?ma=DA001&tep=../../kho/my-opc-core/memory/roles/qs.md")[0], 404)
+        da = goc / "DA001"
+        ve_dxf(tam / "t1.dxf")
+        so("tải bản vẽ lên", goi("POST", "/api/tai_len?ma=DA001&ten=t1.dxf", (tam / "t1.dxf").read_bytes(), the)[0], 200)
+        so("bản gốc và bản copy đều khớp", (da / "00_goc/t1.dxf").read_bytes() == (da / "02_doi_chieu/t1.dxf").read_bytes() == (tam / "t1.dxf").read_bytes(), True)
+        so("không ghi đè bản gốc", goi("POST", "/api/tai_len?ma=DA001&ten=t1.dxf", b"x", the)[0], 400)
+        goi("POST", f"/api/tai_len?ma=DA001&ten={quote('boq.csv')}", (DAY / "GT-01/boq.csv").read_bytes(), the)
+        shutil.copy2(DAY / "GT-01/anh-xa.csv", da / "02_doi_chieu/anh-xa.csv")
+
+        def chay(**b):
+            return goi("POST", "/api/chay", {"du_an": "DA001", **b}, the)[1]
+        khung = "-1000,-1000,50000,20000"
+        kl = [chay(viec="dem_dxf", dxf="02_doi_chieu/t1.dxf", khu_vuc=t, khung=khung)["tep"] for t in ("Tầng 1", "Tầng 2")]
+        kq = chay(viec="doi_chieu", ban_ve=kl, boq="01_lam_viec/boq.csv")
+        so("đối chiếu cho cùng kết quả như GT-08", sum(d["ket_qua"] == c.THIEU for d in kq["bang"]), 7)
+        viec = {"du_an": "DA001", "tieu_de": "Đổi cỡ ống trục chính", "owner": "fp", "cap": "L2"}
+        r = goi("POST", "/api/giao_viec", viec, the)
+        so("giao việc, mã không trùng phiếu có sẵn", r[1].get("id"), "TASK-0002")
+        so("chặn đơn giá trong phiếu", goi("POST", "/api/giao_viec", viec | {"muc_tieu": "Đơn giá: 125" + ".000"}, the)[0], 400)
+        tep = {"du_an": "DA001", "tep": "01_lam_viec/TASK-0002.yaml"}
+        so("L2 chưa duyệt thì không cho làm", goi("POST", "/api/cap_nhat_viec", tep | {"trang_thai": "dang_lam"}, the)[0], 400)
+        goi("POST", "/api/cap_nhat_viec", tep | {"quyet_dinh": "duyet"}, the)
+        so("duyệt xong thì cho hoàn thành", goi("POST", "/api/cap_nhat_viec", tep | {"trang_thai": "xong"}, the)[0], 200)
+        r = chay(viec="bao_cao_ppt")
+        so("xuất PowerPoint mở lại được", len(Presentation(da / r["tep"]).slides) >= 4, True)
+
+        mau = (DAY.parent / "templates/de-xuat-bo-nho.md").read_text(encoding="utf-8").split("## Kiểm tra")[0].split("## ", 1)[1]
+        nay = str(dt.date.today())
+        tot = "## " + mau.replace("YYYY-MM-DD", nay)
+        (web.DE_XUAT / "tot.md").write_text(tot, encoding="utf-8")
+        (web.DE_XUAT / "xau.md").write_text(tot.replace("C1 ", "C3 ").replace("BH-QS-001", "BH-QS-002"), encoding="utf-8")
+        cho = {d["tep"]: d for d in goi("GET", "/api/de_xuat")[1]["cho"]}
+        so("đề xuất sai mức bảo mật bị gắn lỗi", (cho["tot.md"]["loi"], bool(cho["xau.md"]["loi"])), ([], True))
+        so("không duyệt được đề xuất lỗi", goi("POST", "/api/duyet_bo_nho", {"tep": ["xau.md"], "noi_dung": {"xau.md": cho["xau.md"]["noi_dung"]}}, the)[0], 400)
+        so("không duyệt nội dung khác bản đã đọc", goi("POST", "/api/duyet_bo_nho", {"tep": ["tot.md"], "noi_dung": {"tot.md": "khác"}}, the)[0], 400)
+        r = goi("POST", "/api/duyet_bo_nho", {"tep": ["tot.md"], "noi_dung": {"tot.md": cho["tot.md"]["noi_dung"]}}, the)
+        qs = (web.BO_NHO / "qs.md").read_text(encoding="utf-8")
+        so("duyệt thì vào bộ nhớ, ghi người duyệt và commit",
+           (r[0], xet_bai_hoc(qs, dt.date.today())[0][1], "Commit" in r[1].get("thong_bao", ""), (web.DE_XUAT / "tot.md").exists()),
+           (200, "DÙNG ĐƯỢC", True, False))
+        so("từ chối phải có lý do", goi("POST", "/api/tu_choi_bo_nho", {"tep": "xau.md"}, the)[0], 400)
+    finally:
+        mc.shutdown()
+        mc.server_close()
+    ds = c.doc_csv(goc_core / "registry/tra-cuu.csv")
+    van_ban = {d["so_hieu"] for d in c.doc_csv(c.TIEU_CHUAN)}
+    so("bảng tra cứu: mã không trùng, căn cứ đều có trong sổ",
+       (len({d["ma"] for d in ds}) == len(ds), sorted({d["van_ban"] for d in ds} - van_ban), [d["ma"] for d in ds if not d["gia_tri"] or not d["dieu_khoan"]]),
+       (True, [], []))
+
+
 def khoa_c3() -> None:
     print("Khóa C3: chặn đơn giá và tệp dự án trước khi commit")
     # Ghép chuỗi để chính tệp này không bị bộ quét chặn.
@@ -350,7 +444,7 @@ def khoa_c3() -> None:
     so("chặn mẫu đã nhập giá", bool(quet(ten, b.getvalue())), True)
 
 
-BAI = {"1": gt01, "2": gt02, "3": gt03, "4": gt04, "5": gt05, "6": gt06, "7": gt07, "8": gt08, "C3": khoa_c3}
+BAI = {"1": gt01, "2": gt02, "3": gt03, "4": gt04, "5": gt05, "6": gt06, "7": gt07, "8": gt08, "9": gt09, "C3": khoa_c3}
 KHONG_CAN_THU_MUC = ("3", "6", "C3")
 
 

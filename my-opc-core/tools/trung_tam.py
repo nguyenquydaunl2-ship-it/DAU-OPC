@@ -1,0 +1,497 @@
+"""Trung tâm điều hành: giao diện web chạy ngay trên máy này, không cần mạng.
+
+python trung_tam.py [--goc thu-muc-projects] [--cong 8765] [--khong-mo]
+Chỉ nhận kết nối từ chính máy này. Web chỉ gọi các công cụ sẵn có; không tự tính khối lượng.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import mimetypes
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+import threading
+import webbrowser
+from collections import Counter
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, quote, unquote, urlparse
+
+import yaml
+
+import chung as c
+import du_lieu
+from bao_cao import CAP, TRANG_THAI, VAI
+from kiem_tra_hieu_luc import xet_bai_hoc, xet_van_ban
+from kiem_tra_kho import quet
+from menu import moi
+
+TOOLS = Path(__file__).resolve().parent
+WEB = TOOLS / "web"
+BO_NHO = c.CORE / "memory" / "roles"
+DE_XUAT = c.CORE / "memory" / "de-xuat"
+TOI_DA = 300 * 1024 * 1024
+KHOI_YAML = re.compile(r"```yaml\n(.*?)```", re.S)
+DUOI_BAN_VE_BOQ = {".dxf": "02_doi_chieu", ".csv": "01_lam_viec", ".xlsx": "01_lam_viec"}
+KHOA = threading.Lock()
+KHOA_CSV = threading.Lock()
+
+
+class LoiNhap(ValueError):
+    """Dữ liệu người dùng nhập chưa đúng; hiện nguyên văn lên giao diện."""
+
+
+class TrungTam:
+    def __init__(self, goc: Path):
+        self.goc = goc
+        self.he_thong = goc / "_he-thong"
+
+    # ---- đường dẫn an toàn ----
+    def du_an(self, ma) -> Path:
+        d = next((x for x in du_lieu.ds_du_an(self.goc) if x.name == ma), None)
+        if d is None:
+            raise LoiNhap("Chưa chọn dự án hoặc dự án không tồn tại.")
+        return d
+
+    @staticmethod
+    def trong(goc: Path, duong_dan: str) -> Path:
+        f = (goc / str(duong_dan)).resolve()
+        if not f.is_relative_to(goc.resolve()) or not f.is_file():
+            raise LoiNhap(f"Không thấy tệp '{duong_dan}'.")
+        return f
+
+    # ---- cấu hình riêng của máy, nằm ngoài Git ----
+    def cau_hinh(self) -> dict:
+        f = self.he_thong / "cau-hinh.json"
+        return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"thu_vien": r"D:\TIEU CHUẨN\TIEU CHUẨN 2025"}
+
+    def luu_cau_hinh(self, b: dict) -> dict:
+        self.he_thong.mkdir(parents=True, exist_ok=True)
+        d = {"thu_vien": str(b.get("thu_vien", "")).strip().strip('"')}
+        (self.he_thong / "cau-hinh.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        return {"thong_bao": "Đã lưu." if Path(d["thu_vien"]).is_dir() else "Đã lưu, nhưng không thấy thư mục này trên máy."}
+
+    # ---- đọc ----
+    def tong_quan(self, _q) -> dict:
+        da = [du_lieu.thu_thap(d) for d in du_lieu.ds_du_an(self.goc)]
+        dem = Counter(xet_van_ban(sh, so, dt.date.today())[0] for so in [self.so()] for sh in so)
+        nhat_ky = self.he_thong / "nhat-ky.csv"
+        return {"du_an": da, "hieu_luc": dem.most_common(), "de_xuat": len(self.ds_de_xuat()),
+                "nhat_ky": c.doc_csv(nhat_ky)[-12:][::-1] if nhat_ky.exists() else [], "goc": str(self.goc)}
+
+    def chi_tiet(self, q) -> dict:
+        da = self.du_an(q.get("ma"))
+        tep = [{"tep": f.relative_to(da).as_posix(), "kb": round(f.stat().st_size / 1024, 1),
+                "luc": dt.datetime.fromtimestamp(f.stat().st_mtime)}
+               for f in sorted(da.rglob("*")) if f.is_file() and not f.name.startswith("~$")]
+        return du_lieu.thu_thap(da) | {"tep": tep}
+
+    @staticmethod
+    def so() -> dict[str, dict]:
+        return {d["so_hieu"]: d for d in c.doc_csv(c.TIEU_CHUAN)}
+
+    def tieu_chuan(self, _q) -> dict:
+        so = self.so()
+        thu_vien = Path(self.cau_hinh()["thu_vien"])
+        co = bool(self.cau_hinh()["thu_vien"]) and thu_vien.is_dir()
+        tep = [f.relative_to(thu_vien).as_posix() for f in sorted(thu_vien.rglob("*"))
+               if f.is_file() and f.suffix.lower() in (".pdf", ".doc", ".docx", ".xlsx")][:2000] if co else []
+        return {"so": [d | dict(zip(("nhan", "ly_do"), xet_van_ban(sh, so, dt.date.today()))) for sh, d in so.items()],
+                "thu_vien": self.cau_hinh()["thu_vien"], "co_thu_vien": co, "tep": tep}
+
+    def tra_cuu(self, _q) -> dict:
+        so, hom_nay = self.so(), dt.date.today()
+        return {"dong": [d | {"nhan": xet_van_ban(d["van_ban"], so, hom_nay)[0]}
+                         for d in c.doc_csv(c.CORE / "registry" / "tra-cuu.csv")]}
+
+    def bo_nho(self, _q) -> dict:
+        return {"vai": [{"vai": v, "noi_dung": (BO_NHO / f"{v}.md").read_text(encoding="utf-8"),
+                         "xet": xet_bai_hoc((BO_NHO / f"{v}.md").read_text(encoding="utf-8"), dt.date.today())} for v in VAI]}
+
+    def tai_lieu(self, _q) -> dict:
+        return {"vai": [{"vai": v, "noi_dung": (c.CORE / "roles" / v / "ROLE.md").read_text(encoding="utf-8")} for v in VAI],
+                "hien_phap": (c.CORE / "CONSTITUTION.md").read_text(encoding="utf-8")}
+
+    # ---- bộ nhớ ----
+    def _xet_de_xuat(self, f: Path) -> dict:
+        vb = f.read_text(encoding="utf-8")
+        khoi = KHOI_YAML.findall(vb)
+        loi, d = [], {}
+        try:
+            d = (yaml.safe_load(khoi[0]) or {}) if len(khoi) == 1 else {}
+        except yaml.YAMLError:
+            loi.append("khối yaml sai cú pháp")
+        if len(khoi) != 1:
+            loi.append("phải có đúng 1 khối yaml")
+        ma = str(d.get("id", ""))
+        m = re.fullmatch(r"BH-(BRAIN|FP|QS|CHECK)-\d{3,}", ma)
+        vai = m.group(1).lower() if m else ""
+        if d and not m:
+            loi.append("id phải dạng BH-QS-001")
+        # Thử điền người duyệt rồi chạy đúng bộ kiểm tra bài học đang dùng cho bộ nhớ chính thức.
+        dien, n = re.subn(r"^nguoi_duyet:.*$", f'nguoi_duyet: "Chủ OPC, {dt.date.today()}"', vb, flags=re.M)
+        if n != 1:
+            loi.append("thiếu dòng nguoi_duyet")
+        elif not loi:
+            loi += [f"{nhan}: {ly_do}" for _, nhan, ly_do in xet_bai_hoc(dien, dt.date.today()) if nhan != "DÙNG ĐƯỢC"]
+        if vai and re.search(rf"^id:\s*{ma}\b", (BO_NHO / f"{vai}.md").read_text(encoding="utf-8"), re.M):
+            loi.append("id này đã có trong bộ nhớ")
+        loi += quet(f.name, vb.encode())
+        td = re.search(r"^#+\s*(.+)$", vb, re.M)
+        return {"tep": f.name, "id": ma, "vai": vai, "tieu_de": td.group(1) if td else f.stem,
+                "noi_dung": vb, "loi": loi, "_dien": dien}
+
+    def ds_de_xuat(self) -> list[dict]:
+        return [self._xet_de_xuat(f) for f in sorted(DE_XUAT.glob("*.md"))]
+
+    def de_xuat(self, _q) -> dict:
+        ls = self.he_thong / "lich-su-bo-nho.csv"
+        return {"cho": [{k: v for k, v in d.items() if k != "_dien"} for d in self.ds_de_xuat()],
+                "lich_su": c.doc_csv(ls)[::-1] if ls.exists() else []}
+
+    def _them_csv(self, ten: str, dong: dict) -> None:
+        self.he_thong.mkdir(parents=True, exist_ok=True)
+        f = self.he_thong / ten
+        with KHOA_CSV:
+            c.ghi_csv(f, (c.doc_csv(f) if f.exists() else []) + [dong], list(dong))
+
+    def ghi_nhat_ky(self, viec: str, noi: str, ket_qua: str) -> None:
+        self._them_csv("nhat-ky.csv", {"luc": f"{dt.datetime.now():%Y-%m-%d %H:%M}", "viec": viec, "noi": noi, "ket_qua": ket_qua})
+
+    def duyet_bo_nho(self, b: dict) -> dict:
+        ds = []
+        for ten in b.get("tep") or []:
+            f = self.trong(DE_XUAT, ten)
+            d = self._xet_de_xuat(f)
+            if d["loi"]:
+                raise LoiNhap(f"{ten} chưa đạt: {'; '.join(d['loi'])}")
+            if d["noi_dung"] != (b.get("noi_dung") or {}).get(ten):
+                raise LoiNhap(f"{ten} đã thay đổi sau khi mở trang. Tải lại rồi đọc lại trước khi duyệt.")
+            ds.append((f, d))
+        if len({d["id"] for _, d in ds}) != len(ds):
+            raise LoiNhap("Có hai đề xuất trùng id.")
+        if not ds:
+            raise LoiNhap("Chưa chọn đề xuất nào.")
+        dich = set()
+        for f, d in ds:
+            vai = BO_NHO / f"{d['vai']}.md"
+            vb = vai.read_text(encoding="utf-8").replace(" Hiện chưa có bài học nào.", "").rstrip()
+            vai.write_text(f"{vb}\n\n{d['_dien'].strip()}\n", encoding="utf-8")
+            f.unlink()
+            dich |= {vai, f}
+        cm = self._commit(sorted(dich), f"Duyệt {len(ds)} bài học vào bộ nhớ: {', '.join(d['id'] for _, d in ds)}")
+        for _, d in ds:
+            self._them_csv("lich-su-bo-nho.csv", {"luc": f"{dt.datetime.now():%Y-%m-%d %H:%M}", "quyet_dinh": "Đã duyệt",
+                           "id": d["id"], "tieu_de": d["tieu_de"], "dich": f"memory/roles/{d['vai']}.md", "ly_do": ""})
+        return {"thong_bao": f"Đã duyệt {len(ds)} mục. {cm}"}
+
+    def tu_choi_bo_nho(self, b: dict) -> dict:
+        f = self.trong(DE_XUAT, b.get("tep", ""))
+        ly_do = str(b.get("ly_do", "")).strip()
+        if not ly_do:
+            raise LoiNhap("Ghi lý do từ chối để lần sau không đề xuất lại.")
+        d = self._xet_de_xuat(f)
+        kho = self.he_thong / "tu-choi"
+        kho.mkdir(parents=True, exist_ok=True)
+        shutil.move(f, moi(kho, f.stem, ".md"))
+        self._them_csv("lich-su-bo-nho.csv", {"luc": f"{dt.datetime.now():%Y-%m-%d %H:%M}", "quyet_dinh": "Từ chối",
+                       "id": d["id"], "tieu_de": d["tieu_de"], "dich": "", "ly_do": ly_do})
+        return {"thong_bao": "Đã từ chối và lưu lại lý do."}
+
+    @staticmethod
+    def _commit(tep: list[Path], loi_nhan: str) -> str:
+        """Commit đúng các tệp bộ nhớ trên nhánh đang mở. Không bao giờ push."""
+        def git(*a):
+            return subprocess.run(["git", "-C", str(c.CORE.parent), *a], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        try:
+            if git("rev-parse", "--is-inside-work-tree").returncode:
+                return "Chưa commit: thư mục này không phải kho Git."
+            theo_doi = [str(t) for t in tep if t.exists() or git("ls-files", "--error-unmatch", str(t)).returncode == 0]
+            git("add", "-A", "--", *theo_doi)
+            kq = git("commit", "-m", loi_nhan, "--", *theo_doi)
+            if kq.returncode:
+                return "Đã ghi vào bộ nhớ nhưng chưa commit được: " + (kq.stderr or kq.stdout).strip()[-300:]
+            return f"Commit {git('rev-parse', '--short', 'HEAD').stdout.strip()} (chưa đẩy lên GitHub)."
+        except FileNotFoundError:
+            return "Chưa commit: máy không có Git."
+
+    # ---- dự án và phiếu việc ----
+    def _cong_cu(self, ten: str, *tham_so) -> tuple[int, str]:
+        kq = subprocess.run([sys.executable, "-X", "utf8", str(TOOLS / ten), *map(str, tham_so)],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=900)
+        return kq.returncode, (kq.stdout + kq.stderr).strip()
+
+    def tao_du_an(self, b: dict) -> dict:
+        ma, ra = self._cong_cu("tao_du_an.py", f"--goc={self.goc}", "--", str(b.get("ma", "")).strip())
+        if ma:
+            raise LoiNhap(ra.removeprefix("LỖI: "))
+        self.ghi_nhat_ky("Tạo dự án", b["ma"].strip(), "Xong")
+        return {"thong_bao": f"Đã tạo dự án {b['ma'].strip()}.", "ma": b["ma"].strip()}
+
+    def giao_viec(self, b: dict) -> dict:
+        da = self.du_an(b.get("du_an"))
+        td = str(b.get("tieu_de", "")).strip()
+        if not td or b.get("owner") not in VAI or b.get("cap") not in CAP:
+            raise LoiNhap("Cần có tên việc, 1 Owner và cấp thẩm quyền.")
+        if quet("phieu.txt", json.dumps(b, ensure_ascii=False).encode()):
+            raise LoiNhap("Nội dung có số tiền hoặc đơn giá (C3). Bỏ ra trước khi giao việc.")
+        with KHOA:
+            so = [int(m.group(1)) for d in du_lieu.doc_phieu(da)[0] if (m := re.search(r"(\d+)$", str(d.get("id"))))]
+            ma = f"TASK-{max(so, default=0) + 1:04}"
+            han = dt.date.fromisoformat(b["han"]) if b.get("han") else None
+            d = {"id": ma, "tieu_de": td, "du_an": da.name, "owner": b["owner"], "phoi_hop": [], "cap_tham_quyen": b["cap"],
+                 "muc_bao_mat": "C2", "trang_thai": "cho_duyet" if b["cap"] in ("L2", "L3") else "moi", "ngay_tao": dt.date.today(),
+                 "han": han, "muc_tieu": str(b.get("muc_tieu", "")).strip(), "pham_vi": {"he": b.get("he") or []},
+                 "dau_ra": [], "sao_luu": {"can_ghi_file_chinh": False, "ban_bak": ""},
+                 "phe_duyet": {"quyet_dinh": "", "ngay": "", "ghi_chu": ""}}
+            self._ghi_phieu(da / "01_lam_viec" / f"{ma}.yaml", d, "x")
+        self.ghi_nhat_ky("Giao việc", da.name, f"{ma} cho {b['owner']}")
+        return {"thong_bao": f"Đã tạo {ma}.", "id": ma}
+
+    @staticmethod
+    def _ghi_phieu(f: Path, d: dict, che_do: str = "w") -> None:
+        with open(f, che_do, encoding="utf-8") as t:
+            yaml.safe_dump(d, t, allow_unicode=True, sort_keys=False)
+
+    def cap_nhat_viec(self, b: dict) -> dict:
+        da = self.du_an(b.get("du_an"))
+        f = self.trong(da, b.get("tep", ""))
+        if f.suffix != ".yaml":
+            raise LoiNhap("Đây không phải phiếu việc.")
+        d = yaml.safe_load(f.read_text(encoding="utf-8"))
+        if b.get("quyet_dinh"):
+            if b["quyet_dinh"] not in ("duyet", "sua_lai", "tu_choi"):
+                raise LoiNhap("Quyết định không hợp lệ.")
+            d["phe_duyet"] = {"quyet_dinh": b["quyet_dinh"], "ngay": dt.date.today(), "ghi_chu": str(b.get("ghi_chu", ""))}
+            # Duyệt chỉ mở khóa cho việc này; từ chối thì đóng phiếu.
+            d["trang_thai"] = {"duyet": "dang_lam", "sua_lai": "moi", "tu_choi": "xong"}[b["quyet_dinh"]]
+        elif b.get("trang_thai") in TRANG_THAI:
+            pd = (d.get("phe_duyet") or {}).get("quyet_dinh")
+            if d.get("cap_tham_quyen") in ("L2", "L3") and b["trang_thai"] in ("dang_lam", "xong") and pd != "duyet":
+                raise LoiNhap("Việc L2/L3 phải được duyệt trước.")
+            d["trang_thai"] = b["trang_thai"]
+        else:
+            raise LoiNhap("Trạng thái không hợp lệ.")
+        self._ghi_phieu(f, d)
+        self.ghi_nhat_ky("Cập nhật việc", da.name, f"{d.get('id')}: {b.get('quyet_dinh') or b.get('trang_thai')}")
+        return {"thong_bao": f"Đã cập nhật {d.get('id')}."}
+
+    def tai_len(self, q: dict, luong, dai: int) -> dict:
+        """Bản gốc vào 00_goc; DXF và BOQ có thêm một bản copy để làm việc. Không ghi đè tệp đã có."""
+        da = self.du_an(q.get("ma"))
+        ten = Path(q.get("ten", "").replace("\\", "/")).name
+        if not ten or ten.startswith(".") or re.search(r'[<>:"|?*\x00-\x1f]', ten):
+            raise LoiNhap("Tên tệp không hợp lệ.")
+        goc = da / "00_goc" / ten
+        phu = DUOI_BAN_VE_BOQ.get(goc.suffix.lower())
+        for f in filter(None, (goc, da / phu / ten if phu else None)):
+            if f.exists():
+                raise LoiNhap(f"{f.relative_to(da).as_posix()} đã có. Đổi tên tệp (thêm phiên bản) rồi tải lại.")
+        tam = goc.with_name(goc.name + ".dang-tai")
+        try:
+            with open(tam, "wb") as t:
+                while dai > 0:
+                    khoi = luong.read(min(dai, 1 << 20))
+                    if not khoi:
+                        raise LoiNhap("Tải lên bị ngắt giữa chừng. Hãy thử lại.")
+                    t.write(khoi)
+                    dai -= len(khoi)
+            tam.rename(goc)
+        finally:
+            tam.unlink(missing_ok=True)
+        if phu:
+            shutil.copy2(goc, da / phu / ten)
+        self.ghi_nhat_ky("Tải tệp", da.name, ten)
+        return {"thong_bao": f"Đã lưu {ten} vào 00_goc" + (f" và bản làm việc ở {phu}." if phu else ".")}
+
+    # ---- chạy công cụ ----
+    def chay(self, b: dict) -> dict:
+        da, viec = self.du_an(b.get("du_an")), b.get("viec")
+        dc, ra = da / "02_doi_chieu", None
+
+        def tep(khoa: str) -> Path:
+            if not b.get(khoa):
+                raise LoiNhap("Chưa chọn đủ tệp.")
+            return self.trong(da, b[khoa])
+
+        def nhieu(khoa: str) -> list[Path]:
+            if not b.get(khoa):
+                raise LoiNhap("Chưa chọn đủ tệp.")
+            return [self.trong(da, x) for x in b[khoa]]
+
+        if viec == "xem_dxf":
+            lenh = ["dem_dxf.py", tep("dxf")]
+        elif viec == "dem_dxf":
+            ax = dc / "anh-xa.csv"
+            if not ax.exists():
+                c.ghi_csv(ax, [], ["loai", "ten", "ma", "quy_cach", "he_so"])
+                raise LoiNhap("Đã tạo 02_doi_chieu/anh-xa.csv trống. Mở bằng Excel, điền tên block/layer và mã BOQ, lưu lại rồi chạy lại.")
+            kv = str(b.get("khu_vuc", "")).strip()
+            if not kv:
+                raise LoiNhap("Nhập tên khu vực/tầng, viết đúng như trong BOQ.")
+            f = tep("dxf")
+            ra = moi(dc, f"kl-{f.stem}", ".csv")
+            lenh = ["dem_dxf.py", f, "--anh-xa", ax, f"--khu-vuc={kv}", "--xuat", ra]
+            if str(b.get("khung", "")).strip():
+                lenh.append(f"--khung={b['khung'].strip()}")
+        elif viec == "doi_chieu":
+            ra = moi(dc, "ket-qua", ".csv")
+            lenh = ["doi_chieu.py", *nhieu("ban_ve"), tep("boq"), "--xuat", ra]
+        elif viec == "phat_sinh":
+            ra = moi(dc, "vo", ".csv")
+            lenh = ["so_phien_ban.py", "--cu", *nhieu("cu"), "--moi", *nhieu("moi"), "--xuat", ra]
+        elif viec == "ra_soat":
+            ra = moi(dc, "ton-tai", ".csv")
+            lenh = ["ra_soat_fp.py", tep("xlsx"), "--xuat", ra]
+        elif viec == "kiem_excel":
+            lenh = ["kiem_tra_excel.py", tep("xlsx")]
+        elif viec == "sao_luu":
+            lenh = ["sao_luu.py", da.name, tep("tep"), "--den", da / "_BAK"]
+        elif viec == "bao_cao_ppt":
+            ra = moi(da / "04_draft", f"bao-cao-{da.name}", ".pptx")
+            lenh = ["xuat_ppt.py", da, "--xuat", ra]
+        elif viec == "bao_cao_md":
+            lenh = ["bao_cao.py", da]
+        else:
+            raise LoiNhap("Không có công cụ này.")
+        ma, vb = self._cong_cu(*lenh)
+        co = ra is not None and ra.exists()
+        self.ghi_nhat_ky(viec, da.name, ra.name if co else ("Xong" if ma == 0 else "Có điểm cần xem"))
+        bang = c.doc_csv(ra)[:1000] if co and ra.suffix == ".csv" else []
+        return {"ma_thoat": ma, "van_ban": vb, "tep": ra.relative_to(da).as_posix() if co else "", "bang": bang}
+
+    def tep_tai_ve(self, q: dict) -> Path:
+        if q.get("kho") == "thu_vien":
+            return self.trong(Path(self.cau_hinh()["thu_vien"]), q.get("tep", ""))
+        return self.trong(self.du_an(q.get("ma")), q.get("tep", ""))
+
+
+GET = ("tong_quan", "chi_tiet", "tieu_chuan", "tra_cuu", "bo_nho", "tai_lieu", "de_xuat")
+POST = ("luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "giao_viec", "cap_nhat_viec", "chay")
+KHOA_GHI = {"luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "cap_nhat_viec"}
+
+
+def tao_may_chu(goc: Path, cong: int) -> ThreadingHTTPServer:
+    tt, the = TrungTam(goc.resolve()), secrets.token_urlsafe(24)
+
+    class XuLy(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def tra(self, ma: int, du_lieu_: bytes, loai: str, **them) -> None:
+            self.send_response(ma)
+            for k, v in {"Content-Type": loai, "Content-Length": len(du_lieu_), "Cache-Control": "no-store",
+                         "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY",
+                         "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:",
+                         }.items() | them.items():
+                self.send_header(k.replace("_", "-"), str(v))
+            self.end_headers()
+            self.wfile.write(du_lieu_)
+
+        def tra_json(self, ma: int, d) -> None:
+            self.tra(ma, json.dumps(d, ensure_ascii=False, default=str).encode(), "application/json; charset=utf-8")
+
+        def hop_le(self) -> bool:
+            # Chặn trang web lạ trỏ tên miền về 127.0.0.1 để gọi vào đây.
+            ten = (self.headers.get("Host") or "").rsplit(":", 1)[0]
+            if ten in ("127.0.0.1", "localhost"):
+                return True
+            self.tra_json(403, {"loi": "Chỉ mở được từ chính máy này."})
+            return False
+
+        def lam(self, ham) -> None:
+            try:
+                self.tra_json(200, ham())
+            except (LoiNhap, ValueError) as loi:
+                self.tra_json(400, {"loi": str(loi)})
+            except PermissionError as loi:
+                self.tra_json(400, {"loi": f"Không ghi/đọc được {loi.filename}. Nếu đang mở bằng Excel thì đóng lại."})
+            except Exception as loi:  # giữ máy chủ sống, vẫn hiện lỗi thật cho người dùng
+                self.tra_json(500, {"loi": f"{type(loi).__name__}: {loi}"})
+
+        def do_GET(self):
+            if not self.hop_le():
+                return
+            u = urlparse(self.path)
+            q = {k: v[0] for k, v in parse_qs(u.query).items()}
+            ten = u.path.removeprefix("/api/")
+            if u.path.startswith("/api/") and ten in GET:
+                return self.lam(lambda: getattr(tt, ten)(q))
+            if u.path == "/tep":
+                try:
+                    f = tt.tep_tai_ve(q)
+                except LoiNhap as loi:
+                    return self.tra_json(404, {"loi": str(loi)})
+                loai = "application/pdf" if f.suffix.lower() == ".pdf" else "application/octet-stream"
+                kieu = "inline" if loai == "application/pdf" else "attachment"
+                return self.tra(200, f.read_bytes(), loai, Content_Disposition=f"{kieu}; filename*=UTF-8''{quote(f.name)}")
+            f = WEB / {"/": "index.html"}.get(u.path, unquote(u.path).lstrip("/"))
+            if f.resolve().parent != WEB or not f.is_file():
+                return self.tra_json(404, {"loi": "Không có trang này."})
+            nd = f.read_bytes()
+            if f.name == "index.html":
+                nd = nd.replace(b"__THE__", the.encode())
+            self.tra(200, nd, (mimetypes.guess_type(f.name)[0] or "text/plain").replace("application/javascript", "text/javascript") + "; charset=utf-8")
+
+        def do_POST(self):
+            if not self.hop_le():
+                return
+            if not secrets.compare_digest(self.headers.get("X-OPC-The", ""), the):
+                self.close_connection = True
+                return self.tra_json(403, {"loi": "Phiên đã cũ. Tải lại trang (F5)."})
+            dai = int(self.headers.get("Content-Length") or 0)
+            u = urlparse(self.path)
+            ten = u.path.removeprefix("/api/")
+            if dai > TOI_DA:
+                self.close_connection = True
+                return self.tra_json(413, {"loi": "Tệp lớn hơn 300 MB. Chép thẳng vào thư mục dự án."})
+            if ten == "tai_len":
+                self.close_connection = True
+                return self.lam(lambda: tt.tai_len({k: v[0] for k, v in parse_qs(u.query).items()}, self.rfile, dai))
+            than = self.rfile.read(dai)
+            if ten not in POST:
+                return self.tra_json(404, {"loi": "Không có chức năng này."})
+
+            def chay():
+                b = json.loads(than or b"{}")
+                if ten in KHOA_GHI:
+                    with KHOA:
+                        return getattr(tt, ten)(b)
+                return getattr(tt, ten)(b)
+            self.lam(chay)
+
+    return ThreadingHTTPServer(("127.0.0.1", cong), XuLy)
+
+
+def main() -> int:
+    c.utf8()
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--goc", type=Path, default=c.CORE.parent.parent / "projects")
+    p.add_argument("--cong", type=int, default=8765)
+    p.add_argument("--khong-mo", action="store_true", help="không tự mở trình duyệt")
+    a = p.parse_args()
+    for cong in range(a.cong, a.cong + 10):
+        try:
+            mc = tao_may_chu(a.goc, cong)
+            break
+        except OSError:
+            continue
+    else:
+        raise SystemExit("LỖI: không mở được cổng nào. Đóng các cửa sổ OPC cũ rồi thử lại.")
+    dia_chi = f"http://127.0.0.1:{cong}/"
+    print(f"DAU-OPC đang chạy tại {dia_chi}\nThư mục dự án: {a.goc.resolve()}\nGiữ cửa sổ này mở khi làm việc. Đóng cửa sổ là tắt.", flush=True)
+    if not a.khong_mo:
+        webbrowser.open(dia_chi)
+    try:
+        mc.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

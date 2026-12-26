@@ -1,0 +1,177 @@
+"use strict";
+const $ = (s, g = document) => g.querySelector(s), $$ = (s, g = document) => [...g.querySelectorAll(s)];
+const THE = $("meta[name=opc-the]").content;
+const e = v => String(v ?? "").replace(/[&<>"']/g, k => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[k]));
+const TEN_VAI = { brain: "Điều phối", fp: "Kỹ thuật PCCC", qs: "Khối lượng", check: "Kiểm tra" };
+const TT = { moi: ["Mới", ""], dang_lam: ["Đang làm", "xanh"], cho_rfi: ["Chờ RFI", "canh"], cho_duyet: ["Chờ duyệt", "canh"], xong: ["Xong", "tot"] };
+const HE = ["Chữa cháy nước", "Báo cháy tự động", "Đèn sự cố & EXIT", "Hút khói & cấp bù"];
+const LENH = { xem_dxf: "Xem DXF", dem_dxf: "Đếm DXF", doi_chieu: "Đối chiếu BOQ", phat_sinh: "So phiên bản", ra_soat: "Rà soát fp", kiem_excel: "Dò công thức", sao_luu: "Sao lưu", bao_cao_ppt: "Báo cáo PowerPoint", bao_cao_md: "Báo cáo Markdown" };
+const COT = { muc: "Phần", ket_qua: "Kết quả", ma: "Mã", ten: "Tên", quy_cach: "Quy cách", khu_vuc: "Khu vực", don_vi: "Đơn vị", kl_ban_ve: "KL bản vẽ", kl_boq: "KL BOQ", chenh_lech: "Chênh lệch", kl_gom_du_phong: "KL gồm dự phòng", ghi_chu: "Ghi chú", khoi_luong: "Khối lượng", nguon: "Nguồn", thay_doi: "Thay đổi", kiem_phieu: "Kiểm phiếu", noi_dung: "Nội dung", he: "Hệ", nhom: "Nhóm" };
+const mauNhan = s => /DÙNG ĐƯỢC|^KHỚP|^ĐẠT|^ĐỦ|Đã duyệt|^Xong$/.test(s) ? "tot" : /HẾT|QUÁ|SAI|THIẾU|SÓT|LỆCH|KHÔNG ĐẠT|Từ chối|TRÙNG|MÃ LẠ|TRƯỢT/.test(s) ? "xau" : "canh";
+const nhan = (s, m) => `<span class="nhan ${m ?? mauNhan(String(s))}">${e(s)}</span>`;
+const ngay = s => s ? String(s).slice(0, 16).replace("T", " ") : "";
+const the = (td, than, phu = "") => `<section class="the"><div class="dau"><h2>${td}</h2><span>${phu}</span></div>${than}</section>`;
+const trong = s => `<div class="trong">${s}</div>`;
+const bang = (cot, dong) => `<div class="cuon"><table><thead><tr>${cot.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${dong.join("")}</tbody></table></div>`;
+const hinh = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
+
+function bao(s, loi) {
+  const d = document.createElement("div"); d.textContent = s; if (loi) d.className = "loi";
+  $("#bao").append(d); setTimeout(() => d.remove(), loi ? 12000 : 5000);
+}
+async function goi(ten, than, tho) {
+  let r;
+  try {
+    r = await fetch("/api/" + ten, than === undefined ? {} : { method: "POST", headers: { "X-OPC-The": THE }, body: tho ? than : JSON.stringify(than) });
+  } catch { throw Error("Mất kết nối. Kiểm tra cửa sổ OPC còn mở không."); }
+  const d = await r.json(); if (!r.ok) throw Error(d.loi); return d;
+}
+async function lam(nut, ham) {
+  if (nut) nut.disabled = true;
+  try { await ham(); } catch (x) { bao(x.message, true); } finally { if (nut) nut.disabled = false; }
+}
+const tai = (ma, tep) => `/tep?ma=${encodeURIComponent(ma)}&tep=${encodeURIComponent(tep)}`;
+
+const MENU = [
+  ["tong-quan", "Tổng quan", "M3 11l9-8 9 8v10h-6v-6H9v6H3z"], ["du-an", "Dự án", "M3 6h7l2 2h9v12H3z"],
+  ["so-do", "Sơ đồ tổ chức", "M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4"], ["viec", "Việc", "M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"],
+  ["giao-viec", "Giao việc", "M12 5v14M5 12h14"], ["cong-cu", "Công cụ", "M4 20l9-9M14 4a5 5 0 006 6l-4 4-6-6z"], null,
+  ["duyet", "Phê duyệt bộ nhớ", "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4"], ["tra-cuu", "Tra cứu nhanh", "M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5"],
+  ["tieu-chuan", "Tiêu chuẩn", "M5 3h12l2 2v16H5zM8 8h8M8 12h8M8 16h5"], ["bo-nho", "Bộ nhớ & tri thức", "M4 5h7v15H4zM13 5h7v15h-7z"]];
+let TQ = null;
+async function veMenu() {
+  TQ = await goi("tong_quan");
+  const dang = location.hash.slice(1).split("/"), cho = TQ.du_an.flatMap(d => d.phieu).filter(p => p.trang_thai === "cho_duyet").length;
+  const so = { viec: cho, duyet: TQ.de_xuat }, loc = $("#loc")?.value ?? "";
+  $("#menu").innerHTML = `<div class="hieu"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="#c8421b" d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 2-5 1-9z"/><path fill="#0b57a4" d="M12 20a3 3 0 01-3-3c0-2 2-3 3-5 1 2 3 3 3 5a3 3 0 01-3 3z"/></svg></span><div><b>DAU-OPC</b><small>Trung tâm điều hành</small></div></div>`
+    + MENU.map(m => m ? `<a href="#${m[0]}" class="${m[0] === dang[0] && !dang[1] ? "dang" : ""}">${hinh(m[2])}${m[1]}${so[m[0]] ? `<em>${so[m[0]]}</em>` : ""}</a>` : "<h6>BỘ NÃO</h6>").join("")
+    + `<h6>DỰ ÁN</h6><input id="loc" placeholder="Tìm dự án" aria-label="Tìm dự án" value="${e(loc)}">`
+    + TQ.du_an.map(d => `<a class="da ${dang[1] === d.ma ? "dang" : ""}" href="#du-an/${encodeURIComponent(d.ma)}"><span class="o-ma">${e(d.ma.slice(0, 2).toUpperCase())}</span>${e(d.ma)}<span class="cham ${d.phieu.some(p => p._can_chu_y.length) || d.tep_hong.length ? "cam" : ""}"></span></a>`).join("")
+    + `<div class="duoi"><span class="cham" style="display:inline-block;margin:0 6px 0 0"></span>Chạy trên máy này<br>Không gọi API, không phát sinh phí</div>`;
+  const l = $("#loc"), f = () => $$("nav .da").forEach(a => a.hidden = !a.textContent.toLowerCase().includes(l.value.toLowerCase())); l.oninput = f; f();
+}
+
+const dongViec = (p, da) => `<tr><td class="gon"><code>${e(p.id)}</code></td><td>${e(p.tieu_de || "(chưa đặt tên)")}${p._can_chu_y.map(x => `<br>${nhan(x, "xau")}`).join("")}</td><td>${e(da)}</td><td>${e(TEN_VAI[p.owner] ?? p.owner)}</td><td>${e(p.cap_tham_quyen)}</td><td>${nhan(...(TT[p.trang_thai] ?? [p.trang_thai, "xau"]))}</td><td class="gon">${e(/^\d/.test(p.han ?? "") ? p.han : "")}</td>`;
+const COT_VIEC = ["Mã", "Việc", "Dự án", "Owner", "Cấp", "Trạng thái", "Hạn"];
+const TRANG = {
+  async "tong-quan"(t) {
+    const p = TQ.du_an.flatMap(d => d.phieu.map(x => [x, d.ma])), cho = p.filter(([x]) => x.trang_thai === "cho_duyet"), rfi = TQ.du_an.flatMap(d => d.rfi).filter(r => r.trang_thai !== "Đóng");
+    const lon = Math.max(1, ...TQ.hieu_luc.map(x => x[1])), dung = TQ.hieu_luc.find(x => x[0] === "DÙNG ĐƯỢC")?.[1] ?? 0;
+    t.innerHTML = `<h1>Tổng quan</h1><p class="gt">Mọi kết quả trong hệ thống là bản Draft cho tới khi bạn duyệt.</p><div class="so">`
+      + [["du-an", TQ.du_an.length, "dự án"], ["viec", p.filter(([x]) => x.trang_thai !== "xong").length, "việc chưa xong"], ["viec", cho.length, "việc chờ bạn duyệt"], ["du-an", rfi.length, "RFI chưa đóng"], ["duyet", TQ.de_xuat, "đề xuất bộ nhớ"], ["tieu-chuan", dung, "văn bản dùng được"]].map(x => `<a href="#${x[0]}"><b>${x[1]}</b><small>${x[2]}</small></a>`).join("") + "</div>"
+      + the("Chờ bạn duyệt", cho.length ? bang(COT_VIEC, cho.map(([x, m]) => dongViec(x, m) + "</tr>")) : trong("Không có việc nào chờ duyệt."), `<a href="#viec">Xem tất cả việc</a>`)
+      + `<div class="hai">${the("Hiệu lực tiêu chuẩn", `<div class="than">${TQ.hieu_luc.map(([k, n]) => `<div class="bien"><span>${nhan(k)}</span><i style="width:${n / lon * 40}%"></i><b>${n}</b></div>`).join("")}</div>`)}`
+      + the("Hoạt động gần đây", TQ.nhat_ky.length ? bang(["Lúc", "Việc", "Nơi", "Kết quả"], TQ.nhat_ky.map(n => `<tr><td class="gon">${e(n.luc)}</td><td>${e(LENH[n.viec] ?? n.viec)}</td><td>${e(n.noi)}</td><td>${e(n.ket_qua)}</td></tr>`)) : trong("Chưa có hoạt động. Bắt đầu bằng cách tạo một dự án.")) + "</div>";
+  },
+  async "du-an"(t, ma) {
+    if (ma) return chiTiet(t, ma);
+    t.innerHTML = `<h1>Dự án</h1><p class="gt">Dữ liệu nằm ở <code>${e(TQ.goc)}</code>, ngoài Git. Không để đơn giá, giá thầu hay hợp đồng vào đây.</p>`
+      + the("Tạo dự án mới", `<form class="than hang"><input name="ma" required pattern="[A-Za-z0-9][A-Za-z0-9_\\-]*" placeholder="Ví dụ: DA001" aria-label="Mã dự án" style="max-width:240px"><button class="chinh">Tạo dự án</button><small>Chữ không dấu, số, gạch nối. Không dùng tên khách hàng.</small></form>`)
+      + the("Danh sách", TQ.du_an.length ? bang(["Mã", "Việc chưa xong", "RFI mở", "Kết quả kiểm tra", ""], TQ.du_an.map(d => `<tr><td><b>${e(d.ma)}</b></td><td>${d.phieu.filter(p => p.trang_thai !== "xong").length}</td><td>${d.rfi.filter(r => r.trang_thai !== "Đóng").length}</td><td>${d.ket_qua.length}</td><td><a href="#du-an/${encodeURIComponent(d.ma)}">Mở</a></td></tr>`)) : trong("Chưa có dự án nào."));
+    $("form", t).onsubmit = ev => { ev.preventDefault(); lam(ev.submitter, async () => { const r = await goi("tao_du_an", { ma: ev.target.ma.value }); bao(r.thong_bao); location.hash = "du-an/" + encodeURIComponent(r.ma); }); };
+  },
+  async "so-do"(t) {
+    const d = await goi("tai_lieu"), v = { brain: ["Chia việc, theo dõi RFI, tổng hợp báo cáo", "Không kết luận kỹ thuật, không tự tính"], fp: ["Rà soát quy chuẩn, giải pháp, bản vẽ PCCC", "Không làm giá, không sửa BOQ"], qs: ["Bóc tách, chuẩn hóa BOQ, phát sinh", "Không sửa giải pháp kỹ thuật, không bịa đơn giá"], check: ["Chạy công cụ đếm, đối chiếu, dò lỗi", "Không sửa số để cho khớp"] };
+    const dem = k => TQ.du_an.flatMap(x => x.phieu).filter(p => p.owner === k && p.trang_thai !== "xong").length;
+    t.innerHTML = `<h1>Sơ đồ tổ chức</h1><p class="gt">Bạn giữ mọi quyết định. Mỗi việc chỉ có một Owner.</p><div class="sd"><div class="hop chu"><b>Chủ OPC</b><br>Duyệt L2, quyết định L3</div><div class="vai">`
+      + Object.entries(v).map(([k, x]) => `<div class="hop"><h2>${TEN_VAI[k]}</h2><small><code>${k}</code> · ${dem(k)} việc chưa xong</small><p>${x[0]}</p><p style="color:var(--mo)">${x[1]}</p></div>`).join("") + "</div></div><br>"
+      + the("Bốn cấp thẩm quyền", bang(["Cấp", "AI được làm gì", "Ví dụ"], [["L0", "Tự làm", "Đọc bản vẽ, thống kê, soạn Draft và RFI"], ["L1", "Làm trên bản copy rồi báo cáo", "Sửa công thức, chạy đếm và đối chiếu"], ["L2", "Đề xuất, chờ bạn duyệt", "Đổi cỡ ống, đổi giải pháp, ghi file chính, nâng bài học"], ["L3", "Không làm", "Chốt giá, gửi báo giá, ký hợp đồng, ký hồ sơ PCCC"]].map(r => `<tr>${r.map(x => `<td>${x}</td>`).join("")}</tr>`)))
+      + d.vai.map(x => `<details class="the"><summary class="than">Quy định chi tiết: ${TEN_VAI[x.vai]}</summary><div class="than"><pre>${e(x.noi_dung)}</pre></div></details>`).join("");
+  },
+  async viec(t) {
+    const ds = TQ.du_an.flatMap(d => d.phieu.map(p => [p, d.ma])), tt = ["cho_duyet", "dang_lam", "moi", "cho_rfi", "xong"]; ds.sort((a, b) => tt.indexOf(a[0].trang_thai) - tt.indexOf(b[0].trang_thai));
+    t.innerHTML = `<h1>Việc</h1><p class="gt">Việc L2 và L3 chỉ chạy tiếp sau khi bạn duyệt ở đây.</p>` + the("Tất cả việc", ds.length ? bang([...COT_VIEC, "Thao tác"], ds.map(([p, m], i) => dongViec(p, m) + `<td data-i="${i}"><div class="hang">${p.trang_thai === "cho_duyet" ? `<button data-q="duyet" class="chinh">Duyệt</button><button data-q="sua_lai">Sửa lại</button><button data-q="tu_choi">Từ chối</button>` : `<select aria-label="Trạng thái ${e(p.id)}">${Object.entries(TT).map(([k, x]) => `<option value="${k}" ${k === p.trang_thai ? "selected" : ""}>${x[0]}</option>`).join("")}</select>`}<button data-chep>Chép lệnh cho Claude</button></div></td></tr>`)) : trong(`Chưa có việc. <a href="#giao-viec">Giao việc đầu tiên</a>`), `${ds.length} việc`);
+    const cua = n => ds[n.closest("[data-i]").dataset.i], gui = (n, b) => lam(n, async () => { const [p, m] = cua(n); try { bao((await goi("cap_nhat_viec", { du_an: m, tep: p._tep, ...b })).thong_bao); } finally { await ve(); } });
+    $$("[data-q]", t).forEach(n => n.onclick = () => { const q = n.dataset.q, g = q === "duyet" ? "" : prompt("Ghi chú cho quyết định này:"); if (g !== null) gui(n, { quyet_dinh: q, ghi_chu: g }); });
+    $$("td select", t).forEach(n => n.onchange = () => gui(n, { trang_thai: n.value })); $$("[data-chep]", t).forEach(n => n.onclick = () => chep(lenhClaude(...cua(n))));
+  },
+  async "giao-viec"(t) {
+    t.innerHTML = `<h1>Giao việc</h1><p class="gt">Phiếu lưu trong dự án. Sau đó chép lệnh sang Claude để thực hiện trong gói đang có, không gọi API tính phí.</p>`
+      + (TQ.du_an.length ? the("Phiếu việc mới", `<form class="than"><div class="hai"><div><label>Tên việc<input name="tieu_de" required maxlength="160" placeholder="Đối chiếu sprinkler tầng 1 với BOQ"></label><label>Mục tiêu <small>kết quả bạn muốn nhận</small><textarea name="muc_tieu" rows="5"></textarea></label><label>Hạn<input type="date" name="han"></label></div><div><label>Dự án<select name="du_an">${TQ.du_an.map(d => `<option>${e(d.ma)}</option>`).join("")}</select></label><label>Owner<select name="owner">${Object.entries(TEN_VAI).map(([k, x]) => `<option value="${k}" ${k === "qs" ? "selected" : ""}>${x} (${k})</option>`).join("")}</select></label><label>Cấp thẩm quyền<select name="cap"><option value="L0">L0: đọc, thống kê, soạn Draft</option><option value="L1">L1: làm trên bản copy</option><option value="L2">L2: cần bạn duyệt trước</option></select></label><b>Hệ trong phạm vi</b><div class="chon">${HE.map(h => `<label><input type="checkbox" name="he" value="${e(h)}">${e(h)}</label>`).join("")}</div></div></div><button class="chinh">Tạo phiếu và chép lệnh</button></form>`) : the("Chưa có dự án", trong(`<a href="#du-an">Tạo dự án trước</a>`)));
+    const f = $("form", t); if (f) f.onsubmit = ev => { ev.preventDefault(); lam(ev.submitter, async () => { const b = Object.fromEntries(new FormData(f)); b.he = new FormData(f).getAll("he"); const r = await goi("giao_viec", b); await chep(lenhClaude({ ...b, id: r.id, _tep: `01_lam_viec/${r.id}.yaml` }, b.du_an), r.thong_bao + " Lệnh đã chép, dán vào Claude."); location.hash = "viec"; }); };
+  },
+  async "cong-cu"(t) { t.innerHTML = `<h1>Công cụ</h1><p class="gt">Chọn dự án để chạy.</p>` + the("Dự án", TQ.du_an.length ? `<div class="than hang">${TQ.du_an.map(d => `<a class="nut" href="#du-an/${encodeURIComponent(d.ma)}">${e(d.ma)}</a>`).join("")}</div>` : trong(`<a href="#du-an">Tạo dự án trước</a>`)); },
+  async duyet(t) {
+    const d = await goi("de_xuat");
+    t.innerHTML = `<div class="dau-trang"><div><h1>Phê duyệt bộ nhớ</h1><p class="gt">Bài học được đề xuất vào bộ nhớ vai trò (cấp L2). Hệ thống kiểm tra trước, bạn đọc rồi duyệt. Khi duyệt: ghi vào bộ nhớ và commit trên máy này, không tự đẩy lên GitHub.</p></div><div class="hang"><button id="het">Chọn mọi mục hợp lệ</button><button id="ok" class="chinh" disabled>Duyệt mục đã chọn</button></div></div>`
+      + (d.cho.length ? d.cho.map((x, i) => the(`<label style="margin:0;display:flex;align-items:center"><input type="checkbox" data-i="${i}" ${x.loi.length ? "disabled" : ""}>${e(x.tieu_de)}</label>`, `<div class="than">${x.loi.map(l => nhan(l, "xau")).join(" ")}<pre>${e(x.noi_dung)}</pre><p><button data-bo="${i}">Từ chối</button></p></div>`, `${nhan(x.loi.length ? "Chưa đạt kiểm tra" : "Hợp lệ", x.loi.length ? "xau" : "tot")} ${e(x.id)} → ${e(x.vai)}`)).join("") : `<section class="the">${trong("<b>Không có đề xuất nào đang chờ</b><br>AI gửi đề xuất theo mẫu <code>templates/de-xuat-bo-nho.md</code> vào <code>memory/de-xuat/</code>")}</section>`)
+      + the("Lịch sử", d.lich_su.length ? bang(["Quyết định", "Bài học", "Đích", "Lúc"], d.lich_su.map(h => `<tr><td>${nhan(h.quyet_dinh)}</td><td><b>${e(h.tieu_de)}</b><br><code>${e(h.id)}</code>${h.ly_do ? "<br>" + e(h.ly_do) : ""}</td><td><code>${e(h.dich)}</code></td><td class="gon">${e(h.luc)}</td></tr>`)) : trong("Chưa có quyết định nào."), `${d.lich_su.length} mục`);
+    const o = $$("[data-i]", t), xem = () => $("#ok").disabled = !o.some(x => x.checked); o.forEach(x => x.onchange = xem);
+    $("#het").onclick = () => { o.forEach(x => x.checked = !x.disabled); xem(); };
+    $("#ok").onclick = ev => lam(ev.target, async () => { const c = o.filter(x => x.checked).map(x => d.cho[x.dataset.i]); bao((await goi("duyet_bo_nho", { tep: c.map(x => x.tep), noi_dung: Object.fromEntries(c.map(x => [x.tep, x.noi_dung])) })).thong_bao); await ve(); });
+    $$("[data-bo]", t).forEach(n => n.onclick = () => { const l = prompt("Lý do từ chối:"); if (l) lam(n, async () => { bao((await goi("tu_choi_bo_nho", { tep: d.cho[n.dataset.bo].tep, ly_do: l })).thong_bao); await ve(); }); });
+  },
+  async "tra-cuu"(t) {
+    const d = (await goi("tra_cuu")).dong, he = [...new Set(d.map(x => x.he))];
+    t.innerHTML = `<h1>Tra cứu nhanh</h1><p class="gt">Trị số trích từ các bản tiêu chuẩn bạn cung cấp. Mở nguyên văn điều khoản trước khi ghi vào hồ sơ.</p><div class="hang" style="margin-bottom:14px"><input id="tim" placeholder="Tìm: đầu báo khói, sprinkler, 5.2.22..." aria-label="Tìm trị số" style="max-width:360px"><select id="he" aria-label="Hệ" style="max-width:220px"><option value="">Tất cả hệ</option>${he.map(h => `<option>${e(h)}</option>`).join("")}</select></div>`
+      + the("Trị số", bang(["Hệ", "Nội dung", "Trị số", "Căn cứ", "Hiệu lực"], d.map(x => `<tr data-he="${e(x.he)}"><td>${e(x.he)}</td><td>${e(x.noi_dung)}${x.dieu_kien ? `<br><small>${e(x.dieu_kien)}</small>` : ""}</td><td class="gia">${e(x.gia_tri)} ${e(x.don_vi)}</td><td>${e(x.dieu_khoan)}<br><small class="gon">${e(x.van_ban)}</small></td><td>${nhan(x.nhan)}</td></tr>`)), `<span id="dem"></span>`);
+    const dong = $$("tbody tr", t), khong = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d"), chu = dong.map(r => khong(r.textContent));
+    const loc = () => { const w = khong($("#tim").value).split(/\s+/), h = $("#he").value; let n = 0; dong.forEach((r, i) => { r.hidden = !(w.every(x => chu[i].includes(x)) && (!h || r.dataset.he === h)); n += !r.hidden; }); $("#dem").textContent = `${n}/${dong.length} dòng`; };
+    $("#tim").oninput = $("#he").onchange = loc; loc();
+  },
+  async "tieu-chuan"(t) {
+    const d = await goi("tieu_chuan");
+    t.innerHTML = `<h1>Tiêu chuẩn</h1><p class="gt">Chỉ mục có nhãn DÙNG ĐƯỢC mới làm căn cứ chính thức. Sửa sổ ở <code>registry/tieu-chuan.csv</code>.</p>`
+      + the("Thư viện trên máy bạn", `<div class="than"><form class="hang"><input name="tv" value="${e(d.thu_vien)}" aria-label="Đường dẫn thư viện" style="max-width:520px"><button>Lưu đường dẫn</button></form>${d.co_thu_vien ? `<p><input id="tim" placeholder="Tìm trong ${d.tep.length} tệp" aria-label="Tìm tệp"></p><div class="chon" id="tv">${d.tep.map(f => `<label><a target="_blank" href="/tep?kho=thu_vien&tep=${encodeURIComponent(f)}">${e(f)}</a></label>`).join("")}</div>` : `<p>${nhan("Chưa thấy thư mục này trên máy", "canh")}</p>`}</div>`)
+      + the("Sổ hiệu lực", bang(["Văn bản", "Tình trạng", "Ghi chú", "Hạn rà lại"], d.so.map(x => `<tr><td><b>${e(x.so_hieu)}</b><br><small>${e(x.ten)}</small></td><td>${nhan(x.nhan)}</td><td>${e(x.nhan === "DÙNG ĐƯỢC" ? x.ghi_chu : x.ly_do)}</td><td class="gon">${e(x.ra_lai)}</td></tr>`)), `${d.so.length} văn bản`);
+    $("form", t).onsubmit = ev => { ev.preventDefault(); lam(ev.submitter, async () => { bao((await goi("luu_cau_hinh", { thu_vien: ev.target.tv.value })).thong_bao); await ve(); }); };
+    const i = $("#tim"); if (i) i.oninput = () => $$("#tv label").forEach(l => l.hidden = !l.textContent.toLowerCase().includes(i.value.toLowerCase()));
+  },
+  async "bo-nho"(t) {
+    const [b, l] = [await goi("bo_nho"), await goi("tai_lieu")];
+    t.innerHTML = `<h1>Bộ nhớ & tri thức</h1><p class="gt">Bài học đã được bạn duyệt, lưu bằng Markdown. Mở được bằng Obsidian ở thư mục <code>my-opc-core</code>.</p>`
+      + b.vai.map(v => the(`${TEN_VAI[v.vai]} <code>${v.vai}</code>`, `<div class="than">${v.xet.map(x => `<p><code>${e(x[0])}</code> ${nhan(x[1])} ${e(x[2])}</p>`).join("")}<pre>${e(v.noi_dung)}</pre></div>`, `${v.xet.length} bài học`)).join("")
+      + `<details class="the"><summary class="than">Hiến pháp OPC</summary><div class="than"><pre>${e(l.hien_phap)}</pre></div></details>`;
+  }
+};
+const lenhClaude = (p, ma) => `Làm việc ${p.id} của dự án ${ma}: ${p.tieu_de}\nPhiếu việc: projects/${ma}/${p._tep}\nĐọc my-opc-core/AGENTS.md và phiếu trước khi làm. Kết quả là Draft, lưu trong projects/${ma}/.`;
+async function chep(s, ok = "Đã chép lệnh. Dán vào Claude.") { try { await navigator.clipboard.writeText(s); bao(ok); } catch { prompt("Chép dòng này rồi dán vào Claude:", s.replace(/\n/g, " ")); } }
+
+async function chiTiet(t, ma) {
+  const d = await goi("chi_tiet?ma=" + encodeURIComponent(ma)), co = (...duoi) => d.tep.map(x => x.tep).filter(x => !/^(_BAK|00_goc)\//.test(x) && duoi.some(k => x.toLowerCase().endsWith(k)));
+  const kl = co(".csv").filter(x => /\/kl-[^/]*$/.test(x)), khac = co(".xlsx", ".csv").filter(x => x.startsWith("01_"));
+  const mot = (ten, tieu, ds) => `<label>${tieu}<select name="${ten}">${ds.map(x => `<option>${e(x)}</option>`).join("") || '<option value="">Chưa có tệp phù hợp, tải lên ở trên</option>'}</select></label>`;
+  const nhieu = (ten, tieu, ds) => `<b>${tieu}</b><div class="chon">${ds.map(x => `<label><input type="checkbox" name="${ten}" value="${e(x)}">${e(x)}</label>`).join("") || "Chưa có. Chạy Đếm DXF trước."}</div>`;
+  const CC = {
+    xem_dxf: ["Liệt kê block và layer trong bản vẽ.", mot("dxf", "Bản vẽ DXF", co(".dxf"))],
+    dem_dxf: ["Đếm theo bảng <code>02_doi_chieu/anh-xa.csv</code>. Lần đầu chạy sẽ tạo bảng trống để bạn điền.", mot("dxf", "Bản vẽ DXF", co(".dxf")) + `<label>Khu vực/tầng <small>viết đúng như trong BOQ</small><input name="khu_vuc" placeholder="Tầng 1"></label><label>Khung cần đếm <small>x1,y1,x2,y2; để trống là toàn bộ Model</small><input name="khung"></label>`],
+    doi_chieu: ["So khối lượng bản vẽ với BOQ, tìm thiếu, lệch và vật tư phụ sót.", nhieu("ban_ve", "Khối lượng bản vẽ, đủ các tầng", kl) + mot("boq", "File BOQ, không có đơn giá", khac)],
+    phat_sinh: ["So khối lượng hai phiên bản để lập danh sách phát sinh.", nhieu("cu", "Bản cũ", kl) + nhieu("moi", "Bản mới", kl)],
+    ra_soat: ["Kiểm phiếu rà soát kỹ thuật và thông số lệch giữa các tài liệu.", mot("xlsx", "Phiếu rà soát", co(".xlsx").filter(x => x.startsWith("01_")))],
+    kiem_excel: ["Dò số gõ đè, công thức lệch, SUM thiếu dòng. Chỉ in vị trí ô, không in giá trị.", mot("xlsx", "File Excel", co(".xlsx").filter(x => x.startsWith("01_")))],
+    sao_luu: ["Tạo bản _BAK có kiểm tra khớp. Bắt buộc trước khi sửa file chính.", mot("tep", "Tệp cần sao lưu", d.tep.map(x => x.tep).filter(x => x.startsWith("01_")))],
+    bao_cao_ppt: ["Báo cáo Draft để bạn xem lại, gồm biểu đồ. Tự xuất PDF nếu máy có PowerPoint hoặc LibreOffice.", ""],
+    bao_cao_md: ["Báo cáo Draft dạng Markdown, mở được bằng Obsidian.", ""]
+  };
+  t.innerHTML = `<h1>${e(ma)}</h1><p class="gt">Trạng thái: Draft. Tệp ở <code>${e(TQ.goc)}/${e(ma)}</code></p>${d.tep_hong.length ? `<p>${nhan("Không đọc được: " + d.tep_hong.join(", "), "xau")}</p>` : ""}`
+    + `<div class="tha" id="tha"><p>Kéo thả DXF, BOQ, PDF vào đây, hoặc <button id="chontep">Chọn tệp</button></p><small>Bản gốc vào 00_goc và không bị sửa. DXF và BOQ có thêm bản copy để làm việc. BOQ phải bỏ cột đơn giá trước.</small><input type="file" id="tep" multiple hidden></div><br>`
+    + the("Công cụ", `<div class="cong"><ul>${Object.keys(CC).map((k, i) => `<li><button data-k="${k}" class="${i ? "" : "dang"}">${LENH[k]}</button></li>`).join("")}</ul><div class="than" id="cc"></div></div>`)
+    + the("Việc", d.phieu.length ? bang(COT_VIEC, d.phieu.map(p => dongViec(p, ma) + "</tr>")) : trong("Chưa có việc."), `<a href="#viec">Duyệt và cập nhật</a>`)
+    + the("RFI", d.rfi.length ? bang(["Số", "Ngày", "Nội dung", "Trạng thái"], d.rfi.map(r => `<tr><td>${e(r.so)}</td><td>${e(ngay(r.ngay))}</td><td>${e(r.noi_dung)}</td><td>${nhan(r.trang_thai, r.trang_thai === "Đóng" ? "tot" : "canh")}</td></tr>`)) : trong("Chưa có RFI. Ghi vào sheet RFI trong file checklist."), `${d.rfi.filter(r => r.trang_thai !== "Đóng").length} chưa đóng`)
+    + the("Tệp", bang(["Tệp", "KB", "Sửa lúc"], d.tep.map(f => `<tr><td><a target="_blank" href="${tai(ma, f.tep)}">${e(f.tep)}</a></td><td>${f.kb}</td><td>${e(ngay(f.luc))}</td></tr>`)), `${d.tep.length} tệp`);
+  const mo = k => {
+    $$("[data-k]", t).forEach(b => b.classList.toggle("dang", b.dataset.k === k));
+    $("#cc").innerHTML = `<form><p style="margin-top:0">${CC[k][0]}</p>${CC[k][1]}<button class="chinh">Chạy</button></form><div id="kq"></div>`;
+    $("#cc form").onsubmit = ev => { ev.preventDefault(); const fd = new FormData(ev.target), b = { du_an: ma, viec: k }; for (const x of new Set(fd.keys())) b[x] = ["ban_ve", "cu", "moi"].includes(x) ? fd.getAll(x) : fd.get(x);
+      lam(ev.submitter, async () => { $("#kq").innerHTML = "<p>Đang chạy...</p>"; let r; try { r = await goi("chay", b); } catch (x) { $("#kq").innerHTML = ""; throw x; }
+        const cot = r.bang.length ? Object.keys(r.bang[0]) : [], kc = cot.find(c => ["ket_qua", "kiem_phieu", "thay_doi"].includes(c));
+        $("#kq").innerHTML = `<br><p>${nhan(r.ma_thoat ? "Có điểm cần xem" : "Đã chạy xong", r.ma_thoat ? "canh" : "tot")} ${r.tep ? `<a target="_blank" href="${tai(ma, r.tep)}">${e(r.tep)}</a>` : ""}</p>${cot.length ? bang(cot.map(c => e(COT[c] ?? c)), r.bang.map(x => `<tr>${cot.map(c => `<td>${c === kc ? nhan(x[c]) : e(x[c])}</td>`).join("")}</tr>`)) + "<br>" : ""}<pre>${e(r.van_ban)}</pre>`; }); };
+  };
+  $$("[data-k]", t).forEach(b => b.onclick = () => mo(b.dataset.k)); mo("xem_dxf");
+  const nhanTep = ds => lam(null, async () => { try { for (const f of ds) bao((await goi(`tai_len?ma=${encodeURIComponent(ma)}&ten=${encodeURIComponent(f.name)}`, f, true)).thong_bao); } finally { await ve(); } });
+  const tha = $("#tha"); $("#chontep").onclick = () => $("#tep").click(); $("#tep").onchange = ev => nhanTep([...ev.target.files]);
+  tha.ondragover = ev => { ev.preventDefault(); tha.classList.add("vao"); }; tha.ondragleave = () => tha.classList.remove("vao"); tha.ondrop = ev => { ev.preventDefault(); tha.classList.remove("vao"); nhanTep([...ev.dataTransfer.files]); };
+}
+let lan = 0;
+async function ve() {
+  const nay = ++lan, [k, ma] = (location.hash.slice(1) || "tong-quan").split("/"), t = $("#trang");
+  try {
+    await veMenu(); if (nay !== lan) return;
+    $("#menu").classList.remove("mo"); $("#duong").textContent = ma ? "Dự án / " + decodeURIComponent(ma) : MENU.find(m => m?.[0] === k)?.[1] ?? "Tổng quan";
+    if (!location.hash) $$("nav a")[0].classList.add("dang");
+    await (TRANG[k] ?? TRANG["tong-quan"])(t, ma && decodeURIComponent(ma));
+  } catch (x) { t.innerHTML = the("Không tải được trang", trong(e(x.message))); }
+}
+addEventListener("hashchange", () => { $("#trang").scrollTop = 0; ve(); }); $("#nut-menu").onclick = () => $("#menu").classList.toggle("mo");
+addEventListener("dragover", ev => ev.preventDefault()); addEventListener("drop", ev => ev.preventDefault());
+ve();

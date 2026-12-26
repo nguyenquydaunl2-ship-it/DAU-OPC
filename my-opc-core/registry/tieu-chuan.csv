@@ -3,20 +3,23 @@ so_hieu,ten,loai,trang_thai,hieu_luc_tu,van_ban_lien_quan,ngay_tra_cuu,doi_chieu
 118/2025/QH15,Luật có nội dung sửa đổi Luật PCCC và CNCH,phap_luat,can_kiem_tra,2026-07-01,55/2024/QH15,2026-12-26,,2027-06-26,Chỉ một nguồn thứ cấp nêu
 42/2026/QH16,Luật sửa đổi Luật quản lý vũ khí và Luật PCCC và CNCH,phap_luat,chua_hieu_luc,2027-03-01,55/2024/QH15,2026-12-26,,2027-03-01,Thông qua 20/11/2026; nhiều báo đưa tin bỏ thủ tục kiểm tra công tác nghiệm thu PCCC; số hiệu mới có một nguồn nêu
 66.18/2026/NQ-CP,Nghị quyết về thủ tục hành chính có nội dung nghiệm thu PCCC,phap_luat,can_kiem_tra,2026-07-01,,2026-12-26,,2027-03-01,Chỉ một nguồn thứ cấp nêu; ảnh hưởng quy trình nghiệm thu
-105/2025/NĐ-CP,Nghị định hướng dẫn Luật PCCC và CNCH,phap_luat,con_hieu_luc,2025-07-01,347/2026/NĐ-CP,2026-12-26,,2027-06-26,Theo nguồn thứ cấp đã bị sửa từ 15/9/2026
+105/2025/NĐ-CP,Nghị định hướng dẫn Luật PCCC và CNCH,phap_luat,can_kiem_tra,2025-07-01,347/2026/NĐ-CP,2026-12-26,,2027-06-26,Đã có bản ký số 21/5/2025 nhưng nguồn thứ cấp nêu đã bị NĐ 347/2026 sửa từ 15/9/2026; cần thêm văn bản sửa đổi
 106/2025/NĐ-CP,Nghị định xử phạt vi phạm hành chính về PCCC và CNCH,phap_luat,con_hieu_luc,2025-07-01,347/2026/NĐ-CP,2026-12-26,,2027-06-26,Theo nguồn thứ cấp đã bị sửa từ 15/9/2026
 347/2026/NĐ-CP,Nghị định sửa đổi NĐ 105/2025 và NĐ 106/2025,phap_luat,can_kiem_tra,2026-09-15,105/2025/NĐ-CP; 106/2025/NĐ-CP,2026-12-26,,2027-06-26,Chỉ một nguồn thứ cấp nêu
 36/2025/TT-BCA,Thông tư hướng dẫn Luật PCCC và CNCH,phap_luat,can_kiem_tra,,,2026-12-26,,2027-06-26,Chưa tìm được nguồn xác nhận tình trạng
-QCVN 06:2022/BXD,An toàn cháy cho nhà và công trình,phap_luat,con_hieu_luc,2023-01-16,Sửa đổi 1:2023; VBHN 92/2026/VBHN-TT-BXD,2026-12-26,,2027-06-26,Luôn dùng kèm Sửa đổi 1:2023 (hiệu lực 01/12/2023); đang có dự thảo thay thế
-QCVN 10:2025/BCA,Trang bị và bố trí phương tiện PCCC và CNCH cho nhà và công trình,phap_luat,con_hieu_luc,2025-12-30,103/2025/TT-BCA,2026-12-26,,2027-06-26,Ban hành kèm Thông tư 103/2025/TT-BCA
-103/2025/TT-BCA,Thông tư ban hành QCVN 10:2025/BCA,phap_luat,con_hieu_luc,2025-12-30,QCVN 10:2025/BCA,2026-12-26,,2027-06-26,
-QCVN 02:2020/BCA,Trạm bơm nước chữa cháy,phap_luat,can_kiem_tra,,,2026-12-26,,2027-06-26,Chưa tra được tình trạng hiện tại
-TCVN 3890:2023,Trang bị và bố trí phương tiện PCCC,tcvn,can_kiem_tra,,QCVN 10:2025/BCA,2026-12-26,,2027-12-26,Các nguồn mâu thuẫn về phạm vi còn áp dụng sau QCVN 10:2025/BCA
-TCVN 7336:2021,Hệ thống chữa cháy tự động bằng nước và bọt,tcvn,con_hieu_luc,2021-10-29,,2026-12-26,,2027-12-26,Thay TCVN 7336:2003; ngày ghi là ngày công bố
-TCVN 7568-14:2025,Hệ thống báo cháy - Phần 14: thiết kế và lắp đặt,tcvn,con_hieu_luc,2025-05-12,,2026-12-26,,2027-12-26,Một nguồn thứ cấp nêu thay cả bản 2015 và TCVN 5738:2021; ngày ghi là ngày công bố
-TCVN 7568-14:2015,Hệ thống báo cháy - Phần 14,tcvn,bi_thay_the,,TCVN 7568-14:2025,2026-12-26,,2027-12-26,
-TCVN 5738:2021,Hệ thống báo cháy tự động,tcvn,bi_thay_the,,TCVN 7568-14:2025,2026-12-26,,2027-12-26,Theo một nguồn thứ cấp
-TCVN 13456:2022,Phương tiện chiếu sáng sự cố và chỉ dẫn thoát nạn,tcvn,con_hieu_luc,2022-03-01,,2026-12-26,,2027-12-26,Các nguồn ghi ngày hiệu lực khác nhau; ngày ghi là ngày ban hành
-TCVN 7435-1:2004,Bình chữa cháy xách tay và xe đẩy - Lựa chọn và bố trí,tcvn,con_hieu_luc,,,2026-12-26,,2027-12-26,Không tìm thấy bản mới hơn; được QCVN 10:2025/BCA dẫn chiếu theo nguồn thứ cấp
-TCVN 5687:2024,Thông gió và điều hòa không khí - Yêu cầu thiết kế,tcvn,con_hieu_luc,2024-02-07,,2026-12-26,,2027-12-26,Thay TCVN 5687:2010; chưa kiểm tra phần hút khói còn nằm trong tiêu chuẩn này không
-TCVN 5687:2010,Thông gió - Điều hòa không khí,tcvn,bi_thay_the,,TCVN 5687:2024,2026-12-26,,2027-12-26,
+QCVN 06:2022/BXD,An toàn cháy cho nhà và công trình,phap_luat,con_hieu_luc,2023-01-16,Sửa đổi 1:2023; VBHN 92/2026/VBHN-TT-BXD,2026-12-26,,2027-06-26,Chưa có toàn văn. File Sửa đổi 1:2023 nhận được có tên 'Dự thảo' nên chưa dùng làm căn cứ. Đang có dự thảo thay thế
+QCVN 10:2025/BCA,Trang bị và bố trí phương tiện PCCC và CNCH cho nhà và công trình,phap_luat,con_hieu_luc,2025-12-30,103/2025/TT-BCA,2026-12-26,2026-12-26,2027-06-26,Đã đọc bản do chủ OPC cung cấp (bản scan có dấu). Gồm cả yêu cầu trạm bơm ở H.3
+103/2025/TT-BCA,Thông tư ban hành QCVN 10:2025/BCA,phap_luat,con_hieu_luc,2025-12-30,QCVN 10:2025/BCA,2026-12-26,2026-12-26,2027-06-26,Đã đọc bản do chủ OPC cung cấp. Điều 2: hiệu lực 30/12/2025; có quy định chuyển tiếp cho hồ sơ đã thẩm duyệt
+QCVN 02:2020/BCA,Trạm bơm nước chữa cháy,phap_luat,can_kiem_tra,,,2026-12-26,,2027-06-26,Chưa có văn bản. Yêu cầu trạm bơm hiện có ở H.3 QCVN 10:2025/BCA
+TCVN 3890:2023,Trang bị và bố trí phương tiện PCCC,tcvn,can_kiem_tra,,QCVN 10:2025/BCA,2026-12-26,,2027-12-26,Đã đọc bản do chủ OPC cung cấp. QCVN 10:2025/BCA không nêu thay thế nhưng quy định cùng nội dung; ưu tiên QCVN 10
+TCVN 7336:2021,Hệ thống chữa cháy tự động bằng nước và bọt,tcvn,con_hieu_luc,2021-10-29,,2026-12-26,2026-12-26,2027-12-26,Đã đọc bản do chủ OPC cung cấp. Thay TCVN 7336:2003; ngày ghi là ngày công bố
+TCVN 7568-14:2025,Hệ thống báo cháy - Phần 14: thiết kế và lắp đặt,tcvn,con_hieu_luc,2025-05-12,,2026-12-26,2026-12-26,2027-12-26,Đã đọc bản do chủ OPC cung cấp. Lời nói đầu: thay TCVN 7568-14:2015 và TCVN 5738:2021; ngày ghi là ngày công bố
+TCVN 7568-14:2015,Hệ thống báo cháy - Phần 14,tcvn,bi_thay_the,,TCVN 7568-14:2025,2026-12-26,,2027-12-26,Theo lời nói đầu TCVN 7568-14:2025
+TCVN 5738:2021,Hệ thống báo cháy tự động,tcvn,bi_thay_the,,TCVN 7568-14:2025,2026-12-26,,2027-12-26,Theo lời nói đầu TCVN 7568-14:2025
+TCVN 13456:2022,Phương tiện chiếu sáng sự cố và chỉ dẫn thoát nạn,tcvn,con_hieu_luc,2022-03-01,,2026-12-26,2026-12-26,2027-12-26,Đã đọc bản do chủ OPC cung cấp (bản scan). Ngày ghi là ngày ban hành
+TCVN 7435-1:2004,Bình chữa cháy xách tay và xe đẩy - Lựa chọn và bố trí,tcvn,con_hieu_luc,,,2026-12-26,2026-12-26,2027-12-26,Đã đọc bản do chủ OPC cung cấp (bản gõ lại). QCVN 10:2025/BCA mục 2.6 dẫn chiếu trực tiếp
+TCVN 5687:2024,Thông gió và điều hòa không khí - Yêu cầu thiết kế,tcvn,con_hieu_luc,2024-02-07,,2026-12-26,2026-12-26,2027-12-26,Đã đọc bản do chủ OPC cung cấp. Thay TCVN 5687:2010. Mục 7 có bảo vệ chống khói nhưng khu vực phải bảo vệ và giới hạn chịu lửa dẫn về QCVN 06
+TCVN 5687:2010,Thông gió - Điều hòa không khí,tcvn,bi_thay_the,,TCVN 5687:2024,2026-12-26,,2027-12-26,Theo lời nói đầu TCVN 5687:2024
+TCVN 5738:2001,Hệ thống báo cháy - Yêu cầu kỹ thuật,tcvn,bi_thay_the,,TCVN 5738:2021; TCVN 7568-14:2025,2026-12-26,,2027-12-26,Bản cũ hai đời. Không dùng cho thiết kế mới
+TCVN 7435-2:2004,Bình chữa cháy xách tay và xe đẩy - Kiểm tra và bảo dưỡng,tcvn,can_kiem_tra,,TCVN 7435-1:2004,2026-12-26,,2027-12-26,"Có bản do chủ OPC cung cấp, chưa rà nội dung và tình trạng"
+TCVN 9385:2012,Chống sét cho công trình xây dựng,tcvn,can_kiem_tra,,,2026-12-26,,2027-12-26,"Có bản do chủ OPC cung cấp; ngoài 4 hệ đang làm, chưa rà tình trạng"
