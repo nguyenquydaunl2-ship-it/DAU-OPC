@@ -36,16 +36,37 @@ Obsidian: chọn *Open folder as vault* rồi trỏ vào `my-opc-core/`.
    ```
 4. Lập `anh-xa.csv` (tên block/layer sang mã BOQ), theo ví dụ ở `evals/GT-01/anh-xa.csv`, rồi xuất khối lượng từng tầng.
    ```bash
-   python my-opc-core/tools/dem_dxf.py ../projects/DA001/02_doi_chieu/tang1.dxf --anh-xa ../projects/DA001/02_doi_chieu/anh-xa.csv --khu-vuc "Tầng 1" --xuat ../projects/DA001/02_doi_chieu/ban-ve.csv
+   python my-opc-core/tools/dem_dxf.py ../projects/DA001/02_doi_chieu/tang1.dxf --anh-xa ../projects/DA001/02_doi_chieu/anh-xa.csv --khu-vuc "Tầng 1" --xuat ../projects/DA001/02_doi_chieu/tang1.csv
    ```
-5. Copy `templates/checklist-boq-pccc.xlsx` sang dự án, nhập BOQ (không có giá), rồi đối chiếu.
+5. Nhập BOQ (không có giá) vào `01_lam_viec/checklist-boq-pccc.xlsx`, lưu bằng Excel, rồi đối chiếu. Mỗi tầng một file CSV, liệt kê hết trước file BOQ.
    ```bash
-   python my-opc-core/tools/doi_chieu.py ../projects/DA001/02_doi_chieu/ban-ve.csv ../projects/DA001/01_lam_viec/checklist-boq-pccc.xlsx --xuat ../projects/DA001/02_doi_chieu/ket-qua.csv
+   python my-opc-core/tools/doi_chieu.py ../projects/DA001/02_doi_chieu/tang1.csv ../projects/DA001/02_doi_chieu/tang2.csv ../projects/DA001/01_lam_viec/checklist-boq-pccc.xlsx --xuat ../projects/DA001/02_doi_chieu/ket-qua.csv
    ```
 6. Ghi điểm chưa rõ vào sheet `RFI`, trình chủ OPC duyệt.
 
+## Quy trình phát sinh (VO)
+Đếm bản vẽ mới bằng cùng `anh-xa.csv`, rồi so hai phiên bản:
+
+```bash
+python my-opc-core/tools/so_phien_ban.py --cu ../projects/DA001/02_doi_chieu/tang1.csv --moi ../projects/DA001/02_doi_chieu/tang1-v2.csv --xuat ../projects/DA001/02_doi_chieu/vo.csv
+```
+
+## Báo cáo tổng hợp
+Gom phiếu việc, RFI và mọi kết quả kiểm tra vào một bản Draft trong `04_draft/`:
+
+```bash
+python my-opc-core/tools/bao_cao.py ../projects/DA001
+```
+
+## Kiểm công thức một file Excel bất kỳ
+File có đơn giá thì bạn tự chạy trên máy mình. Công cụ chỉ in vị trí ô, không in giá trị.
+
+```bash
+python my-opc-core/tools/kiem_tra_excel.py duong-dan/BOQ.xlsx
+```
+
 ## Quy trình rà soát kỹ thuật (fp)
-1. Copy `templates/ra-soat-ky-thuat-pccc.xlsx` sang `01_lam_viec/` của dự án, chọn hệ trong phạm vi.
+1. Mở `01_lam_viec/ra-soat-ky-thuat-pccc.xlsx` của dự án, chọn hệ trong phạm vi.
 2. Điền theo `roles/fp/quy-tac-ra-soat.md`, trị số yêu cầu lấy từ bản gốc của văn bản.
 3. Kiểm phiếu và hiệu lực văn bản:
    ```bash
@@ -57,6 +78,9 @@ Obsidian: chọn *Open folder as vault* rồi trỏ vào `my-opc-core/`.
 |---|---|
 | `tools/dem_dxf.py` | Đếm block, đo chiều dài theo layer (hiểu block động, block lồng) |
 | `tools/doi_chieu.py` | Thiếu, trùng, sai đơn vị, lệch; vật tư phụ sót; công thức bị gõ đè |
+| `tools/so_phien_ban.py` | So khối lượng hai phiên bản, lập danh sách VO |
+| `tools/kiem_tra_excel.py` | Dò số chết, công thức lệch, SUM thiếu dòng, dữ liệu ẩn |
+| `tools/bao_cao.py` | Báo cáo tổng hợp dự án |
 | `tools/ra_soat_fp.py` | Kiểm phiếu rà soát kỹ thuật, thông số lệch giữa tài liệu, văn bản làm căn cứ |
 | `tools/kiem_tra_hieu_luc.py` | Viện dẫn hết hiệu lực, bài học quá hạn |
 | `tools/sao_luu.py` | Sao lưu `{TenDuAn}_{YYYYMMDD}_{HHMM}_BAK` có kiểm tra khớp |
@@ -67,5 +91,6 @@ Obsidian: chọn *Open folder as vault* rồi trỏ vào `my-opc-core/`.
 ## Giới hạn cần biết
 - Chiều dài đo từ nét vẽ 2D: chưa gồm ống đứng, đoạn lên xuống. Bổ sung từ sơ đồ không gian.
 - XREF không được đếm: cần Bind trước khi xuất DXF. Nét nằm trong block cũng không được đo chiều dài.
+- Đối tượng proxy của phần mềm vẽ MEP không đếm được: chuyển về đối tượng AutoCAD thường trên bản copy.
 - PDF không đếm tự động. Số đếm từ PDF phải do người xác nhận.
 - Công thức mẫu Excel đã kiểm bằng LibreOffice, chưa kiểm trên Microsoft Excel.

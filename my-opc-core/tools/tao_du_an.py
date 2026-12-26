@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import shutil
 from pathlib import Path
 
 import chung as c
@@ -41,7 +42,13 @@ def main() -> int:
         f"# {a.ma_du_an} (C2 - DRAFT)\n\n{mo_ta}\n\n"
         "Đơn giá, biên lợi nhuận, hợp đồng (C3) KHÔNG để ở đây. "
         "Lưu ở thư mục riêng mà AI không được cấp quyền đọc.\n", encoding="utf-8")
-    print(f"Đã tạo {dich}")
+    mau = c.CORE / "templates"
+    for ten in ("checklist-boq-pccc.xlsx", "ra-soat-ky-thuat-pccc.xlsx"):
+        shutil.copy2(mau / ten, dich / "01_lam_viec" / ten)
+    phieu = (mau / "task-card.yaml").read_text(encoding="utf-8")
+    (dich / "01_lam_viec" / "TASK-0001.yaml").write_text(
+        phieu.replace('du_an: ""  ', f'du_an: "{a.ma_du_an}"  '), encoding="utf-8")
+    print(f"Đã tạo {dich}, kèm 2 mẫu Excel và phiếu việc TASK-0001")
     return 0
 
 

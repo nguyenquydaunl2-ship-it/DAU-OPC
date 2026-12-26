@@ -1,4 +1,6 @@
 # BẢNG PHÂN VAI
+Chi tiết từng vai: `roles/<vai>/ROLE.md`.
+
 Chỉ có 4 vai trò. Mỗi việc có đúng 1 Owner.
 
 | Vai | Làm | Không làm | Sản phẩm (Draft) |
@@ -16,6 +18,8 @@ Chỉ có 4 vai trò. Mỗi việc có đúng 1 Owner.
 | 3 | Kiểm tra hiệu lực tiêu chuẩn, rà soát hồ sơ | fp | check chạy công cụ hiệu lực |
 | 4 | Tách khối lượng theo tầng/khu vực | qs | check kiểm tổng |
 | 5 | Xuất và theo dõi bảng RFI | brain | fp, qs cung cấp nội dung |
+| 6 | Phát sinh (VO) giữa hai phiên bản | qs | check chạy so sánh; fp giải thích thay đổi kỹ thuật |
+| 7 | Báo cáo tổng hợp dự án | brain | check cung cấp kết quả |
 
 ## Tình huống dễ lẫn
 | Tình huống | Xử lý |

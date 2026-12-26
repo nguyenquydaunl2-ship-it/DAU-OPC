@@ -1,7 +1,7 @@
-"""Chạy 4 bài kiểm thử chuẩn: python my-opc-core/evals/chay_eval.py
+"""Chạy 7 bài kiểm thử chuẩn: python my-opc-core/evals/chay_eval.py
 
 Dữ liệu hoàn toàn giả định (C0). Đáp án nằm trong dap-an.csv của từng bài.
-Nếu máy có LibreOffice, bài 1, 2 và 4 còn kiểm tra công thức trong mẫu Excel cho cùng kết quả.
+Nếu máy có LibreOffice, bài 1, 2, 4 và 5 còn kiểm tra công thức trong mẫu Excel cho cùng kết quả.
 """
 from __future__ import annotations
 
@@ -22,6 +22,8 @@ import chung as c  # noqa: E402
 from dem_dxf import ap_anh_xa, dem  # noqa: E402
 from doi_chieu import doc_boq, doi_chieu, tim_sot  # noqa: E402
 import ra_soat_fp as fp  # noqa: E402
+from kiem_tra_excel import CHUA_TINH, quet as quet_excel  # noqa: E402
+from so_phien_ban import so_sanh  # noqa: E402
 from kiem_tra_kho import quet  # noqa: E402
 from kiem_tra_hieu_luc import vien_dan, xet_bai_hoc, xet_van_ban  # noqa: E402
 
@@ -100,6 +102,10 @@ def excel_tinh(ban_ve: list[dict], boq: list[dict], tam: Path):
 
 def gt01(tam: Path) -> None:
     print("GT-01 Đếm bản vẽ và đối chiếu BOQ")
+    trong = ezdxf.new("R2010")
+    trong.header["$INSUNITS"] = 4
+    trong.saveas(tam / "trong.dxf")
+    so("cảnh báo bản vẽ trống", any("Không thấy đối tượng" in x for x in dem(tam / "trong.dxf")[2]), True)
     f = tam / "ban-ve.dxf"
     ve_dxf(f)
     blocks, layers, _ = dem(f, khung=(-1000, -1000, 50000, 20000))
@@ -217,6 +223,81 @@ def ket_luan_excel(wb) -> str:
     return next(r[1] for r in wb["TONG_HOP"].iter_rows(values_only=True) if r[0] == "Kết luận")
 
 
+def gt05(tam: Path) -> None:
+    print("GT-05 Dò lỗi công thức trong file Excel bất kỳ")
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "KL"
+    ws.append(["Tên", "Số lượng", "Hệ số", "Khối lượng"])
+    for r in range(2, 12):
+        ws.append([f"Mục {r}", r, 2, f"=B{r}*C{r}"])
+    ws["D12"] = "=SUM(D2:D9)"
+    ws["D6"], ws["D8"], ws["B5"] = 99, "=B8+C8", "5"
+    ws.row_dimensions[7].hidden = True
+    wb.create_sheet("AN")["A1"] = 1
+    wb["AN"].sheet_state = "hidden"
+    f = tam / "loi.xlsx"
+    wb.save(f)
+    da = {(d["o"], d["loai"]) for d in c.doc_csv(DAY / "GT-05/dap-an.csv")}
+    lay = lambda kq: {(f"{d['sheet']}!{d['o']}", d["loai"]) for d in kq}  # noqa: E731
+    so("phát hiện đủ lỗi, không báo nhầm", {x for x in lay(quet_excel(f)) if x[1] != CHUA_TINH}, da)
+    so("nhắc file chưa tính công thức", any(d["loai"] == CHUA_TINH for d in quet_excel(f)), True)
+    x = tinh_lai(f, tam)
+    if x:
+        so("file đã tính: đúng bằng đáp án", lay(quet_excel(x)), da)
+
+
+def gt06() -> None:
+    print("GT-06 Phát sinh (VO) giữa hai phiên bản bản vẽ")
+    kq = so_sanh(c.doc_csv(DAY / "GT-06/v1.csv"), c.doc_csv(DAY / "GT-06/v2.csv"))
+    thuc = {(d["ma"], d["quy_cach"].upper()): (d["thay_doi"], d["chenh_lech"]) for d in kq}
+    so("danh sách thay đổi", thuc, {(d["ma"], d["quy_cach"].upper()): (d["thay_doi"], float(d["chenh_lech"]))
+                                    for d in c.doc_csv(DAY / "GT-06/dap-an.csv")})
+
+
+def gt07(tam: Path) -> None:
+    print("GT-07 Chạy trọn quy trình bằng dòng lệnh, như khi dùng thật")
+
+    def chay(cong_cu: str, *tham_so) -> int:
+        kq = subprocess.run([sys.executable, str(DAY.parent / "tools" / cong_cu), *map(str, tham_so)],
+                            capture_output=True, text=True, encoding="utf-8")
+        if kq.returncode not in (0, 1) or "Traceback" in kq.stderr:
+            print(kq.stdout, kq.stderr)
+        return kq.returncode if "Traceback" not in kq.stderr else -1
+
+    so("tạo dự án", chay("tao_du_an.py", "DA001", "--goc", tam / "projects"), 0)
+    so("không ghi đè dự án đã có", chay("tao_du_an.py", "DA001", "--goc", tam / "projects"), 1)
+    so("từ chối tạo trong kho Git", chay("tao_du_an.py", "DA001", "--goc", DAY), 1)
+    da = tam / "projects" / "DA001"
+    dc, lv = da / "02_doi_chieu", da / "01_lam_viec"
+    ve_dxf(dc / "t1.dxf")
+    for i in (1, 2):
+        so(f"đếm bản vẽ tầng {i}", chay("dem_dxf.py", dc / "t1.dxf", "--anh-xa", DAY / "GT-01/anh-xa.csv", "--khu-vuc",
+                                       f"Tầng {i}", "--khung=-1000,-1000,50000,20000", "--xuat", dc / f"t{i}.csv"), 0)
+    so("đối chiếu nhiều tầng", chay("doi_chieu.py", dc / "t1.csv", dc / "t2.csv", DAY / "GT-01/boq.csv",
+                                    "--xuat", dc / "ket-qua.csv"), 0)
+    thieu = [d for d in c.doc_csv(dc / "ket-qua.csv") if d["ket_qua"] == c.THIEU]
+    so("tầng 2 chưa có trong BOQ", sum(d["khu_vuc"] == "Tầng 2" for d in thieu), 6)
+    f = lv / "checklist-boq-pccc.xlsx"
+    so("sao lưu trước khi ghi", chay("sao_luu.py", "DA001", f, "--den", da / "_BAK"), 0)
+    wb = openpyxl.load_workbook(f)
+    wb["RFI"]["A5"], wb["RFI"]["B5"], wb["RFI"]["F5"] = "RFI-01", dt.datetime(2026, 1, 1), "DN ống nhánh?"
+    wb["RFI"]["A6"], wb["RFI"]["J6"] = "RFI-02", "Đóng"
+    wb.save(f)
+    phieu = (lv / "TASK-0001.yaml").read_text(encoding="utf-8")
+    so("phiếu việc ghi đúng mã dự án", 'du_an: "DA001"' in phieu, True)
+    (lv / "TASK-0002.yaml").write_text(
+        phieu.replace("TASK-0001", "TASK-0002").replace("owner: qs", "owner: edu").replace(
+            "cap_tham_quyen: L0", "cap_tham_quyen: L2").replace("trang_thai: moi", "trang_thai: xong"), encoding="utf-8")
+    so("lập báo cáo", chay("bao_cao.py", da), 0)
+    bc = next((da / "04_draft").glob("bao-cao-*.md")).read_text(encoding="utf-8")
+    for ten, chuoi in [("trạng thái Draft", "TRẠNG THÁI: DRAFT"), ("đếm đúng RFI mở, bỏ qua bản BAK", "RFI chưa đóng: 1/2"),
+                       ("bắt vai ngoài danh sách", "Owner phải là đúng 1 trong 4 vai"),
+                       ("bắt việc L2 xong mà chưa duyệt", "chưa có phê duyệt"), ("có kết quả đối chiếu", c.THIEU)]:
+        so(f"báo cáo: {ten}", chuoi in bc, True)
+    so("báo cáo không lấy nhầm bảng ánh xạ", "anh-xa.csv" in bc, False)
+
+
 def khoa_c3() -> None:
     print("Khóa C3: chặn đơn giá và tệp dự án trước khi commit")
     # Ghép chuỗi để chính tệp này không bị bộ quét chặn.
@@ -239,10 +320,17 @@ def khoa_c3() -> None:
 if __name__ == "__main__":
     c.utf8()
     with tempfile.TemporaryDirectory() as t:
-        for i, bai in enumerate((gt01, gt02, gt04)):
-            (Path(t) / str(i)).mkdir()
-            bai(Path(t) / str(i))
-    gt03()
+        def thu_muc(ten: str) -> Path:
+            (Path(t) / ten).mkdir()
+            return Path(t) / ten
+
+        gt01(thu_muc("1"))
+        gt02(thu_muc("2"))
+        gt03()
+        gt04(thu_muc("4"))
+        gt05(thu_muc("5"))
+        gt06()
+        gt07(thu_muc("7"))
     khoa_c3()
     print(f"KẾT QUẢ: {'TẤT CẢ ĐẠT' if not loi else f'{loi} MỤC TRƯỢT'}")
     raise SystemExit(1 if loi else 0)

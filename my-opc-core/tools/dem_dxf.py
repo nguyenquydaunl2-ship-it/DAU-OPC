@@ -14,6 +14,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import ezdxf
+from ezdxf.entities import DXFTagStorage
 
 from chung import doc_csv, doc_danh_muc, doc_so, ghi_csv, utf8
 
@@ -91,6 +92,7 @@ def dem(duong_dan: Path, khung: tuple | None = None, don_vi_ve: str | None = Non
     layers: dict[str, float] = defaultdict(float)
     vi_tri: dict[tuple, int] = defaultdict(int)
     layer_tat: set[str] = set()
+    la: dict[str, int] = defaultdict(int)
 
     def trong_khung(e) -> bool:
         if khung is None:
@@ -131,6 +133,17 @@ def dem(duong_dan: Path, khung: tuple | None = None, don_vi_ve: str | None = Non
             dai = chieu_dai(e)
             if dai is not None:
                 layers[layer] += dai * he_so
+            elif e.dxftype() == "ACAD_PROXY_ENTITY" or isinstance(e, DXFTagStorage):
+                la[e.dxftype()] += 1
+
+    if not blocks and not layers:
+        canh_bao.append("Không thấy đối tượng nào trong Model (hoặc trong khung). Kiểm tra lại file, khung, hoặc bản vẽ nằm ở Layout.")
+    for l in doc.layouts:
+        n = 0 if l.name == "Model" else sum(e.dxftype() == "INSERT" for e in l)
+        if n:
+            canh_bao.append(f"Layout '{l.name}' có {n} block không được đếm (chỉ đếm trong Model).")
+    for loai, n in la.items():
+        canh_bao.append(f"Có {n} đối tượng '{loai}' của phần mềm khác, KHÔNG đếm được. Dùng EXPORTTOAUTOCAD hoặc Explode trên bản copy.")
 
     chong = defaultdict(int)
     for (ten, _, _), n in vi_tri.items():

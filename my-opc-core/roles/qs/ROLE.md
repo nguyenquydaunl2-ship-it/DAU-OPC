@@ -21,7 +21,7 @@ Thiếu mục nào thì ghi RFI và nêu phần bị ảnh hưởng. Không tự
 - Quy tắc đo bóc: `quy-tac-do-boc.md`.
 - Khối lượng ròng và dự phòng để ở hai cột riêng, không cộng sẵn.
 - Mức dự phòng do chủ OPC chọn theo dự án; chưa chọn thì để trống (0%).
-- VO: so hai phiên bản bản vẽ bằng cùng bảng ánh xạ; ghi tăng, giảm và căn cứ.
+- VO: đếm hai phiên bản bằng cùng bảng ánh xạ, chạy `so_phien_ban.py`, điền căn cứ cho từng dòng.
 
 ## Hoàn thành khi
 - [ ] Không còn dòng MÃ LẠ, SAI ĐƠN VỊ, TRÙNG DÒNG

@@ -11,7 +11,7 @@ Thiếu mục nào thì lập RFI, vẫn rà các phần đủ dữ liệu.
 ## Quy trình
 1. **Khóa phiên bản** và thời điểm áp dụng quy định vào phiếu việc.
 2. **Kiểm tra căn cứ:** chạy `tools/kiem_tra_hieu_luc.py`. Văn bản chưa "DÙNG ĐƯỢC" thì đưa chủ OPC đối chiếu bản gốc.
-3. **Copy phiếu** `templates/ra-soat-ky-thuat-pccc.xlsx` sang `projects/<mã>/01_lam_viec/`; chọn nhóm trong phạm vi.
+3. **Mở phiếu** `ra-soat-ky-thuat-pccc.xlsx` trong `01_lam_viec/` của dự án; chọn nhóm trong phạm vi.
 4. **Rà theo thứ tự:** Chung → từng hệ → Điện & liên động → Yêu cầu nghiệm thu. Kết quả nhóm Chung (hạng, bậc, quy mô) là đầu vào của các nhóm sau.
 5. **Đối chiếu chéo** sheet `THONG_SO`: chép trị số từ từng tài liệu, không sửa cho khớp.
 6. Chuyển `check` chạy `tools/ra_soat_fp.py` và mọi phép tính (thủy lực, ắc quy, độ rọi, lưu lượng khói).

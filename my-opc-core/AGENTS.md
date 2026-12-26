@@ -3,7 +3,7 @@
 
 ## Trình tự mỗi việc
 1. Xác định **một** Owner: `brain`, `fp`, `qs` hoặc `check`. Việc nhiều bước thì lập phiếu theo `templates/task-card.yaml`.
-2. Đọc gói vai trò trong `roles/` (nếu có) và bài học trong `memory/roles/<vai>.md`.
+2. Đọc gói vai trò `roles/<vai>/ROLE.md` và bài học trong `memory/roles/<vai>.md`.
 3. Xác định cấp thẩm quyền L0-L3. L2: dừng chờ duyệt. L3: không làm.
 4. Làm trong `projects/<mã>/`, không để dữ liệu dự án trong Core.
 5. Chuyển vai bằng `templates/handoff.md`.

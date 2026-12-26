@@ -1,8 +1,8 @@
 """Đối chiếu khối lượng bản vẽ <-> BOQ, tìm vật tư phụ bị sót (chỉ đọc file BOQ).
 
-python doi_chieu.py ban-ve.csv BOQ.xlsx --xuat ket-qua.csv
+python doi_chieu.py tang1.csv tang2.csv BOQ.xlsx --xuat ket-qua.csv
 
-- ban-ve.csv: kết quả của dem_dxf.py hoặc nhập tay (cột ma, quy_cach, khu_vuc, don_vi, khoi_luong).
+- Một hoặc nhiều file bản vẽ (mỗi tầng một file): kết quả của dem_dxf.py hoặc nhập tay (cột ma, quy_cach, khu_vuc, don_vi, khoi_luong).
 - BOQ: .csv cùng cột đó (thêm du_phong nếu có), hoặc .xlsx theo mẫu checklist (sheet BOQ).
 - Công cụ không đọc cột đơn giá/thành tiền.
 """
@@ -138,12 +138,12 @@ def tim_sot(ban_ve: list[dict], boq: list[dict]) -> list[dict]:
 def main() -> int:
     c.utf8()
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("ban_ve", type=Path)
+    p.add_argument("ban_ve", type=Path, nargs="+")
     p.add_argument("boq", type=Path)
     p.add_argument("--dung-sai", type=float, default=c.DUNG_SAI, help="cho m, m², m³, kg (mặc định 0.02 = 2%%)")
     p.add_argument("--xuat", type=Path, default=Path("ket-qua-doi-chieu.csv"))
     a = p.parse_args()
-    ban_ve = c.doc_csv(a.ban_ve)
+    ban_ve = [d for f in a.ban_ve for d in c.doc_csv(f)]
     boq, chet = doc_boq(a.boq)
     kq = doi_chieu(ban_ve, boq, a.dung_sai) + tim_sot(ban_ve, boq)
     c.ghi_csv(a.xuat, kq, COT)

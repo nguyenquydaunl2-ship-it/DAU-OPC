@@ -167,7 +167,8 @@ def main(ra: Path = RA) -> None:
                      ("Lý do loại trừ", 28), ("Số RFI", 10)])
     phu = [d for d in dm if d["loai"] != "chinh"]
     for r, d in enumerate(phu, 5):
-        co = "+".join(f'COUNTIF(BOQ!$B${R0}:$B${R1},"{m}")' for m in d["kem_theo"].split("|"))
+        ma_boq = f"BOQ!$B${R0}:$B${R1}"
+        co = f'SUMPRODUCT(({ma_boq}<>"")*ISNUMBER(SEARCH(", "&{ma_boq}&",",", "&$E{r}&",")))'
         thieu = "SÓT" if d["muc"] == "bat_buoc" else "HỎI LẠI"
         for i, x in enumerate([
             d["ma"], d["he"], d["ten"], d["don_vi"], d["kem_theo"].replace("|", ", "), d["co_so_tinh"],
