@@ -7,6 +7,7 @@ echo Phan mem nay cua Google, dung de tu dong kiem tra cheo ho so.
 echo Trang chinh thuc: https://antigravity.google/product/antigravity-cli
 echo.
 echo [1/2] Tai va cai Antigravity CLI
+echo      Dang tai, man hinh se dung yen vai phut. Dung dong cua so nay.
 powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://antigravity.google/cli/install.ps1 | iex"
 if errorlevel 1 goto loi
 set "PATH=%LOCALAPPDATA%\agy\bin;%PATH%"
