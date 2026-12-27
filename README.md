@@ -71,7 +71,12 @@ python my-opc-core/tools/so_phien_ban.py --cu ../projects/DA001/02_doi_chieu/tan
 ```
 
 ## Kiểm tra chéo bằng Antigravity
-Trong trang dự án: **Gửi kiểm tra chéo** → mở thư mục `05_kiem_cheo/vong-NN` bằng Antigravity → **Nhận kết quả kiểm tra** → `fp` sửa → gửi vòng mới tới khi hết ý. Hồ sơ rời khỏi máy sang dịch vụ của Google nên mỗi lần gửi cần chủ OPC đồng ý. File Excel, CSV có giá bị chặn; PDF, Word, ảnh và bản vẽ phải tự kiểm tra trước.
+**Tự động (nên dùng):** bấm đúp `cai-antigravity.bat` một lần để cài [Antigravity CLI](https://antigravity.google/product/antigravity-cli) và đăng nhập Google. Từ đó, ở **Gửi kiểm tra chéo** để dấu chọn *Tự gọi Antigravity*: máy tự kiểm, tự nhận kết quả và tự giao phiếu sửa. Mỗi lần gửi vẫn cần chủ OPC đồng ý, và chủ OPC vẫn là người duyệt.
+- Gói miễn phí có hạn mức theo tuần; hết thì dừng và báo. Công cụ tắt AI credits và bỏ khóa API nên không phát sinh phí.
+- Antigravity chỉ làm trong thư mục vòng kiểm, bị cấm chạy lệnh và mở web.
+- Trước khi gửi hồ sơ thật: gõ `agy`, rồi `/config`, chuyển **Enable Telemetry** sang off.
+
+**Bằng tay:** trong trang dự án: **Gửi kiểm tra chéo** → mở thư mục `05_kiem_cheo/vong-NN` bằng Antigravity → **Nhận kết quả kiểm tra** → `fp` sửa → gửi vòng mới tới khi hết ý. Hồ sơ rời khỏi máy sang dịch vụ của Google nên mỗi lần gửi cần chủ OPC đồng ý. File Excel, CSV có giá bị chặn; PDF, Word, ảnh và bản vẽ phải tự kiểm tra trước.
 
 ## Hai chốt của Trưởng phòng
 - **Trước khi bạn duyệt:** phiếu L2 chưa được Trưởng phòng kiểm đạt thì chưa có nút Duyệt. Ở **Gửi kiểm tra chéo**, chọn tệp đề xuất và đánh dấu phiếu cần kiểm.
@@ -105,6 +110,7 @@ python my-opc-core/tools/kiem_tra_excel.py duong-dan/BOQ.xlsx
 |---|---|
 | `tools/trung_tam.py` | Giao diện web, mở bằng `OPC.bat` |
 | `tools/xuat_ppt.py` | Báo cáo dự án dạng PowerPoint, kèm PDF nếu máy có PowerPoint hoặc LibreOffice |
+| `tools/goi_anti.py` | Tự gọi Antigravity kiểm vòng mới nhất rồi nhận kết quả |
 | `tools/kiem_cheo.py` | Gửi hồ sơ cho Antigravity kiểm tra chéo, trả danh sách sửa về kỹ thuật |
 | `tools/menu.py` | Menu dạng chữ, mở bằng `OPC-menu.bat` |
 | `tools/dem_dxf.py` | Đếm block, đo chiều dài theo layer (hiểu block động, block lồng) |

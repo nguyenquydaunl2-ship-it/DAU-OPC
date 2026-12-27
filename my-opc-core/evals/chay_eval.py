@@ -535,6 +535,68 @@ def gt10(tam: Path) -> None:
     so("bản copy gửi đi không bị đọc lẫn vào dự án", any("ho-so" in f.parts for f in du_lieu.tim(da, "*")), False)
 
 
+def gt11(tam: Path) -> None:
+    print("GT-11 Tự gọi Antigravity (bản giả lập): tự kiểm, tự nhận, khóa phí, khóa quyền")
+    import json
+    import os
+    import time
+
+    import goi_anti as g
+    import kiem_cheo as k
+    import trung_tam as web
+
+    subprocess.run([sys.executable, str(DAY.parent / "tools/tao_du_an.py"), "DA001", "--goc", str(tam)], check=True, capture_output=True)
+    da, goc_run, goc_tim, lenh = tam / "DA001", subprocess.run, g.tim_agy, []
+    (da / "04_draft/mb.txt").write_text("Mặt bằng", encoding="utf-8")
+    kich_ban = []  # mỗi lượt gọi lấy một phần tử: (mã thoát, stderr, nội dung phan-hoi.csv hoặc None)
+
+    def gia(ds, **kw):
+        if ds[0] != "agy-gia":
+            return goc_run(ds, **kw)
+        cd = json.loads(Path(ds[ds.index("--settings") + 1]).read_text(encoding="utf-8"))
+        lenh.append((ds, kw, cd))
+        ma, loi_, nd = kich_ban.pop(0)
+        if nd is not None:
+            (Path(kw["cwd"]) / "phan-hoi.csv").write_text(nd, encoding="utf-8")
+        return subprocess.CompletedProcess(ds, ma, "", loi_)
+
+    dau = ",".join(k.COT_PH) + "\n"
+    y = "KC-001,LOI_MOI,A,Chữa cháy nước,mb.txt,Trục 1,x,y,TCVN 7336:2021,Bảng 1,Ghi chú lại,khong\n"
+    khoa_cu = os.environ.get("GEMINI_API_KEY")
+    subprocess.run, os.environ["GEMINI_API_KEY"] = gia, "thu"
+    try:
+        g.tim_agy = lambda: ""
+        v, _ = k.gui(da, ["04_draft/mb.txt"], "", True)
+        so("chưa cài thì chỉ cách cài", "cai-antigravity.bat" in g.chay(da)["tin"], True)
+        g.tim_agy = lambda: "agy-gia"
+        kich_ban[:] = [(1, "Error: authentication required", None)]
+        so("chưa đăng nhập thì báo rõ", (g.chay(da)["trang_thai"], "đăng nhập" in g.trang_thai(da)["tin"], (v / "can-sua.csv").exists()), ("loi", True, False))
+        kich_ban[:] = [(3, "AGY_ERROR quota exceeded", None)]
+        so("hết hạn mức thì dừng, không mua thêm", "không tự mua thêm" in g.chay(da)["tin"], True)
+        kich_ban[:] = [(0, "", None)]
+        so("chạy xong mà không ghi tệp thì không tính là đạt", g.chay(da)["trang_thai"], "loi")
+        kich_ban[:] = [(0, "", "sai,mau\n"), (0, "", dau + y)]
+        so("sai mẫu thì cho ghi lại một lần rồi nhận", (g.chay(da)["trang_thai"], len(k.con_mo(v))), ("xong", 1))
+        ds, kw, cd = lenh[-1]
+        so("tắt AI credits và bỏ khóa API", (cd["useG1Credits"], cd["modelProvider"], "GEMINI_API_KEY" in kw["env"]), (False, "", False))
+        so("cấm chạy lệnh, chỉ mở thư mục vòng kiểm", ("command(*)" in cd["permissions"]["deny"], kw["cwd"] == v, "--dangerously-skip-permissions" in ds), (True, True, False))
+
+        tt = web.TrungTam(tam)
+        kich_ban[:] = [(0, "", dau + y.replace("LOI_MOI", "DA_SUA"))]
+        r = tt.chay({"du_an": "DA001", "viec": "kiem_cheo_gui", "ho_so": ["04_draft/mb.txt"], "dong_y": "co", "tu_dong": "co"})
+        for _ in range(100):
+            if (kq := tt.thu_thap(da)["tu_dong"]).get("trang_thai") == "xong":
+                break
+            time.sleep(.1)
+        so("web gửi một lần bấm, kết quả tự về", (r["ma_thoat"], kq.get("vong"), kq.get("trang_thai"), len(k.con_mo(k.cac_vong(da)[-1]))), (0, "vong-02", "xong", 0))
+        k.gui(da, ["04_draft/mb.txt"], "", True)
+        g.ghi(k.cac_vong(da)[-1], "dang_chay", "")
+        so("tắt máy giữa chừng thì không treo mãi", g.trang_thai(da)["trang_thai"], "loi")
+    finally:
+        subprocess.run, g.tim_agy = goc_run, goc_tim
+        os.environ.pop("GEMINI_API_KEY") if khoa_cu is None else os.environ.update(GEMINI_API_KEY=khoa_cu)
+
+
 def khoa_c3() -> None:
     print("Khóa C3: chặn đơn giá và tệp dự án trước khi commit")
     # Ghép chuỗi để chính tệp này không bị bộ quét chặn.
@@ -556,7 +618,7 @@ def khoa_c3() -> None:
     so("chặn mẫu đã nhập giá", bool(quet(ten, b.getvalue())), True)
 
 
-BAI = {"1": gt01, "2": gt02, "3": gt03, "4": gt04, "5": gt05, "6": gt06, "7": gt07, "8": gt08, "9": gt09, "10": gt10, "C3": khoa_c3}
+BAI = {"1": gt01, "2": gt02, "3": gt03, "4": gt04, "5": gt05, "6": gt06, "7": gt07, "8": gt08, "9": gt09, "10": gt10, "11": gt11, "C3": khoa_c3}
 KHONG_CAN_THU_MUC = ("3", "6", "C3")
 
 

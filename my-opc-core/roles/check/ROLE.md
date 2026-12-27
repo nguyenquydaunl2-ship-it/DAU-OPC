@@ -32,7 +32,7 @@ Chưa có công cụ phù hợp: viết script hoặc công thức mới, thử 
 ## Kiểm tra chéo bằng Antigravity
 Antigravity là **công cụ của `check`**, không phải vai thứ năm, không có thẩm quyền.
 1. `fp` xong hồ sơ → chủ OPC chọn tệp và đồng ý gửi → `kiem_cheo.py gui`. AI không tự thêm `--dong-y`.
-2. Chủ OPC mở đúng thư mục `05_kiem_cheo/vong-NN/` bằng Antigravity.
+2. `goi_anti.py` tự gọi Antigravity và tự nhận kết quả (bước 3). Chưa cài CLI thì chủ OPC mở đúng thư mục `05_kiem_cheo/vong-NN/` bằng Antigravity.
 3. `kiem_cheo.py nhan`: ý hợp lệ giao `fp` (L1); ý đổi thiết kế thành phiếu L2 chờ chủ OPC.
 4. `fp` sửa xong thì gửi vòng mới. Phiếu sửa chỉ đóng được khi vòng mới xác nhận đã đạt.
 

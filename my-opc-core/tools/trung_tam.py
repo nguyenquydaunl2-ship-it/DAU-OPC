@@ -24,6 +24,7 @@ import yaml
 
 import chung as c
 import du_lieu
+import goi_anti
 import kiem_cheo
 from bao_cao import CAP, TRANG_THAI, VAI
 from kiem_tra_hieu_luc import xet_bai_hoc, xet_van_ban
@@ -86,7 +87,7 @@ class TrungTam:
                 p["_cho_kiem"] = kiem_cheo.cho_kiem(da, p)
             if p.get("trang_thai") != "xong":
                 p["_khoa"] = kiem_cheo.bi_khoa(da, p)
-        return d
+        return d | {"tu_dong": goi_anti.trang_thai(da)}
 
     def tong_quan(self, _q) -> dict:
         da = [self.thu_thap(d) for d in du_lieu.ds_du_an(self.goc)]
@@ -100,7 +101,7 @@ class TrungTam:
         tep = [{"tep": f.relative_to(da).as_posix(), "kb": round(f.stat().st_size / 1024, 1),
                 "luc": dt.datetime.fromtimestamp(f.stat().st_mtime)}
                for f in sorted(da.rglob("*")) if f.is_file() and not f.name.startswith("~$")]
-        return self.thu_thap(da) | {"tep": tep, "chua_xong": kiem_cheo.chua_xong(da)}
+        return self.thu_thap(da) | {"tep": tep, "chua_xong": kiem_cheo.chua_xong(da), "co_agy": bool(goi_anti.tim_agy())}
 
     @staticmethod
     def so() -> dict[str, dict]:
@@ -329,6 +330,26 @@ class TrungTam:
         return {"thong_bao": f"Đã lưu {ten} vào 00_goc" + (f" và bản làm việc ở {phu}." if phu else ".")}
 
     # ---- chạy công cụ ----
+    def goi_tu_dong(self, da: Path) -> str:
+        """Chạy nền vì Antigravity có thể mất nhiều phút; trang dự án tự cập nhật khi xong."""
+        try:
+            v = goi_anti.san_sang(da)
+        except kiem_cheo.Loi as e:
+            raise LoiNhap(str(e)) from None
+        if not goi_anti.tim_agy():
+            raise LoiNhap("Máy chưa có Antigravity CLI. Bấm đúp cai-antigravity.bat rồi thử lại.")
+        if v.resolve() in goi_anti.DANG:
+            raise LoiNhap(f"{v.name} đang được Antigravity kiểm.")
+
+        def nen():
+            try:
+                d = goi_anti.chay(da, KHOA)
+                self.ghi_nhat_ky("Antigravity tự động", da.name, f"{v.name}: {d.get('trang_thai')}")
+            except Exception as e:  # lỗi đã nằm trong tu-dong.json
+                self.ghi_nhat_ky("Antigravity tự động", da.name, f"{v.name}: lỗi {type(e).__name__}")
+        threading.Thread(target=nen, daemon=True).start()
+        return f"Đã giao {v.name} cho Antigravity. Kết quả tự về trang này, bạn làm việc khác được. Đừng đóng cửa sổ đen."
+
     def chay(self, b: dict) -> dict:
         da, viec = self.du_an(b.get("du_an")), b.get("viec")
         dc, ra = da / "02_doi_chieu", None
@@ -375,7 +396,11 @@ class TrungTam:
             if b.get("dong_y") != "co":
                 raise LoiNhap("Cần đánh dấu đồng ý đưa hồ sơ sang Antigravity.")
             lenh = ["kiem_cheo.py", "gui", da, f"--ghi-chu={b.get('ghi_chu', '')}", "--dong-y", "--tep", *(t.relative_to(da.resolve()).as_posix() for t in nhieu("ho_so")), "--phieu", *map(str, b.get("phieu", []))]
+        elif viec == "kiem_cheo_tu_dong":
+            return {"ma_thoat": 0, "van_ban": self.goi_tu_dong(da), "tep": "", "bang": []}
         elif viec == "kiem_cheo_nhan":
+            if goi_anti.trang_thai(da).get("trang_thai") == "dang_chay":
+                raise LoiNhap("Antigravity đang kiểm, kết quả sẽ tự về.")
             vong = kiem_cheo.cac_vong(da)
             ra = vong[-1] / "can-sua.csv" if vong and not (vong[-1] / "can-sua.csv").exists() else None
             lenh = ["kiem_cheo.py", "nhan", da]
@@ -390,6 +415,8 @@ class TrungTam:
         else:
             raise LoiNhap("Không có công cụ này.")
         ma, vb = self._cong_cu(*lenh)
+        if viec == "kiem_cheo_gui" and ma == 0 and b.get("tu_dong") == "co":
+            vb = self.goi_tu_dong(da)
         co = ra is not None and ra.exists()
         self.ghi_nhat_ky(viec, da.name, ra.name if co else ("Xong" if ma == 0 else "Có điểm cần xem"))
         bang = c.doc_csv(ra)[:1000] if co and ra.suffix == ".csv" else []
