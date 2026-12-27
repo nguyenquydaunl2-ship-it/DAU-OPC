@@ -2,12 +2,12 @@
 const $ = (s, g = document) => g.querySelector(s), $$ = (s, g = document) => [...g.querySelectorAll(s)];
 const THE = $("meta[name=opc-the]").content;
 const e = v => String(v ?? "").replace(/[&<>"']/g, k => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[k]));
-const TEN_VAI = { brain: "Điều phối", fp: "Kỹ thuật PCCC", qs: "Khối lượng", check: "Kiểm tra" };
+const TEN_VAI = { brain: "Điều phối", fp: "Kỹ thuật PCCC", qs: "Khối lượng", check: "Trưởng phòng" };
 const TT = { moi: ["Mới", ""], dang_lam: ["Đang làm", "xanh"], cho_rfi: ["Chờ RFI", "canh"], cho_duyet: ["Chờ duyệt", "canh"], xong: ["Xong", "tot"] };
 const HE = ["Chữa cháy nước", "Báo cháy tự động", "Đèn sự cố & EXIT", "Hút khói & cấp bù"];
-const LENH = { xem_dxf: "Xem DXF", dem_dxf: "Đếm DXF", doi_chieu: "Đối chiếu BOQ", phat_sinh: "So phiên bản", ra_soat: "Rà soát fp", kiem_excel: "Dò công thức", sao_luu: "Sao lưu", bao_cao_ppt: "Báo cáo PowerPoint", bao_cao_md: "Báo cáo Markdown" };
-const COT = { muc: "Phần", ket_qua: "Kết quả", ma: "Mã", ten: "Tên", quy_cach: "Quy cách", khu_vuc: "Khu vực", don_vi: "Đơn vị", kl_ban_ve: "KL bản vẽ", kl_boq: "KL BOQ", chenh_lech: "Chênh lệch", kl_gom_du_phong: "KL gồm dự phòng", ghi_chu: "Ghi chú", khoi_luong: "Khối lượng", nguon: "Nguồn", thay_doi: "Thay đổi", kiem_phieu: "Kiểm phiếu", noi_dung: "Nội dung", he: "Hệ", nhom: "Nhóm" };
-const mauNhan = s => /DÙNG ĐƯỢC|^KHỚP|^ĐẠT|^ĐỦ|Đã duyệt|^Xong$/.test(s) ? "tot" : /HẾT|QUÁ|SAI|THIẾU|SÓT|LỆCH|KHÔNG ĐẠT|Từ chối|TRÙNG|MÃ LẠ|TRƯỢT/.test(s) ? "xau" : "canh";
+const LENH = { xem_dxf: "Xem DXF", dem_dxf: "Đếm DXF", doi_chieu: "Đối chiếu BOQ", phat_sinh: "So phiên bản", ra_soat: "Rà soát fp", kiem_excel: "Dò công thức", sao_luu: "Sao lưu", kiem_cheo_gui: "Gửi kiểm tra chéo", kiem_cheo_nhan: "Nhận kết quả kiểm tra", bao_cao_ppt: "Báo cáo PowerPoint", bao_cao_md: "Báo cáo Markdown" };
+const COT = { muc: "Phần", ket_qua: "Kết quả", ma: "Mã", ten: "Tên", quy_cach: "Quy cách", khu_vuc: "Khu vực", don_vi: "Đơn vị", kl_ban_ve: "KL bản vẽ", kl_boq: "KL BOQ", chenh_lech: "Chênh lệch", kl_gom_du_phong: "KL gồm dự phòng", ghi_chu: "Ghi chú", khoi_luong: "Khối lượng", nguon: "Nguồn", canh_bao: "Cảnh báo", ket_luan: "Kết luận AI", muc_do: "Mức", tep: "Tệp", vi_tri: "Vị trí", hien_trang: "Hiện trạng", yeu_cau: "Yêu cầu", van_ban: "Văn bản", dieu_khoan: "Điều khoản", de_xuat: "Đề xuất", doi_thiet_ke: "Đổi thiết kế", fp_tra_loi: "fp trả lời", fp_ghi_chu: "fp ghi chú", thay_doi: "Thay đổi", kiem_phieu: "Kiểm phiếu", noi_dung: "Nội dung", he: "Hệ", nhom: "Nhóm" };
+const mauNhan = s => /DÙNG ĐƯỢC|^ĐÃ ĐẠT|^KHỚP|^ĐẠT|^ĐỦ|Đã duyệt|^Xong$/.test(s) ? "tot" : /HẾT|QUÁ|SAI|THIẾU|SÓT|LỆCH|KHÔNG ĐẠT|Từ chối|TRÙNG|MÃ LẠ|TRƯỢT/.test(s) ? "xau" : "canh";
 const nhan = (s, m) => `<span class="nhan ${m ?? mauNhan(String(s))}">${e(s)}</span>`;
 const ngay = s => s ? String(s).slice(0, 16).replace("T", " ") : "";
 const the = (td, than, phu = "") => `<section class="the"><div class="dau"><h2>${td}</h2><span>${phu}</span></div>${than}</section>`;
@@ -98,12 +98,12 @@ const TRANG = {
     t.innerHTML = `<h1>Việc</h1><p class="gt">Việc L2 và L3 chỉ chạy tiếp sau khi bạn duyệt ở đây.</p>` + the("Tất cả việc", ds.length ? bang([...COT_VIEC, "Thao tác"], ds.map(([p, m], i) => dongViec(p, m) + `<td data-i="${i}"><div class="hang">${p.trang_thai === "cho_duyet" ? `<button data-q="duyet" class="chinh">Duyệt</button><button data-q="sua_lai">Sửa lại</button><button data-q="tu_choi">Từ chối</button>` : `<select aria-label="Trạng thái ${e(p.id)}">${Object.entries(TT).map(([k, x]) => `<option value="${k}" ${k === p.trang_thai ? "selected" : ""}>${x[0]}</option>`).join("")}</select>`}<button data-chep>Chép lệnh cho Claude</button></div></td></tr>`)) : trong(`Chưa có việc. <a href="#giao-viec">Giao việc đầu tiên</a>`), `${ds.length} việc`);
     const cua = n => ds[n.closest("[data-i]").dataset.i], gui = (n, b) => lam(n, async () => { const [p, m] = cua(n); try { bao((await goi("cap_nhat_viec", { du_an: m, tep: p._tep, ...b })).thong_bao); } finally { await ve(); } });
     $$("[data-q]", t).forEach(n => n.onclick = () => { const q = n.dataset.q, g = q === "duyet" ? "" : prompt("Ghi chú cho quyết định này:"); if (g !== null) gui(n, { quyet_dinh: q, ghi_chu: g }); });
-    $$("td select", t).forEach(n => n.onchange = () => gui(n, { trang_thai: n.value })); $$("[data-chep]", t).forEach(n => n.onclick = () => { const v = cua(n); if (v[0].tieu_de) chep(lenhClaude(...v), "Đã chép lệnh. Dán vào Claude và đính kèm bản vẽ, BOQ."); else bao("Phiếu này còn trống, chưa có nội dung để giao. Vào Giao việc để tạo phiếu mới.", true); });
+    $$("td select", t).forEach(n => n.onchange = () => gui(n, { trang_thai: n.value })); $$("[data-chep]", t).forEach(n => n.onclick = () => chep(lenhClaude(...cua(n))));
   },
   async "giao-viec"(t) {
     t.innerHTML = `<h1>Giao việc</h1><p class="gt">Phiếu lưu trong dự án. Sau đó chép lệnh sang Claude để thực hiện trong gói đang có, không gọi API tính phí.</p>`
       + (TQ.du_an.length ? the("Phiếu việc mới", `<form class="than"><div class="hai"><div><label>Tên việc<input name="tieu_de" required maxlength="160" placeholder="Đối chiếu sprinkler tầng 1 với BOQ"></label><label>Mục tiêu <small>kết quả bạn muốn nhận</small><textarea name="muc_tieu" rows="5"></textarea></label><label>Hạn<input type="date" name="han"></label></div><div><label>Dự án<select name="du_an">${TQ.du_an.map(d => `<option>${e(d.ma)}</option>`).join("")}</select></label><label>Owner<select name="owner">${Object.entries(TEN_VAI).map(([k, x]) => `<option value="${k}" ${k === "qs" ? "selected" : ""}>${x} (${k})</option>`).join("")}</select></label><label>Cấp thẩm quyền<select name="cap"><option value="L0">L0: đọc, thống kê, soạn Draft</option><option value="L1">L1: làm trên bản copy</option><option value="L2">L2: cần bạn duyệt trước</option></select></label><b>Hệ trong phạm vi</b><div class="chon">${HE.map(h => `<label><input type="checkbox" name="he" value="${e(h)}">${e(h)}</label>`).join("")}</div></div></div><button class="chinh">Tạo phiếu và chép lệnh</button></form>`) : the("Chưa có dự án", trong(`<a href="#du-an">Tạo dự án trước</a>`)));
-    const f = $("form", t); if (f) f.onsubmit = ev => { ev.preventDefault(); lam(ev.submitter, async () => { const b = Object.fromEntries(new FormData(f)); b.he = new FormData(f).getAll("he"); const r = await goi("giao_viec", b); await chep(lenhClaude({ ...b, id: r.id, _tep: `01_lam_viec/${r.id}.yaml` }, b.du_an), r.thong_bao + " Lệnh đã chép. Dán vào Claude và đính kèm bản vẽ, BOQ."); location.hash = "viec"; }); };
+    const f = $("form", t); if (f) f.onsubmit = ev => { ev.preventDefault(); lam(ev.submitter, async () => { const b = Object.fromEntries(new FormData(f)); b.he = new FormData(f).getAll("he"); const r = await goi("giao_viec", b); await chep(lenhClaude({ ...b, id: r.id, _tep: `01_lam_viec/${r.id}.yaml` }, b.du_an), r.thong_bao + " Lệnh đã chép, dán vào Claude."); location.hash = "viec"; }); };
   },
   async "cong-cu"(t) { t.innerHTML = `<h1>Công cụ</h1><p class="gt">Chọn dự án để chạy.</p>` + the("Dự án", TQ.du_an.length ? `<div class="than hang">${TQ.du_an.map(d => `<a class="nut" href="#du-an/${encodeURIComponent(d.ma)}">${e(d.ma)}</a>`).join("")}</div>` : trong(`<a href="#du-an">Tạo dự án trước</a>`)); },
   async duyet(t) {
@@ -139,21 +139,11 @@ const TRANG = {
       + `<details class="the"><summary class="than">Hiến pháp OPC</summary><div class="than"><pre>${e(l.hien_phap)}</pre></div></details>`;
   }
 };
-// Claude trên đám mây không đọc được máy này, nên lệnh phải mang theo cả nội dung phiếu.
-const lenhClaude = (p, ma) => {
-  const he = p.he ?? p.pham_vi?.he ?? [], tep = (p.dau_vao ?? []).map(x => x?.tep).filter(Boolean), pd = p.phe_duyet ?? {};
-  return [`Làm việc ${p.id} của dự án ${ma}: ${p.tieu_de}`,
-    `Owner: ${p.owner}. Cấp: ${p.cap_tham_quyen ?? p.cap}.${/^\d/.test(p.han ?? "") ? ` Hạn: ${p.han}.` : ""}`,
-    p.muc_tieu && `Mục tiêu: ${p.muc_tieu}`, he.length && `Hệ: ${he.join(", ")}`, tep.length && `Đầu vào: ${tep.join(", ")}`,
-    pd.quyet_dinh && `Chủ OPC: ${pd.quyet_dinh}${pd.ghi_chu ? ` (${pd.ghi_chu})` : ""}`,
-    `Phiếu việc: projects/${ma}/${p._tep}`,
-    "Nếu không đọc được máy của tôi thì dùng nội dung trên và file tôi đính kèm; thiếu file nào thì hỏi.",
-    "Đọc my-opc-core/AGENTS.md trước khi làm. Kết quả là Draft."].filter(Boolean).join("\n");
-};
+const lenhClaude = (p, ma) => `Làm việc ${p.id} của dự án ${ma}: ${p.tieu_de}\nPhiếu việc: projects/${ma}/${p._tep}\nĐọc my-opc-core/AGENTS.md và phiếu trước khi làm. Kết quả là Draft, lưu trong projects/${ma}/.`;
 async function chep(s, ok = "Đã chép lệnh. Dán vào Claude.") { try { await navigator.clipboard.writeText(s); bao(ok); } catch { prompt("Chép dòng này rồi dán vào Claude:", s.replace(/\n/g, " ")); } }
 
 async function chiTiet(t, ma) {
-  const d = await goi("chi_tiet?ma=" + encodeURIComponent(ma)), co = (...duoi) => d.tep.map(x => x.tep).filter(x => !/^(_BAK|00_goc)\//.test(x) && duoi.some(k => x.toLowerCase().endsWith(k)));
+  const d = await goi("chi_tiet?ma=" + encodeURIComponent(ma)), co = (...duoi) => d.tep.map(x => x.tep).filter(x => !/^(_BAK|00_goc|05_kiem_cheo)\//.test(x) && duoi.some(k => x.toLowerCase().endsWith(k)));
   const kl = co(".csv").filter(x => /\/kl-[^/]*$/.test(x)), khac = co(".xlsx", ".csv").filter(x => x.startsWith("01_"));
   const mot = (ten, tieu, ds) => `<label>${tieu}<select name="${ten}">${ds.map(x => `<option>${e(x)}</option>`).join("") || '<option value="">Chưa có tệp phù hợp, tải lên ở trên</option>'}</select></label>`;
   const nhieu = (ten, tieu, ds) => `<b>${tieu}</b><div class="chon">${ds.map(x => `<label><input type="checkbox" name="${ten}" value="${e(x)}">${e(x)}</label>`).join("") || "Chưa có. Chạy Đếm DXF trước."}</div>`;
@@ -165,6 +155,8 @@ async function chiTiet(t, ma) {
     ra_soat: ["Kiểm phiếu rà soát kỹ thuật và thông số lệch giữa các tài liệu.", mot("xlsx", "Phiếu rà soát", co(".xlsx").filter(x => x.startsWith("01_")))],
     kiem_excel: ["Dò số gõ đè, công thức lệch, SUM thiếu dòng. Chỉ in vị trí ô, không in giá trị.", mot("xlsx", "File Excel", co(".xlsx").filter(x => x.startsWith("01_")))],
     sao_luu: ["Tạo bản _BAK có kiểm tra khớp. Bắt buộc trước khi sửa file chính.", mot("tep", "Tệp cần sao lưu", d.tep.map(x => x.tep).filter(x => x.startsWith("01_")))],
+    kiem_cheo_gui: ["Gom bản copy hồ sơ và đề bài để Antigravity kiểm tra độc lập. Bản gốc không bị đụng tới.", `<b>Hồ sơ cần kiểm</b><div class="chon">${d.tep.map(x => x.tep).filter(x => !/^(_BAK|05_kiem_cheo)\//.test(x) && /\.(pdf|dxf|dwg|docx|xlsx|png|jpe?g)$/i.test(x)).map(x => `<label><input type="checkbox" name="ho_so" value="${e(x)}">${e(x)}</label>`).join("") || "Chưa có tệp, tải lên ở trên."}</div><label>Yêu cầu thêm <small>không bắt buộc</small><textarea name="ghi_chu" rows="2"></textarea></label><label style="font-weight:400"><input type="checkbox" name="dong_y" value="co" required>Tôi đồng ý đưa các tệp này sang Antigravity (dịch vụ của Google) và đã bỏ hết giá, hợp đồng, tên khách hàng</label>`],
+    kiem_cheo_nhan: ["Đọc <code>phan-hoi.csv</code> của Antigravity, lọc lại rồi giao danh sách sửa cho phòng kỹ thuật. Ý đổi thiết kế được tách ra chờ bạn duyệt.", ""],
     bao_cao_ppt: ["Báo cáo Draft để bạn xem lại, gồm biểu đồ. Tự xuất PDF nếu máy có PowerPoint hoặc LibreOffice.", ""],
     bao_cao_md: ["Báo cáo Draft dạng Markdown, mở được bằng Obsidian.", ""]
   };
@@ -177,7 +169,7 @@ async function chiTiet(t, ma) {
   const mo = k => {
     $$("[data-k]", t).forEach(b => b.classList.toggle("dang", b.dataset.k === k));
     $("#cc").innerHTML = `<form><p style="margin-top:0">${CC[k][0]}</p>${CC[k][1]}<button class="chinh">Chạy</button></form><div id="kq"></div>`;
-    $("#cc form").onsubmit = ev => { ev.preventDefault(); const fd = new FormData(ev.target), b = { du_an: ma, viec: k }; for (const x of new Set(fd.keys())) b[x] = ["ban_ve", "cu", "moi"].includes(x) ? fd.getAll(x) : fd.get(x);
+    $("#cc form").onsubmit = ev => { ev.preventDefault(); const fd = new FormData(ev.target), b = { du_an: ma, viec: k }; for (const x of new Set(fd.keys())) b[x] = ["ban_ve", "cu", "moi", "ho_so"].includes(x) ? fd.getAll(x) : fd.get(x);
       lam(ev.submitter, async () => { $("#kq").innerHTML = "<p>Đang chạy...</p>"; let r; try { r = await goi("chay", b); } catch (x) { $("#kq").innerHTML = ""; throw x; }
         const cot = r.bang.length ? Object.keys(r.bang[0]) : [], kc = cot.find(c => ["ket_qua", "kiem_phieu", "thay_doi"].includes(c));
         $("#kq").innerHTML = `<br><p>${nhan(r.ma_thoat ? "Có điểm cần xem" : "Đã chạy xong", r.ma_thoat ? "canh" : "tot")} ${r.tep ? `<a target="_blank" href="${tai(ma, r.tep)}">${e(r.tep)}</a>` : ""}</p>${cot.length ? bang(cot.map(c => e(COT[c] ?? c)), r.bang.map(x => `<tr>${cot.map(c => `<td>${c === kc ? nhan(x[c]) : e(x[c])}</td>`).join("")}</tr>`)) + "<br>" : ""}<pre>${e(r.van_ban)}</pre>`; }); };
