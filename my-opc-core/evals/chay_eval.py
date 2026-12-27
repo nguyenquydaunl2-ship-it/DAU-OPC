@@ -588,6 +588,18 @@ def gt11(tam: Path) -> None:
         so("sai mẫu thì cho ghi lại một lần rồi nhận", (g.chay(da)["trang_thai"], len(k.con_mo(v))), ("xong", 1))
         ds, kw, cd = lenh[-1]
         so("tắt AI credits và bỏ khóa API", (cd["useG1Credits"], cd["modelProvider"], "GEMINI_API_KEY" in kw["env"]), (False, "", False))
+        (da / "04_draft/Hop-dong-ky.pdf").write_bytes(b"x")
+        wb = openpyxl.Workbook()
+        wb.active.append(["Tên", "Đơn giá"])
+        wb.active.append(["Ống", 5])
+        wb.save(da / "04_draft/tinh.xlsx")
+        (da / "01_lam_viec/rieng.csv").write_text("a", encoding="utf-8")
+        cd2 = g.cai_dat(v, da, True)["permissions"]
+        cam = lambda viec, f: f"{viec}({f.resolve()})" in cd2["deny"]
+        so("cho đọc dự án bằng đường dẫn tuyệt đối, không cho ghi", (f"read_file({da.resolve()})" in cd2["allow"], cam("write_file", da / "04_draft"), cam("write_file", da / "00_goc"), cam("write_file", v / "ho-so"), cam("write_file", v), "allow" in cd["permissions"]), (True, True, True, True, False, False))
+        so("chặn đọc tệp có giá, khối lượng, hợp đồng; vẫn cho đọc hồ sơ", [cam("read_file", da / t) for t in ("04_draft/tinh.xlsx", "01_lam_viec/rieng.csv", "04_draft/Hop-dong-ky.pdf", "04_draft/mb.txt")], [True, True, True, False])
+        for t in ("04_draft/tinh.xlsx", "04_draft/Hop-dong-ky.pdf"):
+            (da / t).unlink()
         so("cấm chạy lệnh, chỉ mở thư mục vòng kiểm", ("command(*)" in cd["permissions"]["deny"], kw["cwd"] == v, "--dangerously-skip-permissions" in ds), (True, True, False))
 
         tt = web.TrungTam(tam)
@@ -604,6 +616,139 @@ def gt11(tam: Path) -> None:
     finally:
         subprocess.run, g.tim_agy = goc_run, goc_tim
         os.environ.pop("GEMINI_API_KEY") if khoa_cu is None else os.environ.update(GEMINI_API_KEY=khoa_cu)
+
+
+def gt12(tam: Path) -> None:
+    print("GT-12 Vòng tự động (AI giả lập): duyệt thay, tự sửa bản copy, kiểm lại, 2 giai đoạn, dừng sau 2 lần sửa")
+    import zipfile
+
+    import du_lieu
+    import goi_anti as g
+    import kiem_cheo as k
+    import trung_tam as web
+    import tu_sua
+
+    goc_run, goc_tim = subprocess.run, g.tim_agy
+    os.environ["OPC_KHONG_PDF"] = "1"
+
+    def du_an(ma: str) -> Path:
+        goc_run([sys.executable, str(DAY.parent / "tools/tao_du_an.py"), ma, "--goc", str(tam)], check=True, capture_output=True)
+        da = tam / ma
+        ve_dxf(da / "04_draft/mb.dxf")
+        d = ezdxf.readfile(da / "04_draft/mb.dxf")
+        d.modelspace().add_text("Cường độ 0,06; ống DN65").set_placement((0, -3))
+        d.saveas(da / "04_draft/mb.dxf")
+        wb = openpyxl.Workbook()
+        wb.active.title = "TT"
+        for r in (["Thời gian", 20], ["Lưu lượng", 10], ["Nước", "=B1*B2"]):
+            wb.active.append(r)
+        wb.save(da / "04_draft/tinh.xlsx")
+        with zipfile.ZipFile(da / "04_draft/tm.docx", "w") as z:
+            z.writestr("word/document.xml", '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Dự phòng </w:t></w:r><w:r><w:t>2 cái</w:t></w:r></w:p></w:body></w:document>')
+        return da
+
+    da = du_an("DA001")
+    khoi = next(b.dxf.name for b in ezdxf.readfile(da / "04_draft/mb.dxf").modelspace().query("INSERT"))
+    dem = lambda f: len(ezdxf.readfile(f).modelspace().query(f'INSERT[name=="{khoi}"]'))
+    mau = dict(ket_luan="LOI_MOI", muc_do="A", he="Chữa cháy nước", vi_tri="Trục 1", hien_trang="x", yeu_cau="y", van_ban="TCVN 7336:2021", dieu_khoan="Bảng 1", doi_thiet_ke="khong")
+    y = [mau | dict(ma="KC-001", tep="tinh.xlsx", de_xuat="Ghi 30 phút", doi_thiet_ke="co"), mau | dict(ma="KC-002", tep="mb.dxf", de_xuat="Vẽ đủ đầu phun", doi_thiet_ke="co"),
+         mau | dict(ma="KC-003", tep="tm.docx", de_xuat="Ghi 3 cái"), mau | dict(ma="KC-004", tep="mb.dxf", de_xuat="Đổi giải pháp", van_ban="Nội bộ", dieu_khoan="", doi_thiet_ke="co")]
+    lenh = {"KC-001": ("tinh.xlsx", "o_excel", "TT!B1", "20", "30"), "KC-002": ("mb.dxf", "them_block", "1;1.5", "", khoi), "KC-003": ("tm.docx", "chu", "", "2 cái", "3 cái"), "KC-004": ("mb.dxf", "chu", "", "0,06", "0,08")}
+    goi_ds, dat = [], set()  # dat: ý mà người kiểm giả chịu cho đạt ở vòng sau
+
+    def gia(ds, **kw):
+        if ds[0] != "agy-gia":
+            return goc_run(ds, **kw)
+        n = Path(kw["cwd"])
+        goi_ds.append(n.name)
+        if n.name.startswith("vong"):
+            cu = c.doc_csv(n / "vong-truoc.csv") if (n / "vong-truoc.csv").exists() else None
+            c.ghi_csv(n / "phan-hoi.csv", y if cu is None else [d | {"ket_luan": "DA_SUA" if d["ma"] in dat else "CON_LOI", "tep": next(f.name for f in (n / "ho-so").iterdir() if f.suffix == Path(d["tep"]).suffix)} for d in cu], k.COT_PH)
+        elif n.name.startswith("duyet"):
+            c.ghi_csv(n / "duyet.csv", [{"ma": m, "quyet_dinh": "DUYET", "ly_do": "đã đối chiếu"} for m in ("KC-001", "KC-002", "KC-004")], k.COT_DUYET)
+        else:
+            ten = {Path(f.name).suffix: f.name for f in (n / "ho-so").iterdir()}
+            c.ghi_csv(n / "lenh-sua.csv", [dict(zip(tu_sua.COT_LENH, (d["ma"], ten[Path(lenh[d["ma"]][0]).suffix], *lenh[d["ma"]][1:]))) for d in c.doc_csv(n / "danh-sach-y.csv")], tu_sua.COT_LENH)
+        return subprocess.CompletedProcess(ds, 0, "", "")
+
+    hs = ["04_draft/mb.dxf", "04_draft/tinh.xlsx", "04_draft/tm.docx"]
+    phieu = lambda da, cap: [p for p in du_lieu.doc_phieu(da)[0] if p.get("kiem_cheo") and p["cap_tham_quyen"] == cap]
+    subprocess.run, g.tim_agy = gia, lambda: "agy-gia"
+    try:
+        k.gui(da, hs, "", True)
+        g.chay(da)
+        so("không ủy quyền, không tự sửa: chỉ kiểm một vòng", (goi_ds, phieu(da, "L2")[0]["trang_thai"]), (["vong-01"], "cho_duyet"))
+
+        goi_ds.clear()
+        da = du_an("DA002")
+        goc_hash = {t: k.dau_vet(da / t) for t in hs}
+        dat |= {"KC-001", "KC-002", "KC-003", "KC-004"}
+        v, _ = k.gui(da, hs, "", True, quyen={"duyet": True, "sua": True, "xem": True})
+        so("đề bài có đường dẫn dự án khi được phép", (str(da.resolve()) in (v / "AGENTS.md").read_text(encoding="utf-8"), str(tam) in (tam / "DA001/05_kiem_cheo/vong-01/AGENTS.md").read_text(encoding="utf-8")), (True, False))
+        so("có bản trích ô Excel và tọa độ DXF", ("TT!B3" in (v / "trich/tinh.xlsx.txt").read_text(encoding="utf-8"), f"KÝ HIỆU | {khoi}" in (v / "trich/mb.dxf.txt").read_text(encoding="utf-8")), (True, True))
+        r = g.chay(da)
+        so("duyệt và sửa ở phiên riêng, rồi tự kiểm vòng hai", goi_ds, ["vong-01", "duyet-01-1", "sua-01-1", "vong-02"])
+        nh = {d["ma"]: d["ket_qua"] for d in c.doc_csv(v / "can-sua.csv")}
+        so("ý thiếu căn cứ tiêu chuẩn vẫn chờ chủ OPC dù AI ghi duyệt", nh, {"KC-001": k.DA_DUYET, "KC-002": k.DA_DUYET, "KC-003": k.SUA, "KC-004": k.DUYET})
+        wb = openpyxl.load_workbook(da / "04_draft/tinh-SUA-01.xlsx")["TT"]
+        so("sửa đúng trên bản copy, giữ công thức", (wb["B1"].value, wb["B3"].value, dem(da / "04_draft/mb-SUA-01.dxf") - dem(da / "04_draft/mb.dxf"), "Dự phòng 3 cái" in tu_sua.trich(da / "04_draft/tm-SUA-01.docx")), (30, "=B1*B2", 1, True))
+        so("bản đang có không bị đụng tới", {t: k.dau_vet(da / t) for t in hs} == goc_hash, True)
+        so("đạt hết thì báo xong", (r["trang_thai"], len(k.con_mo(k.cac_vong(da)[-1]))), ("xong", 0))
+        so("phiếu Trưởng phòng duyệt thay ghi rõ người duyệt và tự đóng", [(p["trang_thai"], "ủy quyền" in (p["phe_duyet"].get("nguoi") or "")) for p in phieu(da, "L2")], [("cho_duyet", False), ("xong", True)])
+
+        goi_ds.clear()
+        dat -= {"KC-003"}
+        da = du_an("DA003")
+        lenh["KC-003"] = ("tm.docx", "chu", "", "cái", "cái.")
+        k.gui(da, hs, "", True, quyen={"duyet": True, "sua": True})
+        r = g.chay(da)
+        so("sửa 2 lần chưa đạt thì dừng, gọi chủ OPC", (r["trang_thai"], "KC-003 đã sửa 2 lần" in r["tin"], sum(x.startswith("sua") for x in goi_ds), r["vong"]), ("can_ban", True, 2, "vong-03"))
+        so("không tự sửa thêm lỗi đó", "KC-003" in k.y_sua_duoc(da), False)
+        tt = web.TrungTam(tam)
+        so("trang tổng quan hiện dự án đang dừng", next(d["tu_dong"]["trang_thai"] for d in tt.tong_quan({})["du_an"] if d["ma"] == "DA003"), "can_ban")
+
+        da = du_an("DA004")
+        k.gui(da, hs, "", True, quyen={"duyet": True})
+        g.chay(da)
+        p = next(p for p in phieu(da, "L2") if p["phe_duyet"].get("nguoi"))
+        co = "KC-001" in k.y_sua_duoc(da)
+        tt.cap_nhat_viec({"du_an": "DA004", "tep": p["_tep"], "quyet_dinh": "thu_hoi"})
+        so("chủ OPC thu hồi duyệt thì không được sửa ý đó", (co, "KC-001" in k.y_sua_duoc(da)), (True, False))
+
+        da = du_an("DA005")
+        m1, m2 = k.mo_ho_so(da, "chua_chay")
+        dat |= {"KC-003"}
+        lenh["KC-003"] = ("tm.docx", "chu", "", "2 cái", "3 cái")
+        k.gui(da, hs, "", True, [m1], {"duyet": True, "sua": True})
+        khoa2 = lambda: bool(k.bi_khoa(da, next(p for p in du_lieu.doc_phieu(da)[0] if p["id"] == m2)))
+        truoc = khoa2()
+        g.chay(da)
+        p1 = next(p for p in du_lieu.doc_phieu(da)[0] if p["id"] == m1)
+        so("giai đoạn 1 sạch lỗi thì tự đóng và mở giai đoạn 2", (truoc, p1["trang_thai"], khoa2()), (True, "xong", False))
+
+        loi_ = lambda **d: _loi_sua(tu_sua, da / "04_draft", dict.fromkeys(tu_sua.COT_LENH, "") | d)
+        so("chặn lệnh sửa nguy hiểm", [loi_(tep="tinh.xlsx", loai="o_excel", vi_tri="TT!B3", cu="=B1*B2", moi="600"), loi_(tep="tinh.xlsx", loai="o_excel", vi_tri="TT!B1", cu="99", moi="30"),
+            loi_(tep="tinh.xlsx", loai="o_excel", vi_tri="TT!B1", cu="20", moi="=WEBSERVICE(1)"), loi_(tep="mb.dxf", loai="chu", cu="DN65", moi="DN80"), loi_(tep="mb.dxf", loai="them_block", vi_tri="1;1.5", moi=khoi), loi_(tep="mb.pdf", loai="chu", cu="a", moi="b")], [True] * 6)
+        (da / "04_draft/BOQ-tang1.xlsx").write_bytes((da / "04_draft/tinh.xlsx").read_bytes())
+        try:
+            k.gui(da, ["04_draft/BOQ-tang1.xlsx"], "", True)
+            chan = False
+        except k.Loi as e:
+            chan = "khối lượng" in str(e)
+        so("tệp QS không gửi kiểm tra chéo", chan, True)
+        goc_run([sys.executable, str(DAY.parent / "tools/tao_du_an.py"), "QS001", "--goc", str(tam)], check=True, capture_output=True)
+        du_lieu.tao_phieu(tam / "QS001", "Bóc khối lượng", "qs", "L0", trang_thai="xong")
+        so("dự án chỉ có khối lượng thì không đòi kiểm tra chéo", k.chua_xong(tam / "QS001"), [])
+    finally:
+        subprocess.run, g.tim_agy = goc_run, goc_tim
+
+
+def _loi_sua(tu_sua, noi: Path, d: dict) -> bool:
+    try:
+        tu_sua.ap_mot(noi, d, False)
+    except tu_sua.LoiSua:
+        return True
+    return False
 
 
 def khoa_c3() -> None:
@@ -627,7 +772,7 @@ def khoa_c3() -> None:
     so("chặn mẫu đã nhập giá", bool(quet(ten, b.getvalue())), True)
 
 
-BAI = {"1": gt01, "2": gt02, "3": gt03, "4": gt04, "5": gt05, "6": gt06, "7": gt07, "8": gt08, "9": gt09, "10": gt10, "11": gt11, "C3": khoa_c3}
+BAI = {"1": gt01, "2": gt02, "3": gt03, "4": gt04, "5": gt05, "6": gt06, "7": gt07, "8": gt08, "9": gt09, "10": gt10, "11": gt11, "12": gt12, "C3": khoa_c3}
 KHONG_CAN_THU_MUC = ("3", "6", "C3")
 
 

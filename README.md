@@ -72,16 +72,22 @@ python my-opc-core/tools/so_phien_ban.py --cu ../projects/DA001/02_doi_chieu/tan
 ```
 
 ## Kiểm tra chéo bằng Antigravity
-**Tự động (nên dùng):** bấm đúp `cai-antigravity.bat` một lần để cài [Antigravity CLI](https://antigravity.google/product/antigravity-cli) và đăng nhập Google. Từ đó, ở **Gửi kiểm tra chéo** để dấu chọn *Tự gọi Antigravity*: máy tự kiểm, tự nhận kết quả và tự giao phiếu sửa. Mỗi lần gửi vẫn cần chủ OPC đồng ý, và chủ OPC vẫn là người duyệt.
+**Tự động (nên dùng):** bấm đúp `cai-antigravity.bat` một lần để cài [Antigravity CLI](https://antigravity.google/product/antigravity-cli) và đăng nhập Google. Từ đó, ở **Gửi kiểm tra chéo** để dấu chọn *Tự gọi Antigravity*: máy tự kiểm, tự nhận kết quả và tự giao phiếu sửa. Mỗi lần gửi vẫn cần chủ OPC đồng ý. Hai lựa chọn thêm, đánh dấu ở từng lần gửi:
+- *Tự sửa và tự gửi kiểm lại*: máy sửa Excel, Word, DXF trên bản copy mới `*-SUA-01` trong `04_draft`, bản cũ giữ nguyên. Một lỗi sửa 2 lần chưa đạt thì dừng báo bạn. PDF, DWG, ảnh và phần cần tính toán phải sửa tay.
+- *Ủy quyền Trưởng phòng duyệt thay*: một phiên Antigravity riêng xét ý đổi thiết kế. Ý thiếu căn cứ tiêu chuẩn vẫn chờ bạn; bạn thu hồi được ở trang Việc.
+
+Tệp BOQ, khối lượng của QS không gửi kiểm tra chéo.
+
 - Gói miễn phí có hạn mức theo tuần; hết thì dừng và báo. Công cụ tắt AI credits và bỏ khóa API nên không phát sinh phí.
-- Antigravity chỉ làm trong thư mục vòng kiểm, bị cấm chạy lệnh và mở web.
+- Antigravity nhận kèm đường dẫn dự án để vào xem, chỉ đọc; bỏ dấu chọn nếu không muốn. Nó chỉ ghi được tệp trả lời, bị cấm chạy lệnh và mở web.
+- Tệp Excel, CSV có giá, tệp khối lượng và tệp có tên như hợp đồng, báo giá bị chặn. PDF, Word, ảnh có giá mà tên không thể hiện thì máy không nhận ra: đừng để trong thư mục dự án.
 - Trước khi gửi hồ sơ thật: gõ `agy`, rồi `/config`, chuyển **Enable Telemetry** sang off.
 
 **Bằng tay:** trong trang dự án: **Gửi kiểm tra chéo** → mở thư mục `05_kiem_cheo/vong-NN` bằng Antigravity → **Nhận kết quả kiểm tra** → `fp` sửa → gửi vòng mới tới khi hết ý. Hồ sơ rời khỏi máy sang dịch vụ của Google nên mỗi lần gửi cần chủ OPC đồng ý. File Excel, CSV có giá bị chặn; PDF, Word, ảnh và bản vẽ phải tự kiểm tra trước.
 
 ## Hai chốt của Trưởng phòng
 - **Trước khi bạn duyệt:** phiếu L2 chưa được Trưởng phòng kiểm đạt thì chưa có nút Duyệt. Ở **Gửi kiểm tra chéo**, chọn tệp đề xuất và đánh dấu phiếu cần kiểm.
-- **Hồ sơ 2 phần:** trang dự án có nút **Tạo 2 phiếu** cho sprinkler, báo cháy, đèn sự cố theo skill PCCC-15, 13, 14. Phần 2 khóa tới khi bạn duyệt phần 1.
+- **Hồ sơ 2 phần:** trang dự án có nút **Tạo 2 phiếu** cho sprinkler, báo cháy, đèn sự cố theo skill PCCC-15, 13, 14. Gửi kiểm tra chéo kèm phiếu của phần đang làm; phần 1 sạch lỗi thì phần 2 tự mở.
 - **Trước báo cáo cuối:** **Báo cáo cuối cùng** chỉ lập được khi hết ý mở, hồ sơ không đổi sau khi kiểm và mọi phiếu đã xong. Trang dự án liệt kê phần còn thiếu. Báo cáo tạm lập lúc nào cũng được.
 
 ## Báo cáo tổng hợp

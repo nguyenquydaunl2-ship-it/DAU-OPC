@@ -20,22 +20,22 @@ Chỉ có 4 vai trò. Mỗi việc có đúng 1 Owner.
 | 5 | Xuất và theo dõi bảng RFI | brain | fp, qs cung cấp nội dung |
 | 6 | Phát sinh (VO) giữa hai phiên bản | qs | check chạy so sánh; fp giải thích thay đổi kỹ thuật |
 | 7 | Báo cáo tổng hợp dự án | brain | check cung cấp kết quả; báo cáo cuối cần check xác nhận hoàn thiện |
-| 8 | Kiểm tra chéo hồ sơ bằng Antigravity | check | fp sửa theo `can-sua.csv`; chủ OPC đồng ý gửi và duyệt ý đổi thiết kế |
+| 8 | Kiểm tra chéo hồ sơ bằng Antigravity | check | fp sửa theo `can-sua.csv`; chủ OPC đồng ý gửi, duyệt ý đổi thiết kế hoặc ủy quyền Trưởng phòng duyệt thay trong lượt gửi. Chỉ cho hồ sơ thiết kế, không cho QS |
 
 ## Trình tự trước khi trình chủ OPC
 1. Vai phụ trách làm xong → **Trưởng phòng (`check`) kiểm**, công cụ đề xuất: Antigravity (`kiem_cheo.py`).
-2. Còn lỗi thì trả về sửa và kiểm vòng mới. Hết lỗi mới trình **chủ OPC duyệt** (L2).
+2. Còn lỗi thì trả về sửa và kiểm vòng mới. Hết lỗi mới trình **chủ OPC duyệt** (L2). Một lỗi sửa 2 lần chưa đạt thì dừng, chủ OPC tự kiểm tra.
 3. Duyệt xong, việc đã sửa được Trưởng phòng kiểm lại đến khi hoàn thiện.
 4. `brain` mới lập **báo cáo cuối cùng** (`xuat_ppt.py --cuoi`). Chủ OPC là người gửi ra ngoài.
 
-Hồ sơ báo cháy, đèn sự cố, sprinkler làm theo **hai phần** của skill PCCC-13, 14, 15, mỗi phần đi đủ bước 1 và 2:
+Hồ sơ báo cháy, đèn sự cố, sprinkler làm theo **hai phần** của skill PCCC-13, 14, 15, mỗi phần `fp` làm → Trưởng phòng kiểm → `fp` sửa đến khi sạch lỗi:
 
-| Phần | fp làm | Trưởng phòng kiểm | Chủ OPC |
+| Phần | fp làm | Trưởng phòng kiểm | Khi sạch lỗi |
 |---|---|---|---|
-| 1. Mặt bằng | `GIAI-DOAN-1-*` | Đến khi hết ý mở | Duyệt thì mở khóa phần 2 |
-| 2. Hoàn thiện hồ sơ | `GIAI-DOAN-2-*` | Đến khi hết ý mở | Duyệt thì được lập báo cáo cuối |
+| 1. Mặt bằng | `GIAI-DOAN-1-*` | Đến khi hết ý mở | Trưởng phòng đóng phần 1 và mở phần 2 |
+| 2. Hoàn thiện hồ sơ | `GIAI-DOAN-2-*` | Đến khi hết ý mở | Trưởng phòng đóng phần 2, được lập báo cáo cuối |
 
-Trưởng phòng "đạt" không thay cho quyết định của chủ OPC. Từ chối hoặc trả lại thì không cần chờ kiểm.
+Hồ sơ vẫn là Draft; ký và gửi ra ngoài chỉ chủ OPC (L3). Trưởng phòng chỉ duyệt thay ý đổi thiết kế khi chủ OPC đánh dấu ủy quyền ở **lượt gửi đó**, và chỉ với ý có tiêu chuẩn dùng được; chủ OPC thu hồi được trên trang Việc. Phần khối lượng (`qs`) kiểm bằng công cụ đối chiếu, không qua kiểm tra chéo. Từ chối hoặc trả lại thì không cần chờ kiểm.
 
 ## Tình huống dễ lẫn
 | Tình huống | Xử lý |

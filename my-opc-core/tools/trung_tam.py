@@ -314,21 +314,23 @@ class TrungTam:
         if b.get("quyet_dinh") != "tu_choi" and (khoa := kiem_cheo.bi_khoa(da, d)):
             raise LoiNhap(khoa)
         if b.get("quyet_dinh"):
-            if b["quyet_dinh"] not in ("duyet", "sua_lai", "tu_choi"):
+            if b["quyet_dinh"] not in ("duyet", "sua_lai", "tu_choi", "thu_hoi"):
                 raise LoiNhap("Quyết định không hợp lệ.")
+            if b["quyet_dinh"] == "thu_hoi" and not (d.get("phe_duyet") or {}).get("nguoi"):
+                raise LoiNhap("Chỉ thu hồi được việc do Trưởng phòng duyệt thay.")
             # Bước 1 Trưởng phòng kiểm đạt, bước 2 chủ OPC mới duyệt. Từ chối và trả lại thì lúc nào cũng được.
             if b["quyet_dinh"] == "duyet" and (thieu := kiem_cheo.cho_kiem(da, d)):
                 raise LoiNhap(thieu)
             d["phe_duyet"] = {"quyet_dinh": b["quyet_dinh"], "ngay": dt.date.today(), "ghi_chu": str(b.get("ghi_chu", ""))}
             # Duyệt chỉ mở khóa cho việc này; từ chối thì đóng phiếu.
             # Phiếu hai phần được duyệt trên bản đã làm xong nên duyệt là đóng.
-            d["trang_thai"] = {"duyet": "xong" if d.get("phan") else "dang_lam", "sua_lai": "moi", "tu_choi": "xong"}[b["quyet_dinh"]]
+            d["trang_thai"] = {"duyet": "xong" if d.get("phan") else "dang_lam", "sua_lai": "moi", "tu_choi": "xong", "thu_hoi": "cho_duyet"}[b["quyet_dinh"]]
         elif b.get("trang_thai") in TRANG_THAI:
             pd = (d.get("phe_duyet") or {}).get("quyet_dinh")
             if d.get("cap_tham_quyen") in ("L2", "L3") and b["trang_thai"] in (("xong",) if d.get("phan") else ("dang_lam", "xong")) and pd != "duyet":
                 raise LoiNhap("Việc L2/L3 phải được duyệt trước.")
             # Người làm không tự xác nhận mình đã sửa đúng.
-            if b["trang_thai"] == "xong" and d.get("kiem_cheo") and (vuong := kiem_cheo.con_vuong(da, d["kiem_cheo"], d["cap_tham_quyen"])):
+            if b["trang_thai"] == "xong" and d.get("kiem_cheo") and (vuong := kiem_cheo.con_vuong(da, d["kiem_cheo"], d["cap_tham_quyen"], d.get("cac_y"))):
                 raise LoiNhap(vuong)
             d["trang_thai"] = b["trang_thai"]
         else:
@@ -366,10 +368,10 @@ class TrungTam:
         return {"thong_bao": f"Đã lưu {ten} vào 00_goc" + (f" và bản làm việc ở {phu}." if phu else ".")}
 
     # ---- chạy công cụ ----
-    def goi_tu_dong(self, da: Path) -> str:
+    def goi_tu_dong(self, da: Path, tu_sua: bool = False) -> str:
         """Chạy nền vì Antigravity có thể mất nhiều phút; trang dự án tự cập nhật khi xong."""
         try:
-            v = goi_anti.san_sang(da)
+            v = goi_anti.san_sang(da, tu_sua)
         except kiem_cheo.Loi as e:
             raise LoiNhap(str(e)) from None
         if not goi_anti.tim_agy():
@@ -379,7 +381,7 @@ class TrungTam:
 
         def nen():
             try:
-                d = goi_anti.chay(da, KHOA)
+                d = goi_anti.chay(da, KHOA, tu_sua)
                 self.ghi_nhat_ky("Antigravity tự động", da.name, f"{v.name}: {d.get('trang_thai')}")
             except Exception as e:  # lỗi đã nằm trong tu-dong.json
                 self.ghi_nhat_ky("Antigravity tự động", da.name, f"{v.name}: lỗi {type(e).__name__}")
@@ -431,9 +433,14 @@ class TrungTam:
         elif viec == "kiem_cheo_gui":
             if b.get("dong_y") != "co":
                 raise LoiNhap("Cần đánh dấu đồng ý đưa hồ sơ sang Antigravity.")
-            lenh = ["kiem_cheo.py", "gui", da, f"--ghi-chu={b.get('ghi_chu', '')}", "--dong-y", "--tep", *(t.relative_to(da.resolve()).as_posix() for t in nhieu("ho_so")), "--phieu", *map(str, b.get("phieu", []))]
+            lenh = ["kiem_cheo.py", "gui", da, f"--ghi-chu={b.get('ghi_chu', '')}", "--dong-y", "--tep", *(t.relative_to(da.resolve()).as_posix() for t in nhieu("ho_so")), "--phieu", *map(str, b.get("phieu", [])),
+                    *([co for co, k in (("--uy-quyen", "uy_quyen"), ("--tu-sua", "tu_sua")) if b.get(k) == "co"] if b.get("tu_dong") == "co" else []), *(["--xem-du-an"] if b.get("xem_du_an") == "co" else [])]
         elif viec == "kiem_cheo_tu_dong":
             return {"ma_thoat": 0, "van_ban": self.goi_tu_dong(da), "tep": "", "bang": []}
+        elif viec == "kiem_cheo_tu_sua":
+            if b.get("dong_y") != "co":
+                raise LoiNhap("Cần đánh dấu đồng ý đưa bản đã sửa sang Antigravity.")
+            return {"ma_thoat": 0, "van_ban": self.goi_tu_dong(da, True), "tep": "", "bang": []}
         elif viec == "kiem_cheo_nhan":
             if goi_anti.trang_thai(da).get("trang_thai") == "dang_chay":
                 raise LoiNhap("Antigravity đang kiểm, kết quả sẽ tự về.")

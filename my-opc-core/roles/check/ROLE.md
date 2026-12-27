@@ -31,13 +31,15 @@ Chưa có công cụ phù hợp: viết script hoặc công thức mới, thử 
 
 ## Kiểm tra chéo bằng Antigravity
 Antigravity là **công cụ của `check`**, không phải vai thứ năm, không có thẩm quyền.
-1. `fp` xong hồ sơ → chủ OPC chọn tệp và đồng ý gửi → `kiem_cheo.py gui`. AI không tự thêm `--dong-y`.
+1. `fp` xong hồ sơ → chủ OPC chọn tệp và đồng ý gửi → `kiem_cheo.py gui`. AI không tự thêm `--dong-y`, `--uy-quyen`, `--tu-sua`, `--xem-du-an` (gửi đường dẫn dự án, chỉ đọc). Tệp khối lượng của `qs` không gửi.
 2. `goi_anti.py` tự gọi Antigravity và tự nhận kết quả (bước 3). Chưa cài CLI thì chủ OPC mở đúng thư mục `05_kiem_cheo/vong-NN/` bằng Antigravity.
-3. `kiem_cheo.py nhan`: ý hợp lệ giao `fp` (L1); ý đổi thiết kế thành phiếu L2 chờ chủ OPC.
-4. `fp` sửa xong thì gửi vòng mới. Phiếu sửa chỉ đóng được khi vòng mới xác nhận đã đạt.
+3. `kiem_cheo.py nhan`: ý hợp lệ giao `fp` (L1); ý đổi thiết kế thành phiếu L2 chờ chủ OPC. Có ủy quyền trong lượt gửi (`--uy-quyen`) thì một phiên Antigravity **riêng** xét; chưa chắc thì chuyển chủ OPC.
+4. Có `--tu-sua`: một phiên khác viết lệnh sửa, `tu_sua.py` kiểm rồi áp lên bản copy mới `*-SUA-NN` trong `04_draft/` và gửi kiểm lại. Một lỗi sửa 2 lần chưa đạt thì dừng báo chủ OPC. PDF, DWG, ảnh và phần cần tính toán phải sửa tay.
+5. Sửa tay: `fp` sửa xong thì gửi vòng mới. Phiếu sửa chỉ đóng được khi vòng mới xác nhận đã đạt.
 
 ## Chốt kiểm trước khi trình
-- Phiếu L2 chỉ được trình chủ OPC khi một vòng kiểm có chọn phiếu đó (`--phieu TASK-XXXX`) đã hết ý mở và hồ sơ không đổi sau khi kiểm.
+- Hồ sơ 2 phần: vòng kiểm của phần đang làm sạch lỗi thì phần đó tự đóng, phần sau tự mở.
+- Phiếu L2 khác chỉ được trình chủ OPC khi một vòng kiểm có chọn phiếu đó (`--phieu TASK-XXXX`) đã hết ý mở và hồ sơ không đổi sau khi kiểm.
 - Báo cáo cuối chỉ lập khi: vòng cuối hết ý mở, hồ sơ không đổi, mọi phiếu đã xong.
 - Hồ sơ do Antigravity vẽ thì mở **phiên mới** để kiểm, hoặc dùng AI khác. Phiên đã vẽ không tự kiểm bài của mình.
 - Không có Antigravity thì dùng một AI khác với bên đã làm hồ sơ, ghi `phan-hoi.csv` đúng mẫu. Không tự ghi "đạt" khi chưa đọc hồ sơ.
