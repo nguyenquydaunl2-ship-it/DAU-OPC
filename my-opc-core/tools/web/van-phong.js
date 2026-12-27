@@ -100,15 +100,15 @@ function manHinh(b, x, z, w, ham, xoay = 0) {
   hop(m, w, .56, .05, 0x141d26, 0, 1.4, 0); hop(m, .07, .24, .07, 0x5a6876, 0, 1.05, -.05); hop(m, .34, .025, .2, 0x5a6876, 0, .975, -.03); tranh(m, w - .06, .49, 0, 1.41, .028, ham);
 }
 /** Vân gỗ sồi vẽ bằng canvas; dùng chung một lần cho mỗi văn phòng. */
-function vanGo() {
+function vanGo(mau = ["#b9814a", "#c28b53", "#b27a43", "#bd864e"], lap = null) {
   const o = document.createElement("canvas"); o.width = 1024; o.height = 512; const c = o.getContext("2d"); let hat = 7; const r = () => (hat = (hat * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 4; i++) {
-    const y = i * 128; c.save(); c.beginPath(); c.rect(0, y, 1024, 128); c.clip(); c.fillStyle = ["#b9814a", "#c28b53", "#b27a43", "#bd864e"][i]; c.fillRect(0, y, 1024, 128);
+    const y = i * 128; c.save(); c.beginPath(); c.rect(0, y, 1024, 128); c.clip(); c.fillStyle = mau[i]; c.fillRect(0, y, 1024, 128);
     const tam = r() * 1024, lech = y + 30 + r() * 68;
     for (let k = 0; k < 34; k++) { const d = (k - 17) * 6; c.strokeStyle = `rgba(${k % 3 ? "92,52,20" : "235,190,130"},${.12 + r() * .24})`; c.lineWidth = .8 + r() * 2.2; c.beginPath(); for (let x = 0; x <= 1024; x += 16) c.lineTo(x, lech + d + Math.sign(d || 1) * 16 * Math.exp(-(((x - tam) / 150) ** 2)) + Math.sin(x * .008 + k * .3) * 3); c.stroke(); }
-    c.restore(); c.fillStyle = "rgba(70,38,14,.55)"; c.fillRect(0, y, 1024, 2);
+    c.restore(); c.fillStyle = "rgba(70,38,14,.55)"; c.fillRect(0, y, 1024, lap ? 4 : 2); if (lap) c.fillRect((i * 397 + 90) % 1024, y, 4, 128);
   }
-  const t = new T.CanvasTexture(o); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return new T.MeshLambertMaterial({ map: t });
+  const t = new T.CanvasTexture(o); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (lap) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...lap); } return new T.MeshLambertMaterial({ map: t });
 }
 let go = null;
 /** Bàn kỹ sư: hai màn hình, máy trạm, cuộn bản vẽ. Người ngồi phía +z. */
@@ -149,8 +149,7 @@ function cay(s, x, z) { tru(s, .22, .5, 0x33475b, x, .25, z, .28); for (let i = 
 
 function phong(s) {
   const T2 = Math.PI / 2;
-  hop(s, 17.2, .3, 12.2, 0x33475b, 0, -.16, 0); hop(s, 17, .02, 12, 0xd9dee3, 0, 0, 0);
-  for (let x = -6.8; x < 8.5; x += 1.7) hop(s, .015, .004, 12, 0xc3cad1, x, .012, 0); for (let z = -4; z < 6; z += 2) hop(s, 17, .004, .015, 0xc3cad1, 0, .012, z);
+  hop(s, 17.2, .3, 12.2, 0x33475b, 0, -.16, 0); hop(s, 17, .02, 12, vanGo(["#d8b98d", "#d2b184", "#dcbf95", "#cfad7f"], [4, 8]), 0, 0, 0); // sàn gỗ sáng hơn mặt bàn
   hop(s, 17.2, 3.6, .2, 0xf1f4f7, 0, 1.8, -6.1); hop(s, .2, 3.6, 12, 0xe3e8ee, -8.6, 1.8, 0); hop(s, 17, .16, .05, 0x33475b, 0, .1, -5.98); hop(s, .05, .16, 12, 0x33475b, -8.48, .1, 0);
   hop(s, 5.4, 3.6, .04, 0x0b3a68, -1.9, 1.8, -5.98);
   const th = tranh(s, 14.6, 3.7, .1, .02, -3.75, thamO); th.rotation.x = -T2; th.receiveShadow = true;
