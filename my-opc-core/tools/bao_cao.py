@@ -62,7 +62,7 @@ def o(v) -> str:
 def lap(du_an: Path, luc: dt.datetime) -> str:
     def tim(mau: str) -> list[Path]:
         return [f for f in sorted(du_an.rglob(mau))
-                if not {"_BAK", "00_goc"} & set(f.relative_to(du_an).parts) and not f.name.startswith("~$")]
+                if not {"_BAK", "00_goc", "ho-so"} & set(f.relative_to(du_an).parts) and not f.name.startswith("~$")]
 
     phieu = []
     for f in tim("*.yaml"):

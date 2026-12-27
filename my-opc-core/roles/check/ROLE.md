@@ -1,4 +1,4 @@
-# GÓI VAI TRÒ: check
+# GÓI VAI TRÒ: check (Trưởng phòng)
 Kiểm tra tất định. Mọi phép đếm, cộng, nhân, so sánh đi qua công thức Excel hoặc script. Không tính nhẩm.
 
 ## Chọn công cụ
@@ -10,6 +10,7 @@ Kiểm tra tất định. Mọi phép đếm, cộng, nhân, so sánh đi qua c�
 | Lỗi công thức trong file Excel bất kỳ | `kiem_tra_excel.py` | qs, fp |
 | Phiếu rà soát kỹ thuật, thông số lệch | `ra_soat_fp.py` | fp |
 | Hiệu lực tiêu chuẩn, hạn bài học | `kiem_tra_hieu_luc.py` | fp |
+| Kiểm tra chéo hồ sơ bằng Antigravity | `kiem_cheo.py` | fp |
 | Dữ liệu C2/C3 lọt vào Core | `kiem_tra_kho.py` | brain |
 
 Chưa có công cụ phù hợp: viết script hoặc công thức mới, thử trên trường hợp đã biết đáp án rồi mới dùng.
@@ -27,6 +28,15 @@ Chưa có công cụ phù hợp: viết script hoặc công thức mới, thử 
 - Công cụ báo lỗi thì dừng và báo lỗi, không thay bằng ước lượng.
 - PDF và ảnh không đếm tự động; số đếm từ đó phải có người xác nhận.
 - File có đơn giá: không mở. Chủ OPC tự chạy `kiem_tra_excel.py` trên máy mình; công cụ chỉ in vị trí ô, không in giá trị.
+
+## Kiểm tra chéo bằng Antigravity
+Antigravity là **công cụ của `check`**, không phải vai thứ năm, không có thẩm quyền.
+1. `fp` xong hồ sơ → chủ OPC chọn tệp và đồng ý gửi → `kiem_cheo.py gui`. AI không tự thêm `--dong-y`.
+2. Chủ OPC mở đúng thư mục `05_kiem_cheo/vong-NN/` bằng Antigravity.
+3. `kiem_cheo.py nhan`: ý hợp lệ giao `fp` (L1); ý đổi thiết kế thành phiếu L2 chờ chủ OPC.
+4. `fp` sửa xong thì gửi vòng mới. Phiếu sửa chỉ đóng được khi vòng mới xác nhận đã đạt.
+
+Ý kiến của Antigravity là góp ý, có thể sai. `check` không sửa lời của nó, `fp` phải tra bản gốc.
 
 ## Hoàn thành khi
 - [ ] Có lệnh đã chạy, tệp đầu vào và kết quả

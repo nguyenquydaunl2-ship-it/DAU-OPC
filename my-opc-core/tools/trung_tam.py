@@ -24,6 +24,7 @@ import yaml
 
 import chung as c
 import du_lieu
+import kiem_cheo
 from bao_cao import CAP, TRANG_THAI, VAI
 from kiem_tra_hieu_luc import xet_bai_hoc, xet_van_ban
 from kiem_tra_kho import quet
@@ -241,22 +242,11 @@ class TrungTam:
         if quet("phieu.txt", json.dumps(b, ensure_ascii=False).encode()):
             raise LoiNhap("Nội dung có số tiền hoặc đơn giá (C3). Bỏ ra trước khi giao việc.")
         with KHOA:
-            so = [int(m.group(1)) for d in du_lieu.doc_phieu(da)[0] if (m := re.search(r"(\d+)$", str(d.get("id"))))]
-            ma = f"TASK-{max(so, default=0) + 1:04}"
-            han = dt.date.fromisoformat(b["han"]) if b.get("han") else None
-            d = {"id": ma, "tieu_de": td, "du_an": da.name, "owner": b["owner"], "phoi_hop": [], "cap_tham_quyen": b["cap"],
-                 "muc_bao_mat": "C2", "trang_thai": "cho_duyet" if b["cap"] in ("L2", "L3") else "moi", "ngay_tao": dt.date.today(),
-                 "han": han, "muc_tieu": str(b.get("muc_tieu", "")).strip(), "pham_vi": {"he": b.get("he") or []},
-                 "dau_ra": [], "sao_luu": {"can_ghi_file_chinh": False, "ban_bak": ""},
-                 "phe_duyet": {"quyet_dinh": "", "ngay": "", "ghi_chu": ""}}
-            self._ghi_phieu(da / "01_lam_viec" / f"{ma}.yaml", d, "x")
+            ma = du_lieu.tao_phieu(da, td, b["owner"], b["cap"], str(b.get("muc_tieu", "")).strip(),
+                                   "cho_duyet" if b["cap"] in ("L2", "L3") else "moi",
+                                   dt.date.fromisoformat(b["han"]) if b.get("han") else None, b.get("he"))
         self.ghi_nhat_ky("Giao việc", da.name, f"{ma} cho {b['owner']}")
         return {"thong_bao": f"Đã tạo {ma}.", "id": ma}
-
-    @staticmethod
-    def _ghi_phieu(f: Path, d: dict, che_do: str = "w") -> None:
-        with open(f, che_do, encoding="utf-8") as t:
-            yaml.safe_dump(d, t, allow_unicode=True, sort_keys=False)
 
     def cap_nhat_viec(self, b: dict) -> dict:
         da = self.du_an(b.get("du_an"))
@@ -274,10 +264,13 @@ class TrungTam:
             pd = (d.get("phe_duyet") or {}).get("quyet_dinh")
             if d.get("cap_tham_quyen") in ("L2", "L3") and b["trang_thai"] in ("dang_lam", "xong") and pd != "duyet":
                 raise LoiNhap("Việc L2/L3 phải được duyệt trước.")
+            # Người làm không tự xác nhận mình đã sửa đúng.
+            if b["trang_thai"] == "xong" and d.get("kiem_cheo") and (vuong := kiem_cheo.con_vuong(da, d["kiem_cheo"], d["cap_tham_quyen"])):
+                raise LoiNhap(vuong)
             d["trang_thai"] = b["trang_thai"]
         else:
             raise LoiNhap("Trạng thái không hợp lệ.")
-        self._ghi_phieu(f, d)
+        du_lieu.ghi_phieu(f, d)
         self.ghi_nhat_ky("Cập nhật việc", da.name, f"{d.get('id')}: {b.get('quyet_dinh') or b.get('trang_thai')}")
         return {"thong_bao": f"Đã cập nhật {d.get('id')}."}
 
@@ -352,6 +345,14 @@ class TrungTam:
             lenh = ["kiem_tra_excel.py", tep("xlsx")]
         elif viec == "sao_luu":
             lenh = ["sao_luu.py", da.name, tep("tep"), "--den", da / "_BAK"]
+        elif viec == "kiem_cheo_gui":
+            if b.get("dong_y") != "co":
+                raise LoiNhap("Cần đánh dấu đồng ý đưa hồ sơ sang Antigravity.")
+            lenh = ["kiem_cheo.py", "gui", da, f"--ghi-chu={b.get('ghi_chu', '')}", "--dong-y", "--tep", *(t.relative_to(da.resolve()).as_posix() for t in nhieu("ho_so"))]
+        elif viec == "kiem_cheo_nhan":
+            vong = kiem_cheo.cac_vong(da)
+            ra = vong[-1] / "can-sua.csv" if vong and not (vong[-1] / "can-sua.csv").exists() else None
+            lenh = ["kiem_cheo.py", "nhan", da]
         elif viec == "bao_cao_ppt":
             ra = moi(da / "04_draft", f"bao-cao-{da.name}", ".pptx")
             lenh = ["xuat_ppt.py", da, "--xuat", ra]

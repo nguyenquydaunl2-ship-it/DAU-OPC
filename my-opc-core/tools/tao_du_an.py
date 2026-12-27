@@ -18,6 +18,7 @@ THU_MUC = {
     "02_doi_chieu": "DXF, bảng ánh xạ, CSV và kết quả đối chiếu.",
     "03_rfi": "Bảng RFI và phản hồi.",
     "04_draft": "Báo cáo Draft chờ chủ OPC duyệt.",
+    "05_kiem_cheo": "Các vòng kiểm tra chéo bằng Antigravity.",
     "_BAK": "Bản sao lưu do sao_luu.py tạo.",
 }
 

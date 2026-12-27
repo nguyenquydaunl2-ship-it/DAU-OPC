@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -10,7 +11,8 @@ import yaml
 import chung as c
 from bao_cao import doc_rfi, kiem_phieu
 
-THU_MUC_AN = {"_BAK", "00_goc"}
+# ho-so: bản copy gửi kiểm tra chéo, đọc vào sẽ bị tính hai lần.
+THU_MUC_AN = {"_BAK", "00_goc", "ho-so"}
 
 
 def ds_du_an(goc: Path) -> list[Path]:
@@ -36,10 +38,36 @@ def doc_phieu(da: Path) -> tuple[list[dict], list[str]]:
     return ds, hong
 
 
+def ghi_phieu(f: Path, d: dict, che_do: str = "w") -> None:
+    with open(f, che_do, encoding="utf-8") as t:
+        yaml.safe_dump(d, t, allow_unicode=True, sort_keys=False)
+
+
+def tao_phieu(da: Path, tieu_de: str, owner: str, cap: str, muc_tieu: str = "", trang_thai: str = "moi",
+              han: dt.date | None = None, he: list[str] | None = None, **them) -> str:
+    so = [int(m.group(1)) for d in doc_phieu(da)[0] if (m := re.search(r"(\d+)$", str(d.get("id"))))]
+    ma = f"TASK-{max(so, default=0) + 1:04}"
+    ghi_phieu(da / "01_lam_viec" / f"{ma}.yaml", {
+        "id": ma, "tieu_de": tieu_de, "du_an": da.name, "owner": owner, "phoi_hop": [], "cap_tham_quyen": cap,
+        "muc_bao_mat": "C2", "trang_thai": trang_thai, "ngay_tao": dt.date.today(), "han": han, "muc_tieu": muc_tieu,
+        "pham_vi": {"he": he or []}, "dau_ra": [], "sao_luu": {"can_ghi_file_chinh": False, "ban_bak": ""},
+        "phe_duyet": {"quyet_dinh": "", "ngay": "", "ghi_chu": ""}, **them}, "x")
+    return ma
+
+
+def sua_phieu(da: Path, ma: str, **doi) -> None:
+    for d in doc_phieu(da)[0]:
+        if d.get("id") == ma:
+            ghi_phieu(da / d["_tep"], {k: v for k, v in d.items() if not k.startswith("_")} | doi)
+
+
 def ket_qua_kiem_tra(da: Path) -> list[dict]:
     ds = []
     for f in tim(da, "*.csv"):
-        dong = c.doc_csv(f)
+        try:
+            dong = c.doc_csv(f)
+        except UnicodeDecodeError:  # Excel lưu sai bảng mã: bỏ qua, không làm hỏng cả trang
+            continue
         khoa = next((k for k in ("ket_qua", "kiem_phieu", "loai", "thay_doi") if dong and k in dong[0]), None)
         if khoa is None or (khoa == "loai" and "o" not in dong[0]):
             continue

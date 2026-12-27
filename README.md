@@ -70,6 +70,9 @@ Obsidian: chọn *Open folder as vault* rồi trỏ vào `my-opc-core/`.
 python my-opc-core/tools/so_phien_ban.py --cu ../projects/DA001/02_doi_chieu/tang1.csv --moi ../projects/DA001/02_doi_chieu/tang1-v2.csv --xuat ../projects/DA001/02_doi_chieu/vo.csv
 ```
 
+## Kiểm tra chéo bằng Antigravity
+Trong trang dự án: **Gửi kiểm tra chéo** → mở thư mục `05_kiem_cheo/vong-NN` bằng Antigravity → **Nhận kết quả kiểm tra** → `fp` sửa → gửi vòng mới tới khi hết ý. Hồ sơ rời khỏi máy sang dịch vụ của Google nên mỗi lần gửi cần chủ OPC đồng ý. File Excel, CSV có giá bị chặn; PDF, Word, ảnh và bản vẽ phải tự kiểm tra trước.
+
 ## Báo cáo tổng hợp
 Gom phiếu việc, RFI và mọi kết quả kiểm tra vào một bản Draft trong `04_draft/`:
 
@@ -97,6 +100,7 @@ python my-opc-core/tools/kiem_tra_excel.py duong-dan/BOQ.xlsx
 |---|---|
 | `tools/trung_tam.py` | Giao diện web, mở bằng `OPC.bat` |
 | `tools/xuat_ppt.py` | Báo cáo dự án dạng PowerPoint, kèm PDF nếu máy có PowerPoint hoặc LibreOffice |
+| `tools/kiem_cheo.py` | Gửi hồ sơ cho Antigravity kiểm tra chéo, trả danh sách sửa về kỹ thuật |
 | `tools/menu.py` | Menu dạng chữ, mở bằng `OPC-menu.bat` |
 | `tools/dem_dxf.py` | Đếm block, đo chiều dài theo layer (hiểu block động, block lồng) |
 | `tools/doi_chieu.py` | Thiếu, trùng, sai đơn vị, lệch; vật tư phụ sót; công thức bị gõ đè |

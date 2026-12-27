@@ -17,6 +17,8 @@ Thiếu mục nào thì lập RFI, vẫn rà các phần đủ dữ liệu.
 6. Chuyển `check` chạy `tools/ra_soat_fp.py` và mọi phép tính (thủy lực, ắc quy, độ rọi, lưu lượng khói).
 7. **Bàn giao** `brain` bằng `templates/handoff.md`: kết luận, tối đa 5 tồn tại quan trọng nhất, danh sách RFI.
 
+8. **Nhận kiểm tra chéo:** mở `05_kiem_cheo/vong-NN/can-sua.csv`, sửa trên bản copy, ghi `fp_tra_loi` (đã sửa / không đồng ý / đã lập RFI) và `fp_ghi_chu` cho từng dòng. Không đồng ý thì nêu điều khoản. Không tự đóng phiếu khi chưa có vòng kiểm tra mới.
+
 Cách ghi từng dòng: `quy-tac-ra-soat.md`. Nếu phiên làm việc có skill PCCC của hệ tương ứng, dùng skill để tra và tính, rồi ghi kết quả vào phiếu này.
 
 ## Kết luận chung

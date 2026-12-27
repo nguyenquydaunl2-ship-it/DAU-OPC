@@ -436,6 +436,78 @@ def gt09(tam: Path) -> None:
        (True, [], []))
 
 
+def gt10(tam: Path) -> None:
+    print("GT-10 Kiểm tra chéo bằng Antigravity: gửi, lọc, giao fp sửa, vòng hai")
+    import json
+
+    import du_lieu
+    import kiem_cheo as k
+    import trung_tam as web
+
+    subprocess.run([sys.executable, str(DAY.parent / "tools/tao_du_an.py"), "DA001", "--goc", str(tam)], check=True, capture_output=True)
+    da = tam / "DA001"
+    hs = da / "04_draft/mb.txt"
+    hs.write_text("Mặt bằng tầng 1", encoding="utf-8")
+
+    def bi_chan(ham, *a) -> bool:
+        try:
+            ham(*a)
+        except (k.Loi, web.LoiNhap):
+            return True
+        return False
+
+    def phieu(owner: str, vong: str = "") -> dict:
+        return [d for d in du_lieu.doc_phieu(da)[0] if d["owner"] == owner and vong in d["tieu_de"]][-1]
+
+    def tra_loi(v: Path, *dong: dict) -> None:
+        mau = dict(ket_luan="LOI_MOI", muc_do="A", he="Chữa cháy nước", tep="mb.txt", vi_tri="Trục 1-A", hien_trang="x", yeu_cau="y",
+                   van_ban="TCVN 7336:2021", dieu_khoan="5.1.12", de_xuat="Ghi chú lại", doi_thiet_ke="khong")
+        c.ghi_csv(v / "phan-hoi.csv", [mau | d for d in dong], k.COT_PH)
+
+    so("chưa có đồng ý của chủ OPC thì không gửi", (bi_chan(k.gui, da, ["04_draft/mb.txt"]), (da / k.NOI / "vong-01").exists()), (True, False))
+    wb = openpyxl.Workbook()
+    wb.active.append(["Tên", "Đơn giá"])
+    wb.active.append(["Ống", 5])
+    wb.save(da / "04_draft/gia.xlsx")
+    so("chặn Excel có giá", bi_chan(k.gui, da, ["04_draft/gia.xlsx"], "", True), True)
+    so("chặn tệp ngoài dự án", bi_chan(k.gui, da, ["../x.txt"], "", True), True)
+    so("mẫu checklist trống gửi được", k.co_gia(da / "01_lam_viec/checklist-boq-pccc.xlsx"), "")
+    v, _ = k.gui(da, ["04_draft/mb.txt"], "", True)
+    so("đề bài chỉ nêu văn bản dùng được", ("TCVN 7336:2021" in (v / "AGENTS.md").read_text(encoding="utf-8"), "QCVN 06:2022" in (v / "AGENTS.md").read_text(encoding="utf-8")), (True, False))
+    so("chưa có phản hồi thì báo", bi_chan(k.nhan, da), True)
+    tra_loi(v, dict(ma="KC-001"), dict(ma="KC-001"))
+    so("chặn mã trùng", bi_chan(k.nhan, da), True)
+    tra_loi(v, dict(ma="KC-001"), dict(ma="KC-002", doi_thiet_ke="co"), dict(ma="KC-003", de_xuat="Tăng ống DN100 lên DN150"),
+            dict(ma="KC-004", van_ban="TCVN 5738:2021"), dict(ma="KC-005", vi_tri=""), dict(ma="KC-006", van_ban="Nội bộ", dieu_khoan=""),
+            dict(ma="KC-007", tep="khong-co.pdf"))
+    _, kq, _ = k.nhan(da)
+    so("lọc đúng từng ý", {d["ma"]: d["ket_qua"] for d in kq}, {"KC-001": k.SUA, "KC-002": k.DUYET, "KC-003": k.DUYET, "KC-004": k.CAN_CU, "KC-005": k.THIEU, "KC-006": k.SUA, "KC-007": k.THIEU})
+    fp = [d for d in du_lieu.doc_phieu(da)[0] if d["owner"] == "fp"]
+    so("giao fp phiếu sửa L1 và phiếu L2 chờ duyệt", sorted((d["cap_tham_quyen"], d["trang_thai"]) for d in fp), [("L1", "moi"), ("L2", "cho_duyet")])
+    so("phiếu của check đã xong", phieu("check")["trang_thai"], "xong")
+    tt, sua = web.TrungTam(tam), next(d for d in fp if d["cap_tham_quyen"] == "L1")
+    dong = lambda: tt.cap_nhat_viec({"du_an": "DA001", "tep": sua["_tep"], "trang_thai": "xong"})
+    so("fp không tự đóng phiếu khi chưa kiểm lại", bi_chan(dong), True)
+
+    hs.write_text("Mặt bằng tầng 1, đã sửa", encoding="utf-8")
+    v2, _ = k.gui(da, ["04_draft/mb.txt"], "", True)
+    so("vòng hai mang theo ý cũ", len(c.doc_csv(v2 / "vong-truoc.csv")), 7)
+    tra_loi(v2, *(dict(ma=f"KC-00{i}", ket_luan="DA_SUA") for i in (1, 4, 5, 6)), dict(ma="KC-008", ket_luan="CON_LOI"))
+    so("chặn ý mới ghi nhầm là ý cũ", bi_chan(k.nhan, da), True)
+    tra_loi(v2, *(dict(ma=f"KC-00{i}", ket_luan="DA_SUA") for i in (1, 4, 5, 6)), dict(ma="KC-002", ket_luan="CON_LOI", doi_thiet_ke="co"))
+    (v2 / "ho-so/mb.txt").write_text("bị sửa", encoding="utf-8")
+    _, kq, tin = k.nhan(da)
+    so("ý bị bỏ sót vẫn tính là còn lỗi", sorted(d["ma"] for d in kq if d["ket_qua"] != k.DAT), ["KC-002", "KC-003", "KC-007"])
+    so("báo khi hồ sơ kiểm tra bị sửa", any("đã bị sửa" in t for t in tin), True)
+    so("còn ý chưa đạt thì phiếu vẫn mở", bi_chan(dong), True)
+    v3, _ = k.gui(da, ["04_draft/mb.txt"], "", True)
+    tra_loi(v3, dict(ma="KC-007", ket_luan="DA_SUA"), *(dict(ma=m, ket_luan="CON_LOI", doi_thiet_ke="co") for m in ("KC-002", "KC-003")))
+    k.nhan(da)
+    dong()
+    so("đạt hết phần của mình thì fp đóng được phiếu", next(d for d in du_lieu.doc_phieu(da)[0] if d["id"] == sua["id"])["trang_thai"], "xong")
+    so("bản copy gửi đi không bị đọc lẫn vào dự án", any("ho-so" in f.parts for f in du_lieu.tim(da, "*")), False)
+
+
 def khoa_c3() -> None:
     print("Khóa C3: chặn đơn giá và tệp dự án trước khi commit")
     # Ghép chuỗi để chính tệp này không bị bộ quét chặn.
@@ -455,7 +527,7 @@ def khoa_c3() -> None:
     so("chặn mẫu đã nhập giá", bool(quet(ten, b.getvalue())), True)
 
 
-BAI = {"1": gt01, "2": gt02, "3": gt03, "4": gt04, "5": gt05, "6": gt06, "7": gt07, "8": gt08, "9": gt09, "C3": khoa_c3}
+BAI = {"1": gt01, "2": gt02, "3": gt03, "4": gt04, "5": gt05, "6": gt06, "7": gt07, "8": gt08, "9": gt09, "10": gt10, "C3": khoa_c3}
 KHONG_CAN_THU_MUC = ("3", "6", "C3")
 
 
