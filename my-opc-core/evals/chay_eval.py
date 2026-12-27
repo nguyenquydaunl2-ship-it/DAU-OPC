@@ -372,6 +372,14 @@ def gt09(tam: Path) -> None:
     try:
         trang = goi("GET", "/")[1].decode()
         the = trang.split('name="opc-the" content="')[1].split('"')[0]
+        dem = 0
+        for ten in ("/app.js", "/van-phong.js", "/three.module.min.js"):
+            k = http.client.HTTPConnection("127.0.0.1", cong, timeout=30)
+            k.request("GET", ten)
+            r = k.getresponse()
+            dem += r.status == 200 and r.getheader("Content-Type").startswith("text/javascript") and len(r.read()) > 1000
+            k.close()
+        so("văn phòng ảo: đủ tệp chạy trên máy, đúng kiểu JavaScript", dem, 3)
         so("chặn tên miền lạ", goi("GET", "/api/tong_quan", host="xau.example")[0], 403)
         so("chặn lệnh ghi không có mã phiên", goi("POST", "/api/tao_du_an", {"ma": "X"})[0], 403)
         so("chặn đọc tệp ngoài thư mục web", goi("GET", "/%2e%2e/trung_tam.py")[0], 404)

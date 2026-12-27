@@ -20,12 +20,13 @@ Bản cũ nâng lên: chạy lại `cai-dat.bat` một lần để có thư vi�
 |---|---|
 | Tổng quan | Việc chờ duyệt, RFI, hiệu lực tiêu chuẩn, hoạt động gần đây |
 | Dự án | Tạo dự án, kéo thả DXF/BOQ, chạy công cụ, xuất báo cáo PowerPoint và PDF |
+| Văn phòng ảo | Xem 4 vai đang làm gì bằng 3D, theo trạng thái phiếu việc |
 | Việc, Giao việc | Lập phiếu, duyệt L2, chép lệnh sang Claude |
 | Phê duyệt bộ nhớ | Đọc rồi duyệt hoặc từ chối bài học AI đề xuất; commit trên máy, không tự đẩy lên GitHub |
 | Tra cứu nhanh | Trị số tiêu chuẩn kèm điều khoản, gõ không dấu cũng tìm được |
 | Tiêu chuẩn | Hiệu lực văn bản, mở file trong thư viện trên máy |
 
-Web chỉ nhận kết nối từ chính máy đó, không gọi API và không phát sinh phí. Đóng cửa sổ đen là tắt. `OPC-menu.bat` là menu dạng chữ cũ, dùng khi không mở được trình duyệt.
+Web chỉ nhận kết nối từ chính máy đó, không gọi API và không phát sinh phí. Văn phòng ảo dùng [three.js](https://threejs.org) 0.170.0 (giấy phép MIT, kèm trong `tools/web/three-LICENSE.txt`). Đóng cửa sổ đen là tắt. `OPC-menu.bat` là menu dạng chữ cũ, dùng khi không mở được trình duyệt.
 
 ## Cài đặt bằng dòng lệnh
 Cần Python 3.11 trở lên. Chạy lần lượt trong thư mục kho:

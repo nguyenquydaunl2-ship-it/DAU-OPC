@@ -8,7 +8,6 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
-import mimetypes
 import re
 import secrets
 import shutil
@@ -32,6 +31,8 @@ from menu import moi
 
 TOOLS = Path(__file__).resolve().parent
 WEB = TOOLS / "web"
+# Không hỏi Windows: Registry có máy khai .js là text/plain, trình duyệt sẽ từ chối chạy.
+KIEU_TEP = {".html": "text/html", ".css": "text/css", ".js": "text/javascript"}
 BO_NHO = c.CORE / "memory" / "roles"
 DE_XUAT = c.CORE / "memory" / "de-xuat"
 TOI_DA = 300 * 1024 * 1024
@@ -435,7 +436,7 @@ def tao_may_chu(goc: Path, cong: int) -> ThreadingHTTPServer:
             nd = f.read_bytes()
             if f.name == "index.html":
                 nd = nd.replace(b"__THE__", the.encode())
-            self.tra(200, nd, (mimetypes.guess_type(f.name)[0] or "text/plain").replace("application/javascript", "text/javascript") + "; charset=utf-8")
+            self.tra(200, nd, KIEU_TEP.get(f.suffix, "text/plain") + "; charset=utf-8")
 
         def do_POST(self):
             if not self.hop_le():

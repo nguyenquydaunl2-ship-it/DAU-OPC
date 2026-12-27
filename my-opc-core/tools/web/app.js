@@ -34,7 +34,7 @@ const tai = (ma, tep) => `/tep?ma=${encodeURIComponent(ma)}&tep=${encodeURICompo
 
 const MENU = [
   ["tong-quan", "Tổng quan", "M3 11l9-8 9 8v10h-6v-6H9v6H3z"], ["du-an", "Dự án", "M3 6h7l2 2h9v12H3z"],
-  ["so-do", "Sơ đồ tổ chức", "M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4"], ["viec", "Việc", "M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"],
+  ["so-do", "Sơ đồ tổ chức", "M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4"], ["van-phong", "Văn phòng ảo", "M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"], ["viec", "Việc", "M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"],
   ["giao-viec", "Giao việc", "M12 5v14M5 12h14"], ["cong-cu", "Công cụ", "M4 20l9-9M14 4a5 5 0 006 6l-4 4-6-6z"], null,
   ["duyet", "Phê duyệt bộ nhớ", "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4"], ["tra-cuu", "Tra cứu nhanh", "M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5"],
   ["tieu-chuan", "Tiêu chuẩn", "M5 3h12l2 2v16H5zM8 8h8M8 12h8M8 16h5"], ["bo-nho", "Bộ nhớ & tri thức", "M4 5h7v15H4zM13 5h7v15h-7z"]];
@@ -77,6 +77,21 @@ const TRANG = {
       + Object.entries(v).map(([k, x]) => `<div class="hop"><h2>${TEN_VAI[k]}</h2><small><code>${k}</code> · ${dem(k)} việc chưa xong</small><p>${x[0]}</p><p style="color:var(--mo)">${x[1]}</p></div>`).join("") + "</div></div><br>"
       + the("Bốn cấp thẩm quyền", bang(["Cấp", "AI được làm gì", "Ví dụ"], [["L0", "Tự làm", "Đọc bản vẽ, thống kê, soạn Draft và RFI"], ["L1", "Làm trên bản copy rồi báo cáo", "Sửa công thức, chạy đếm và đối chiếu"], ["L2", "Đề xuất, chờ bạn duyệt", "Đổi cỡ ống, đổi giải pháp, ghi file chính, nâng bài học"], ["L3", "Không làm", "Chốt giá, gửi báo giá, ký hợp đồng, ký hồ sơ PCCC"]].map(r => `<tr>${r.map(x => `<td>${x}</td>`).join("")}</tr>`)))
       + d.vai.map(x => `<details class="the"><summary class="than">Quy định chi tiết: ${TEN_VAI[x.vai]}</summary><div class="than"><pre>${e(x.noi_dung)}</pre></div></details>`).join("");
+  },
+  async "van-phong"(t) {
+    t.innerHTML = `<h1>Văn phòng ảo</h1><p class="gt">Vị trí nhân vật lấy từ trạng thái phiếu việc, không phải AI đang chạy trực tiếp. Kéo để xoay, lăn chuột để phóng to, bấm tên để xem việc.</p><div class="vp"></div><div id="nv"></div>`;
+    const V = await import("/van-phong.js"), khung = $(".vp", t); let tt = V.trangThai(TQ.du_an), vai = Object.keys(tt).find(k => tt[k].tt === "cho_duyet") ?? "qs", ham = () => {};
+    const xem = k => { vai = k; $("#nv").innerHTML = the(TEN_VAI[k], tt[k].viec.length ? bang(COT_VIEC, tt[k].viec.map(p => dongViec(p, p.du_an) + "</tr>")) : trong(`Không có việc nào. <a href="#giao-viec">Giao việc</a>`), `${V.CHU[tt[k].tt]} · <a href="#viec">Duyệt và cập nhật</a>`); };
+    try { ham = V.moVanPhong(khung, xem); } catch {
+      khung.remove(); $("#nv").insertAdjacentHTML("beforebegin", the("Máy này không hiển thị được 3D", `<div class="than hang">${Object.keys(tt).map(k => `<button data-v="${k}">${TEN_VAI[k]}: ${V.CHU[tt[k].tt]}</button>`).join("")}</div>`));
+      $$("[data-v]", t).forEach(n => n.onclick = () => xem(n.dataset.v));
+    }
+    ham(tt); xem(vai);
+    const hen = setInterval(async () => {
+      if (!$("#nv", t) || !location.hash.startsWith("#van-phong")) return clearInterval(hen);
+      if ($("#menu").contains(document.activeElement)) return; // đang gõ tìm dự án
+      try { await veMenu(); tt = V.trangThai(TQ.du_an); ham(tt); xem(vai); } catch { /* mất kết nối tạm thời, lần sau thử lại */ }
+    }, 20000);
   },
   async viec(t) {
     const ds = TQ.du_an.flatMap(d => d.phieu.map(p => [p, d.ma])), tt = ["cho_duyet", "dang_lam", "moi", "cho_rfi", "xong"]; ds.sort((a, b) => tt.indexOf(a[0].trang_thai) - tt.indexOf(b[0].trang_thai));

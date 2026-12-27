@@ -2,3 +2,4 @@
 *.bat text eol=crlf
 my-opc-core/hooks/* text eol=lf
 *.xlsx binary
+my-opc-core/tools/web/three.module.min.js -diff -text
