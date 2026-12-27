@@ -98,12 +98,12 @@ const TRANG = {
     t.innerHTML = `<h1>Việc</h1><p class="gt">Việc L2 và L3 chỉ chạy tiếp sau khi bạn duyệt ở đây.</p>` + the("Tất cả việc", ds.length ? bang([...COT_VIEC, "Thao tác"], ds.map(([p, m], i) => dongViec(p, m) + `<td data-i="${i}"><div class="hang">${p.trang_thai === "cho_duyet" ? `<button data-q="duyet" class="chinh">Duyệt</button><button data-q="sua_lai">Sửa lại</button><button data-q="tu_choi">Từ chối</button>` : `<select aria-label="Trạng thái ${e(p.id)}">${Object.entries(TT).map(([k, x]) => `<option value="${k}" ${k === p.trang_thai ? "selected" : ""}>${x[0]}</option>`).join("")}</select>`}<button data-chep>Chép lệnh cho Claude</button></div></td></tr>`)) : trong(`Chưa có việc. <a href="#giao-viec">Giao việc đầu tiên</a>`), `${ds.length} việc`);
     const cua = n => ds[n.closest("[data-i]").dataset.i], gui = (n, b) => lam(n, async () => { const [p, m] = cua(n); try { bao((await goi("cap_nhat_viec", { du_an: m, tep: p._tep, ...b })).thong_bao); } finally { await ve(); } });
     $$("[data-q]", t).forEach(n => n.onclick = () => { const q = n.dataset.q, g = q === "duyet" ? "" : prompt("Ghi chú cho quyết định này:"); if (g !== null) gui(n, { quyet_dinh: q, ghi_chu: g }); });
-    $$("td select", t).forEach(n => n.onchange = () => gui(n, { trang_thai: n.value })); $$("[data-chep]", t).forEach(n => n.onclick = () => chep(lenhClaude(...cua(n))));
+    $$("td select", t).forEach(n => n.onchange = () => gui(n, { trang_thai: n.value })); $$("[data-chep]", t).forEach(n => n.onclick = () => { const v = cua(n); if (v[0].tieu_de) chep(lenhClaude(...v), "Đã chép lệnh. Dán vào Claude và đính kèm bản vẽ, BOQ."); else bao("Phiếu này còn trống, chưa có nội dung để giao. Vào Giao việc để tạo phiếu mới.", true); });
   },
   async "giao-viec"(t) {
     t.innerHTML = `<h1>Giao việc</h1><p class="gt">Phiếu lưu trong dự án. Sau đó chép lệnh sang Claude để thực hiện trong gói đang có, không gọi API tính phí.</p>`
       + (TQ.du_an.length ? the("Phiếu việc mới", `<form class="than"><div class="hai"><div><label>Tên việc<input name="tieu_de" required maxlength="160" placeholder="Đối chiếu sprinkler tầng 1 với BOQ"></label><label>Mục tiêu <small>kết quả bạn muốn nhận</small><textarea name="muc_tieu" rows="5"></textarea></label><label>Hạn<input type="date" name="han"></label></div><div><label>Dự án<select name="du_an">${TQ.du_an.map(d => `<option>${e(d.ma)}</option>`).join("")}</select></label><label>Owner<select name="owner">${Object.entries(TEN_VAI).map(([k, x]) => `<option value="${k}" ${k === "qs" ? "selected" : ""}>${x} (${k})</option>`).join("")}</select></label><label>Cấp thẩm quyền<select name="cap"><option value="L0">L0: đọc, thống kê, soạn Draft</option><option value="L1">L1: làm trên bản copy</option><option value="L2">L2: cần bạn duyệt trước</option></select></label><b>Hệ trong phạm vi</b><div class="chon">${HE.map(h => `<label><input type="checkbox" name="he" value="${e(h)}">${e(h)}</label>`).join("")}</div></div></div><button class="chinh">Tạo phiếu và chép lệnh</button></form>`) : the("Chưa có dự án", trong(`<a href="#du-an">Tạo dự án trước</a>`)));
-    const f = $("form", t); if (f) f.onsubmit = ev => { ev.preventDefault(); lam(ev.submitter, async () => { const b = Object.fromEntries(new FormData(f)); b.he = new FormData(f).getAll("he"); const r = await goi("giao_viec", b); await chep(lenhClaude({ ...b, id: r.id, _tep: `01_lam_viec/${r.id}.yaml` }, b.du_an), r.thong_bao + " Lệnh đã chép, dán vào Claude."); location.hash = "viec"; }); };
+    const f = $("form", t); if (f) f.onsubmit = ev => { ev.preventDefault(); lam(ev.submitter, async () => { const b = Object.fromEntries(new FormData(f)); b.he = new FormData(f).getAll("he"); const r = await goi("giao_viec", b); await chep(lenhClaude({ ...b, id: r.id, _tep: `01_lam_viec/${r.id}.yaml` }, b.du_an), r.thong_bao + " Lệnh đã chép. Dán vào Claude và đính kèm bản vẽ, BOQ."); location.hash = "viec"; }); };
   },
   async "cong-cu"(t) { t.innerHTML = `<h1>Công cụ</h1><p class="gt">Chọn dự án để chạy.</p>` + the("Dự án", TQ.du_an.length ? `<div class="than hang">${TQ.du_an.map(d => `<a class="nut" href="#du-an/${encodeURIComponent(d.ma)}">${e(d.ma)}</a>`).join("")}</div>` : trong(`<a href="#du-an">Tạo dự án trước</a>`)); },
   async duyet(t) {
@@ -139,7 +139,17 @@ const TRANG = {
       + `<details class="the"><summary class="than">Hiến pháp OPC</summary><div class="than"><pre>${e(l.hien_phap)}</pre></div></details>`;
   }
 };
-const lenhClaude = (p, ma) => `Làm việc ${p.id} của dự án ${ma}: ${p.tieu_de}\nPhiếu việc: projects/${ma}/${p._tep}\nĐọc my-opc-core/AGENTS.md và phiếu trước khi làm. Kết quả là Draft, lưu trong projects/${ma}/.`;
+// Claude trên đám mây không đọc được máy này, nên lệnh phải mang theo cả nội dung phiếu.
+const lenhClaude = (p, ma) => {
+  const he = p.he ?? p.pham_vi?.he ?? [], tep = (p.dau_vao ?? []).map(x => x?.tep).filter(Boolean), pd = p.phe_duyet ?? {};
+  return [`Làm việc ${p.id} của dự án ${ma}: ${p.tieu_de}`,
+    `Owner: ${p.owner}. Cấp: ${p.cap_tham_quyen ?? p.cap}.${/^\d/.test(p.han ?? "") ? ` Hạn: ${p.han}.` : ""}`,
+    p.muc_tieu && `Mục tiêu: ${p.muc_tieu}`, he.length && `Hệ: ${he.join(", ")}`, tep.length && `Đầu vào: ${tep.join(", ")}`,
+    pd.quyet_dinh && `Chủ OPC: ${pd.quyet_dinh}${pd.ghi_chu ? ` (${pd.ghi_chu})` : ""}`,
+    `Phiếu việc: projects/${ma}/${p._tep}`,
+    "Nếu không đọc được máy của tôi thì dùng nội dung trên và file tôi đính kèm; thiếu file nào thì hỏi.",
+    "Đọc my-opc-core/AGENTS.md trước khi làm. Kết quả là Draft."].filter(Boolean).join("\n");
+};
 async function chep(s, ok = "Đã chép lệnh. Dán vào Claude.") { try { await navigator.clipboard.writeText(s); bao(ok); } catch { prompt("Chép dòng này rồi dán vào Claude:", s.replace(/\n/g, " ")); } }
 
 async function chiTiet(t, ma) {
