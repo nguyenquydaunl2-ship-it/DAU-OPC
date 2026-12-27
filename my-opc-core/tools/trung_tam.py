@@ -101,7 +101,8 @@ class TrungTam:
         tep = [{"tep": f.relative_to(da).as_posix(), "kb": round(f.stat().st_size / 1024, 1),
                 "luc": dt.datetime.fromtimestamp(f.stat().st_mtime)}
                for f in sorted(da.rglob("*")) if f.is_file() and not f.name.startswith("~$")]
-        return self.thu_thap(da) | {"tep": tep, "chua_xong": kiem_cheo.chua_xong(da), "co_agy": bool(goi_anti.tim_agy())}
+        vong = [v for v in kiem_cheo.cac_vong(da) if (v / "can-sua.csv").exists()]
+        return self.thu_thap(da) | {"tep": tep, "loi_mo": kiem_cheo.con_mo(vong[-1]) if vong else [], "vong_loi": vong[-1].name if vong else "", "chua_xong": kiem_cheo.chua_xong(da), "co_agy": bool(goi_anti.tim_agy())}
 
     @staticmethod
     def so() -> dict[str, dict]:
