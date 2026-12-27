@@ -36,7 +36,7 @@ const MENU = [
   ["tong-quan", "Tổng quan", "M3 11l9-8 9 8v10h-6v-6H9v6H3z"], ["du-an", "Dự án", "M3 6h7l2 2h9v12H3z"],
   ["so-do", "Sơ đồ tổ chức", "M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4"], ["van-phong", "Văn phòng ảo", "M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"], ["viec", "Việc", "M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"],
   ["giao-viec", "Giao việc", "M12 5v14M5 12h14"], ["cong-cu", "Công cụ", "M4 20l9-9M14 4a5 5 0 006 6l-4 4-6-6z"], null,
-  ["duyet", "Phê duyệt bộ nhớ", "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4"], ["tra-cuu", "Tra cứu nhanh", "M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5"],
+  ["bo-nao", "Sơ đồ bộ não", "M6 5a2 2 0 100 4 2 2 0 000-4zM18 4a2 2 0 100 4 2 2 0 000-4zM12 16a2 2 0 100 4 2 2 0 000-4zM8 7l8-1M7 9l4 7M17 8l-4 8"], ["duyet", "Phê duyệt bộ nhớ", "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4"], ["tra-cuu", "Tra cứu nhanh", "M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5"],
   ["tieu-chuan", "Tiêu chuẩn", "M5 3h12l2 2v16H5zM8 8h8M8 12h8M8 16h5"], ["bo-nho", "Bộ nhớ & tri thức", "M4 5h7v15H4zM13 5h7v15h-7z"]];
 let TQ = null;
 async function veMenu() {
@@ -107,6 +107,33 @@ const TRANG = {
     const f = $("form", t); if (f) f.onsubmit = ev => { ev.preventDefault(); lam(ev.submitter, async () => { const b = Object.fromEntries(new FormData(f)); b.he = new FormData(f).getAll("he"); const r = await goi("giao_viec", b); await chep(lenhClaude({ ...b, id: r.id, _tep: `01_lam_viec/${r.id}.yaml` }, b.du_an), r.thong_bao + " Lệnh đã chép, dán vào Claude."); location.hash = "viec"; }); };
   },
   async "cong-cu"(t) { t.innerHTML = `<h1>Công cụ</h1><p class="gt">Chọn dự án để chạy.</p>` + the("Dự án", TQ.du_an.length ? `<div class="than hang">${TQ.du_an.map(d => `<a class="nut" href="#du-an/${encodeURIComponent(d.ma)}">${e(d.ma)}</a>`).join("")}</div>` : trong(`<a href="#du-an">Tạo dự án trước</a>`)); },
+  async "bo-nao"(t) {
+    const d = await goi("bo_nao"), nut = Object.fromEntries(d.nut.map(n => [n.id, n])), cot = i => d.nut.filter(n => n.cot === i), bac = id => d.noi.reduce((s, x) => s + (x[0] === id || x[1] === id ? x[2] : 0), 0);
+    const ten = n => n.cot ? n.ten : TEN_VAI[n.ten], bai = cot(1), cho = bai.filter(n => n.id.startsWith("dx:")), hoc = bai.filter(n => n.id.startsWith("bh:")), vb = cot(2).sort((a, b) => bac(b.id) - bac(a.id)), dung = vb.filter(n => n.nhan === "DÙNG ĐƯỢC");
+    const phu = n => n.cot === 0 ? (k => `${k.filter(x => x[1].startsWith("bh:")).length} đã duyệt, ${k.filter(x => x[1].startsWith("dx:")).length} chờ`)(d.noi.filter(x => x[0] === n.id)) : n.cot === 3 ? `${n.tri_so} trị số, ${n.ra_soat} ý rà soát` : n.nhan;
+    const o = n => `<button data-n="${e(n.id)}" class="${n.nhan ? mauNhan(n.nhan) : "goc"}" aria-pressed="false"><b>${e(ten(n))}</b><small>${e(phu(n))}</small></button>`;
+    const roi = vb.filter(n => !bac(n.id)), lien = vb.filter(n => bac(n.id));
+    t.innerHTML = `<h1>Sơ đồ bộ não thứ hai</h1><p class="gt">Vẽ từ bộ nhớ và sổ tiêu chuẩn đang dùng. Bấm một ô để xem nó nối với gì; bấm lại để bỏ chọn.</p><div class="so">`
+      + [["duyet", cho.length, "bài học chờ bạn duyệt"], ["bo-nho", hoc.length, "bài học đã vào bộ nhớ"], ["tieu-chuan", `${dung.length}/${vb.length}`, "văn bản dùng được"], ["tra-cuu", cot(3).reduce((s, n) => s + n.tri_so, 0), "trị số tra cứu"]].map(x => `<a href="#${x[0]}"><b>${x[1]}</b><small>${x[2]}</small></a>`).join("") + "</div>"
+      + `<section class="the ct" id="ct" aria-live="polite"></section><div class="nao-cuon"><div class="nao"><svg aria-hidden="true"></svg>`
+      + [["Vai trò", cot(0).map(o).join("")], ["Bài học", bai.map(o).join("") || "<p>Chưa có bài học nào.</p>"], ["Văn bản căn cứ", lien.map(o).join("") + (roi.length ? `<p>Có trong sổ, chưa nối với phần nào</p>` + roi.map(o).join("") : "")], ["Tri thức theo hệ", cot(3).map(o).join("")]].map(x => `<div><h2>${x[0]}</h2>${x[1]}</div>`).join("") + "</div></div>";
+    const khung = $(".nao", t), svg = $("svg", khung), O = Object.fromEntries($$("[data-n]", khung).map(b => [b.dataset.n, b])); let chon = "";
+    const net = () => {
+      const g = khung.getBoundingClientRect(); svg.setAttribute("width", g.width); svg.setAttribute("height", g.height);
+      svg.innerHTML = d.noi.map(([a, b, n], i) => { const p = O[a].getBoundingClientRect(), q = O[b].getBoundingClientRect(), x = p.right - g.left, y = p.top + p.height / 2 - g.top, u = q.left - g.left, v = q.top + q.height / 2 - g.top, m = (x + u) / 2; return `<path data-i="${i}" d="M${x} ${y}C${m} ${y} ${m} ${v} ${u} ${v}" stroke-width="${Math.min(6, 1.2 + n / 7)}"/>`; }).join(""); to();
+    };
+    // Đi thẳng về hai phía của ô đang chọn, không vòng ngược, để không sáng cả sơ đồ.
+    const day = () => { const co = new Set([chon]), canh = new Set(); for (const [tu, den] of [[0, 1], [1, 0]]) { let q = [chon]; while (q.length) { const k = q.pop(); d.noi.forEach((x, i) => { if (x[tu] === k) { canh.add(i); co.add(x[den]); q.push(x[den]); } }); } } return [co, canh]; };
+    const to = () => { const [co, canh] = day(); khung.classList.toggle("co-chon", !!chon); for (const k in O) { O[k].classList.toggle("sang", co.has(k)); O[k].setAttribute("aria-pressed", k === chon); } $$("path", svg).forEach((p, i) => p.classList.toggle("sang", canh.has(i))); };
+    const xem = () => {
+      const n = nut[chon]; if (!n) { $("#ct").innerHTML = `<div class="than"><b>Cách đọc:</b> AI đề xuất bài học, bạn duyệt thì bài học mới vào bộ nhớ của vai. Đường nối càng đậm thì càng nhiều trị số hoặc ý rà soát dựa vào văn bản đó.<br>${nhan("Dùng được", "tot")} ${nhan("Chờ duyệt, chưa đối chiếu", "canh")} ${nhan("Hết hiệu lực, quá hạn", "xau")}</div>`; return; }
+      const ke = d.noi.filter(x => x[0] === chon || x[1] === chon).map(x => [nut[x[0] === chon ? x[1] : x[0]], x[2]]).sort((a, b) => b[1] - a[1]);
+      const di = n.cot === 1 ? (chon.startsWith("dx:") ? ["duyet", "Đọc và duyệt"] : ["bo-nho", "Mở bộ nhớ"]) : [["bo-nho", "Mở bộ nhớ"], 0, ["tieu-chuan", "Mở sổ tiêu chuẩn"], ["tra-cuu", "Mở tra cứu"]][n.cot];
+      $("#ct").innerHTML = `<div class="dau"><h2>${e(ten(n))}</h2>${n.nhan ? nhan(n.nhan) : ""}<span><a href="#${di[0]}">${di[1]}</a></span></div><div class="than">${[n.mo_ta, n.ly_do, n.ra_lai && !String(n.ly_do).includes(n.ra_lai) ? `Hạn rà lại ${n.ra_lai}` : "", n.cot === 3 ? phu(n) : ""].filter(Boolean).map(x => `<p>${e(x)}</p>`).join("")}<p><b>Nối với:</b> ${ke.length ? ke.map(([k, s]) => e(ten(k)) + (n.cot + k.cot === 5 ? ` (${s})` : "")).join(", ") : "chưa có gì"}</p>${n.noi_dung ? `<pre>${e(n.noi_dung.replace(/^##.*\n|```yaml[\s\S]*?```\n?/gm, "").trim())}</pre>` : ""}</div>`;
+    };
+    for (const k in O) O[k].onclick = () => { chon = chon === k ? "" : k; to(); xem(); };
+    xem(); const theo = new ResizeObserver(() => khung.isConnected ? net() : theo.disconnect()); theo.observe(khung);
+  },
   async duyet(t) {
     const d = await goi("de_xuat");
     t.innerHTML = `<div class="dau-trang"><div><h1>Phê duyệt bộ nhớ</h1><p class="gt">Bài học được đề xuất vào bộ nhớ vai trò (cấp L2). Hệ thống kiểm tra trước, bạn đọc rồi duyệt. Khi duyệt: ghi vào bộ nhớ và commit trên máy này, không tự đẩy lên GitHub.</p></div><div class="hang"><button id="het">Chọn mọi mục hợp lệ</button><button id="ok" class="chinh" disabled>Duyệt mục đã chọn</button></div></div>`

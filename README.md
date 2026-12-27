@@ -22,6 +22,7 @@ Bản cũ nâng lên: chạy lại `cai-dat.bat` một lần để có thư vi�
 | Dự án | Tạo dự án, kéo thả DXF/BOQ, chạy công cụ, xuất báo cáo PowerPoint và PDF |
 | Văn phòng ảo | Xem 4 vai đang làm gì bằng 3D, theo trạng thái phiếu việc |
 | Việc, Giao việc | Lập phiếu, duyệt L2, chép lệnh sang Claude |
+| Sơ đồ bộ não | Xem vai, bài học, văn bản căn cứ và tri thức theo hệ nối với nhau ra sao, màu theo hiệu lực |
 | Phê duyệt bộ nhớ | Đọc rồi duyệt hoặc từ chối bài học AI đề xuất; commit trên máy, không tự đẩy lên GitHub |
 | Tra cứu nhanh | Trị số tiêu chuẩn kèm điều khoản, gõ không dấu cũng tìm được |
 | Tiêu chuẩn | Hiệu lực văn bản, mở file trong thư viện trên máy |

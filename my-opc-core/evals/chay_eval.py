@@ -345,6 +345,7 @@ def gt09(tam: Path) -> None:
     # Bộ nhớ và kho Git tạm, để bài kiểm thử không đụng bộ nhớ thật.
     core = tam / "kho" / "my-opc-core"
     shutil.copytree(DAY.parent / "memory", core / "memory")
+    shutil.copytree(DAY.parent / "registry", core / "registry")
     web.BO_NHO, web.DE_XUAT, goc_core = core / "memory/roles", core / "memory/de-xuat", c.CORE
     for f in web.DE_XUAT.glob("*.md"):
         f.unlink()
@@ -451,6 +452,14 @@ def gt09(tam: Path) -> None:
         so("duyệt thì vào bộ nhớ, ghi người duyệt" + (" và commit" if co_git else ", báo rõ máy không có Git"),
            (r[0], xet_bai_hoc(qs, dt.date.today())[0][1], ("Commit" if co_git else "Chưa commit") in r[1].get("thong_bao", ""), (web.DE_XUAT / "tot.md").exists()),
            (200, "DÙNG ĐƯỢC", True, False))
+        nao = goi("GET", "/api/bo_nao")[1]
+        nut = {n["id"]: n for n in nao["nut"]}
+        so("sơ đồ bộ não: bài đã duyệt nối đúng vai, đề xuất lỗi bị đánh dấu, mọi đường nối có hai đầu",
+           (nut["bh:BH-QS-001"]["nhan"], ["vai:qs", "bh:BH-QS-001", 1] in nao["noi"], nut["dx:xau.md"]["nhan"], [x for x in nao["noi"] if x[0] not in nut or x[1] not in nut or nut[x[0]]["cot"] + 1 != nut[x[1]]["cot"]]),
+           ("DÙNG ĐƯỢC", True, "CHƯA ĐẠT KIỂM TRA", []))
+        so("sơ đồ bộ não: đủ trị số, ý rà soát và văn bản trong sổ",
+           [sum(n.get(k, 0) for n in nut.values()) for k in ("tri_so", "ra_soat")] + [set(web.TrungTam.so()) <= {n["ten"] for n in nut.values()}],
+           [len(c.doc_csv(goc_core / "registry" / f)) for f in ("tra-cuu.csv", "ra-soat-fp.csv")] + [True])
         so("từ chối phải có lý do", goi("POST", "/api/tu_choi_bo_nho", {"tep": "xau.md"}, the)[0], 400)
     finally:
         mc.shutdown()

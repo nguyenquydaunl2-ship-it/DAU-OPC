@@ -27,7 +27,7 @@ import du_lieu
 import goi_anti
 import kiem_cheo
 from bao_cao import CAP, TRANG_THAI, VAI
-from kiem_tra_hieu_luc import xet_bai_hoc, xet_van_ban
+from kiem_tra_hieu_luc import vien_dan, xet_bai_hoc, xet_van_ban
 from kiem_tra_kho import quet
 from menu import moi
 
@@ -125,6 +125,41 @@ class TrungTam:
     def bo_nho(self, _q) -> dict:
         return {"vai": [{"vai": v, "noi_dung": (BO_NHO / f"{v}.md").read_text(encoding="utf-8"),
                          "xet": xet_bai_hoc((BO_NHO / f"{v}.md").read_text(encoding="utf-8"), dt.date.today())} for v in VAI]}
+
+    def bo_nao(self, _q) -> dict:
+        """Sơ đồ vai → bài học → văn bản → hệ, dựng từ đúng các tệp đang dùng, không có dữ liệu dự án."""
+        so, hom_nay = self.so(), dt.date.today()
+        nut = {f"vai:{v}": {"cot": 0, "ten": v} for v in VAI}
+        noi = Counter()
+
+        def them_vb(sh: str) -> str:
+            nhan, ly_do = xet_van_ban(sh, so, hom_nay)
+            d = so.get(sh, {})
+            nut.setdefault(f"vb:{sh}", {"cot": 2, "ten": sh, "mo_ta": d.get("ten", ""), "nhan": nhan, "ly_do": ly_do, "ra_lai": d.get("ra_lai", "")})
+            return f"vb:{sh}"
+
+        def them_bai(khoa: str, vai: str, ten: str, nhan: str, ly_do: str, vb: str) -> None:
+            nut[khoa] = {"cot": 1, "ten": ten, "nhan": nhan, "ly_do": ly_do, "noi_dung": vb}
+            if vai:
+                noi[f"vai:{vai}", khoa] += 1
+            for sh in vien_dan(" ".join(KHOI_YAML.findall(vb))):
+                noi[khoa, them_vb(sh)] += 1
+
+        for sh in so:
+            them_vb(sh)
+        for v in VAI:
+            for vb in re.split(r"^(?=##\s)", (BO_NHO / f"{v}.md").read_text(encoding="utf-8"), flags=re.M):
+                for ma, nhan, ly_do in xet_bai_hoc(vb, hom_nay):
+                    them_bai(f"bh:{ma}", v, vb.splitlines()[0].lstrip("# "), nhan, ly_do, vb)
+        for d in self.ds_de_xuat():
+            them_bai(f"dx:{d['tep']}", d["vai"], d["tieu_de"], "CHƯA ĐẠT KIỂM TRA" if d["loi"] else "CHỜ BẠN DUYỆT", "; ".join(d["loi"]), d["noi_dung"])
+        for ten, cot_he, cot_vb, dem in (("tra-cuu.csv", "he", "van_ban", "tri_so"), ("ra-soat-fp.csv", "nhom", "can_tra", "ra_soat")):
+            for d in c.doc_csv(c.CORE / "registry" / ten):
+                he = nut.setdefault(f"he:{d[cot_he]}", {"cot": 3, "ten": d[cot_he], "tri_so": 0, "ra_soat": 0})
+                he[dem] += 1
+                for sh in vien_dan(d[cot_vb]):
+                    noi[them_vb(sh), f"he:{d[cot_he]}"] += 1
+        return {"nut": [{"id": k, **n} for k, n in nut.items()], "noi": [[a, b, n] for (a, b), n in noi.items()]}
 
     def tai_lieu(self, _q) -> dict:
         return {"vai": [{"vai": v, "noi_dung": (c.CORE / "roles" / v / "ROLE.md").read_text(encoding="utf-8")} for v in VAI],
@@ -429,7 +464,7 @@ class TrungTam:
         return self.trong(self.du_an(q.get("ma")), q.get("tep", ""))
 
 
-GET = ("tong_quan", "chi_tiet", "tieu_chuan", "tra_cuu", "bo_nho", "tai_lieu", "de_xuat")
+GET = ("tong_quan", "chi_tiet", "tieu_chuan", "tra_cuu", "bo_nho", "bo_nao", "tai_lieu", "de_xuat")
 POST = ("luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "giao_viec", "mo_ho_so", "cap_nhat_viec", "chay")
 KHOA_GHI = {"luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "cap_nhat_viec"}
 
