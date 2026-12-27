@@ -72,7 +72,7 @@ python my-opc-core/tools/so_phien_ban.py --cu ../projects/DA001/02_doi_chieu/tan
 ```
 
 ## Kiểm tra chéo bằng Antigravity
-**Tự động (nên dùng):** bấm đúp `cai-antigravity.bat` một lần để cài [Antigravity CLI](https://antigravity.google/product/antigravity-cli) và đăng nhập Google. Từ đó, ở **Gửi kiểm tra chéo** để dấu chọn *Tự gọi Antigravity*: máy tự kiểm, tự nhận kết quả và tự giao phiếu sửa. Mỗi lần gửi vẫn cần chủ OPC đồng ý. Hai lựa chọn thêm, đánh dấu ở từng lần gửi:
+**Tự động (nên dùng):** bấm đúp `cai-antigravity.bat` một lần để cài [Antigravity CLI](https://antigravity.google/product/antigravity-cli) và đăng nhập Google. Từ đó, ở **Gửi kiểm tra chéo** để dấu chọn *Tự gọi Antigravity*: máy tự kiểm, tự nhận kết quả và tự giao phiếu sửa. Mỗi lần gửi vẫn cần chủ OPC đồng ý. Máy chọn sẵn bản mới nhất của hồ sơ thiết kế, bạn xem lại rồi bấm một nút. Hai lựa chọn thêm cho từng lần gửi, máy nhớ lựa chọn lần trước:
 - *Tự sửa và tự gửi kiểm lại*: máy sửa Excel, Word, DXF trên bản copy mới `*-SUA-01` trong `04_draft`, bản cũ giữ nguyên. Một lỗi sửa 2 lần chưa đạt thì dừng báo bạn. PDF, DWG, ảnh và phần cần tính toán phải sửa tay.
 - *Ủy quyền Trưởng phòng duyệt thay*: một phiên Antigravity riêng xét ý đổi thiết kế. Ý thiếu căn cứ tiêu chuẩn vẫn chờ bạn; bạn thu hồi được ở trang Việc.
 

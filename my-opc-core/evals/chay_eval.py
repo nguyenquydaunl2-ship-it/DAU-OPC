@@ -726,6 +726,19 @@ def gt12(tam: Path) -> None:
         p1 = next(p for p in du_lieu.doc_phieu(da)[0] if p["id"] == m1)
         so("giai đoạn 1 sạch lỗi thì tự đóng và mở giai đoạn 2", (truoc, p1["trang_thai"], khoa2()), (True, "xong", False))
 
+        def gui2():
+            try:
+                k.gui(da, k.chon_san(da), "", True, [m2])
+                return "gửi"
+            except k.Loi as e:
+                return "chặn" if "chưa có hồ sơ mới" in str(e) else str(e)
+        lan1 = gui2()
+        (da / "04_draft/GIAI-DOAN-2-nguyen-ly.txt").write_text("a", encoding="utf-8")
+        shutil.copy(da / "04_draft/tm.docx", da / "04_draft/GIAI-DOAN-2-thuyet-minh.docx")
+        with zipfile.ZipFile(da / "04_draft/GIAI-DOAN-2-thuyet-minh.docx", "a") as z:
+            z.writestr("them.txt", "moi")
+        so("hồ sơ giai đoạn 1 không dùng để đóng giai đoạn 2; có hồ sơ mới thì gửi được", (lan1, gui2()), ("chặn", "gửi"))
+
         loi_ = lambda **d: _loi_sua(tu_sua, da / "04_draft", dict.fromkeys(tu_sua.COT_LENH, "") | d)
         so("chặn lệnh sửa nguy hiểm", [loi_(tep="tinh.xlsx", loai="o_excel", vi_tri="TT!B3", cu="=B1*B2", moi="600"), loi_(tep="tinh.xlsx", loai="o_excel", vi_tri="TT!B1", cu="99", moi="30"),
             loi_(tep="tinh.xlsx", loai="o_excel", vi_tri="TT!B1", cu="20", moi="=WEBSERVICE(1)"), loi_(tep="mb.dxf", loai="chu", cu="DN65", moi="DN80"), loi_(tep="mb.dxf", loai="them_block", vi_tri="1;1.5", moi=khoi), loi_(tep="mb.pdf", loai="chu", cu="a", moi="b")], [True] * 6)
@@ -736,6 +749,12 @@ def gt12(tam: Path) -> None:
         except k.Loi as e:
             chan = "khối lượng" in str(e)
         so("tệp QS không gửi kiểm tra chéo", chan, True)
+        (da / "04_draft/mb.pdf").write_bytes(b"%PDF")
+        os.utime(da / "04_draft/mb.pdf", (1, 1))
+        for t in ("mb.dwg", "ban-khac.dwg", "bao-cao-tam.docx", "Hop-dong.pdf"):
+            (da / "04_draft" / t).write_bytes(b"x")
+        so("tự chọn bản mới nhất, bỏ PDF cũ, DWG trùng, BOQ, báo cáo, hợp đồng", k.chon_san(da),
+           ["04_draft/GIAI-DOAN-2-thuyet-minh.docx", "04_draft/ban-khac.dwg", "04_draft/mb-SUA-01.dxf", "04_draft/tinh-SUA-01.xlsx", "04_draft/tm-SUA-01.docx"])
         goc_run([sys.executable, str(DAY.parent / "tools/tao_du_an.py"), "QS001", "--goc", str(tam)], check=True, capture_output=True)
         du_lieu.tao_phieu(tam / "QS001", "Bóc khối lượng", "qs", "L0", trang_thai="xong")
         so("dự án chỉ có khối lượng thì không đòi kiểm tra chéo", k.chua_xong(tam / "QS001"), [])

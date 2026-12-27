@@ -79,6 +79,36 @@ def la_qs(tep: str) -> bool:
     return p.suffix.lower() in (".xlsx", ".csv") and (p.parts[0] in ("01_lam_viec", "02_doi_chieu") or bool(TEN_QS.search(p.name)))
 
 
+def chon_san(da: Path) -> list[str]:
+    """Hồ sơ thiết kế mới nhất để gửi kiểm mà chủ OPC không phải tự chọn: mỗi bản vẽ, thuyết minh một bản."""
+    nhom: dict[tuple[str, str], tuple] = {}
+    for thu_muc in ("00_goc", "04_draft"):
+        for f in sorted((da / thu_muc).rglob("*")):
+            t = f.relative_to(da).as_posix()
+            if f.suffix.lower() not in (".pdf", ".dxf", ".dwg", ".docx", ".xlsx") or f.name.startswith(("~$", "bao-cao-")):
+                continue
+            if la_qs(t) or TEN_C3.search(unicodedata.normalize("NFC", t)):
+                continue
+            try:
+                if co_gia(f):
+                    continue
+            except Exception:  # tệp hỏng hoặc đang mở: để chủ OPC tự chọn
+                continue
+            so_sua = tu_sua.DUOI_SUA.search(f.stem)
+            hang = (int(so_sua[1]) if so_sua else 0, f.stat().st_mtime, t)
+            khoa = (tu_sua.goc_ten(f.name).casefold(), f.suffix.lower())
+            nhom[khoa] = max(nhom.get(khoa, hang), hang)
+    ds = []
+    for (ten, duoi), (n, luc, t) in nhom.items():
+        dxf = nhom.get((ten, ".dxf"))
+        if duoi == ".dwg" and (dxf or (ten, ".pdf") in nhom):
+            continue  # AI không đọc được DWG, đã có DXF hoặc PDF cùng tên
+        if duoi == ".pdf" and dxf and dxf[0] > n and dxf[1] > luc:
+            continue  # PDF in từ bản trước khi sửa
+        ds.append(t)
+    return sorted(ds)
+
+
 def cam_xem(da: Path) -> list[Path]:
     """Tệp trong dự án mà dịch vụ ngoài không được mở: có giá, khối lượng QS, hợp đồng, hoặc không dò được."""
     ds = []
@@ -121,6 +151,14 @@ def da_doi(da: Path, vong: list[Path]) -> list[str]:
     """Tệp đã sửa hoặc mất sau lần Trưởng phòng kiểm gần nhất."""
     tep = {x["nguon"]: x["sha256"] for v in vong for x in thong_tin(v)["tep"].values()}
     return [t for t, d in tep.items() if not (da / t).exists() or dau_vet(da / t) != d]
+
+
+def chua_co_ho_so(da: Path, p: dict, tep: list[Path]) -> str:
+    """Giai đoạn sau phải có hồ sơ mới; gửi lại đúng hồ sơ giai đoạn trước thì không được tính là đã làm."""
+    if not p.get("sau"):
+        return ""
+    cu = {x["sha256"] for v in cac_vong(da) if p["sau"] in thong_tin(v).get("cho_phieu", []) for x in thong_tin(v)["tep"].values()}
+    return "" if any(dau_vet(f) not in cu for f in tep) else f"{p['id']} (giai đoạn {p.get('phan')}) chưa có hồ sơ mới, các tệp đang chọn là của giai đoạn trước. Làm GIAI-DOAN-{p.get('phan')}-* vào 04_draft rồi gửi."
 
 
 def cho_kiem(da: Path, d: dict) -> str:
@@ -294,6 +332,8 @@ def gui(da: Path, tep: list[str], ghi_chu: str = "", dong_y: bool = False, cho_p
     phieu = [p for p in tat_ca if p.get("id") in can and (p.get("trang_thai") == "cho_duyet" or (p.get("phan") and p.get("trang_thai") != "xong")) and not bi_khoa(da, p)]
     if lac := [m for m in cho_phieu or [] if m not in {p["id"] for p in phieu}]:
         raise Loi(f"Không phải phiếu đang chờ duyệt: {', '.join(lac)}.")
+    if thieu := "; ".join(filter(None, (chua_co_ho_so(da, p, nguon) for p in phieu))):
+        raise Loi(thieu)
     for p in phieu:
         if p["trang_thai"] != "cho_duyet":
             du_lieu.sua_phieu(da, p["id"], trang_thai="cho_duyet")

@@ -102,7 +102,13 @@ class TrungTam:
                 "luc": dt.datetime.fromtimestamp(f.stat().st_mtime)}
                for f in sorted(da.rglob("*")) if f.is_file() and not f.name.startswith("~$")]
         vong = [v for v in kiem_cheo.cac_vong(da) if (v / "can-sua.csv").exists()]
-        return self.thu_thap(da) | {"tep": tep, "loi_mo": kiem_cheo.con_mo(vong[-1]) if vong else [], "vong_loi": vong[-1].name if vong else "", "chua_xong": kiem_cheo.chua_xong(da), "co_agy": bool(goi_anti.tim_agy())}
+        chon = kiem_cheo.chon_san(da)
+        d = self.thu_thap(da)
+        for p in d["phieu"]:
+            if p.get("phan") and p.get("trang_thai") != "xong":
+                p["_thieu_ho_so"] = kiem_cheo.chua_co_ho_so(da, p, [da / t for t in chon])
+        return d | {"tep": tep, "loi_mo": kiem_cheo.con_mo(vong[-1]) if vong else [], "vong_loi": vong[-1].name if vong else "", "chon_san": chon,
+                                    "vong_cho": next((v.name for v in kiem_cheo.cac_vong(da)[-1:] if v not in vong), ""), "chua_xong": kiem_cheo.chua_xong(da), "co_agy": bool(goi_anti.tim_agy())}
 
     @staticmethod
     def so() -> dict[str, dict]:
