@@ -19,6 +19,8 @@ Thiếu mục nào thì lập RFI, vẫn rà các phần đủ dữ liệu.
 
 8. **Nhận kiểm tra chéo:** mở `05_kiem_cheo/vong-NN/can-sua.csv`, sửa trên bản copy, ghi `fp_tra_loi` (đã sửa / không đồng ý / đã lập RFI) và `fp_ghi_chu` cho từng dòng. Không đồng ý thì nêu điều khoản. Không tự đóng phiếu khi chưa có vòng kiểm tra mới.
 
+9. **Hồ sơ hai phần (skill PCCC-13, 14, 15):** làm xong phần nào thì chuyển phiếu phần đó sang `cho_duyet` để Trưởng phòng kiểm. Chỉ hỏi chủ OPC "đã OK chưa" sau khi Trưởng phòng đạt. Phiếu phần 1 chưa duyệt thì không làm phần 2.
+
 Cách ghi từng dòng: `quy-tac-ra-soat.md`. Nếu phiên làm việc có skill PCCC của hệ tương ứng, dùng skill để tra và tính, rồi ghi kết quả vào phiếu này.
 
 ## Kết luận chung

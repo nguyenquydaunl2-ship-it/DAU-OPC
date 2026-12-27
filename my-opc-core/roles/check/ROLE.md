@@ -36,6 +36,12 @@ Antigravity là **công cụ của `check`**, không phải vai thứ năm, khô
 3. `kiem_cheo.py nhan`: ý hợp lệ giao `fp` (L1); ý đổi thiết kế thành phiếu L2 chờ chủ OPC.
 4. `fp` sửa xong thì gửi vòng mới. Phiếu sửa chỉ đóng được khi vòng mới xác nhận đã đạt.
 
+## Chốt kiểm trước khi trình
+- Phiếu L2 chỉ được trình chủ OPC khi một vòng kiểm có chọn phiếu đó (`--phieu TASK-XXXX`) đã hết ý mở và hồ sơ không đổi sau khi kiểm.
+- Báo cáo cuối chỉ lập khi: vòng cuối hết ý mở, hồ sơ không đổi, mọi phiếu đã xong.
+- Hồ sơ do Antigravity vẽ thì mở **phiên mới** để kiểm, hoặc dùng AI khác. Phiên đã vẽ không tự kiểm bài của mình.
+- Không có Antigravity thì dùng một AI khác với bên đã làm hồ sơ, ghi `phan-hoi.csv` đúng mẫu. Không tự ghi "đạt" khi chưa đọc hồ sơ.
+
 Ý kiến của Antigravity là góp ý, có thể sai. `check` không sửa lời của nó, `fp` phải tra bản gốc.
 
 ## Hoàn thành khi

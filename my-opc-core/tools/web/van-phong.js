@@ -3,15 +3,16 @@ import * as T from "./three.module.min.js";
 import { trangTriTet } from "./tet.js";
 
 const VAI = { brain: ["Điều phối", 0x6b4fa3, -5.4], fp: ["Kỹ thuật PCCC", 0xc8421b, -1.9], qs: ["Khối lượng", 0x0b57a4, 1.6], check: ["Trưởng phòng", 0x13795b, 5.1] };
-export const CHU = { cho_duyet: "Chờ bạn duyệt", dang_lam: "Đang làm", cho_rfi: "Chờ RFI", moi: "Có việc mới", nghi: "Đang rảnh" };
-const THU_TU = ["cho_duyet", "dang_lam", "cho_rfi", "moi"];
+export const CHU = { cho_duyet: "Chờ bạn duyệt", cho_kiem: "Chờ Trưởng phòng", dang_lam: "Đang làm", cho_rfi: "Chờ RFI", moi: "Có việc mới", nghi: "Đang rảnh" };
+const THU_TU = ["cho_duyet", "cho_kiem", "dang_lam", "cho_rfi", "moi"];
 
 /** Mỗi vai một trạng thái: việc cần chủ OPC chú ý nhất được ưu tiên. */
 export function trangThai(duAn) {
   const kq = {};
   for (const k of Object.keys(VAI)) {
-    const viec = duAn.flatMap(d => d.phieu.filter(p => p.owner === k && p.trang_thai !== "xong").map(p => ({ ...p, du_an: d.ma })));
-    kq[k] = { viec, tt: THU_TU.find(t => viec.some(p => p.trang_thai === t)) ?? "nghi" };
+    const viec = duAn.flatMap(d => d.phieu.filter(p => p.owner === k && p.trang_thai !== "xong" && !p._khoa).map(p => ({ ...p, du_an: d.ma })));
+    const nay = p => p.trang_thai === "cho_duyet" && p._cho_kiem ? "cho_kiem" : p.trang_thai;
+    kq[k] = { viec, tt: THU_TU.find(t => viec.some(p => nay(p) === t)) ?? "nghi" };
   }
   return kq;
 }
@@ -197,9 +198,9 @@ export function moVanPhong(khung, chon, coTet = false) {
     ban(s, x, -4.3, c, ...mh); const n = nguoi(s, c, k === "check" ? 0xffffff : c), nh = document.createElement("button");
     nh.className = "nhan-nv"; nh.onclick = () => chon(k); khung.append(nh);
     // Mỗi điểm: x, z, hướng nhìn
-    nv[k] = { n, nh, ten, i, cho: { ban: [x, -3.32, Math.PI], duyet: [2.8 + i * 1.2, 1.9, 0], rfi: [-7.2, -.5 + i * .75, -Math.PI / 2], nghi: [-6.5 + i * .87, 5.05, Math.PI] }, dau: true };
+    nv[k] = { n, nh, ten, i, cho: { ban: [x, -3.32, Math.PI], kiem: [6.3 - i * 1.3, -.6, Math.PI], duyet: [2.8 + i * 1.2, 1.9, 0], rfi: [-7.2, -.5 + i * .75, -Math.PI / 2], nghi: [-6.5 + i * .87, 5.05, Math.PI] }, dau: true };
   });
-  const NOI = { cho_duyet: "duyet", dang_lam: "ban", moi: "ban", cho_rfi: "rfi", nghi: "nghi" };
+  const NOI = { cho_duyet: "duyet", cho_kiem: "kiem", dang_lam: "ban", moi: "ban", cho_rfi: "rfi", nghi: "nghi" };
   function capNhat(tt) {
     for (const [k, v] of Object.entries(nv)) {
       v.tt = tt[k].tt; v.dich = v.cho[NOI[v.tt]];

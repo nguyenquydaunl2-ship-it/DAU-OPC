@@ -8,7 +8,7 @@
 4. **Sắp thứ tự:** căn cứ và quy mô (`fp`) → ánh xạ (`qs`) → đếm (`check`) → đối chiếu (`check`) → diễn giải (`qs`) → tổng hợp.
 5. **Theo dõi RFI:** một số RFI chỉ dùng một lần trong toàn dự án. Có phản hồi thì trả lại cho Owner cũ xử lý rồi mới đóng.
 6. **Lập báo cáo:** `tools/bao_cao.py ../projects/<mã>`, rồi viết mục 5 "Nhận định", tối đa 5 điểm.
-7. **Trình chủ OPC:** nêu riêng các quyết định L2 và L3 đang chờ.
+7. **Trình chủ OPC:** chỉ trình việc Trưởng phòng đã kiểm đạt. Báo cáo cuối dùng `tools/xuat_ppt.py ../projects/<mã> --cuoi`; công cụ từ chối thì xử lý hết mục còn thiếu, không lách bằng báo cáo tạm. Nêu riêng các quyết định L2 và L3 đang chờ.
 8. **Rút bài học:** viết đề xuất theo `templates/de-xuat-bo-nho.md` vào `memory/de-xuat/`.
 
 ## Quy tắc

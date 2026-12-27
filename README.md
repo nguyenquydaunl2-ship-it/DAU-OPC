@@ -73,6 +73,11 @@ python my-opc-core/tools/so_phien_ban.py --cu ../projects/DA001/02_doi_chieu/tan
 ## Kiểm tra chéo bằng Antigravity
 Trong trang dự án: **Gửi kiểm tra chéo** → mở thư mục `05_kiem_cheo/vong-NN` bằng Antigravity → **Nhận kết quả kiểm tra** → `fp` sửa → gửi vòng mới tới khi hết ý. Hồ sơ rời khỏi máy sang dịch vụ của Google nên mỗi lần gửi cần chủ OPC đồng ý. File Excel, CSV có giá bị chặn; PDF, Word, ảnh và bản vẽ phải tự kiểm tra trước.
 
+## Hai chốt của Trưởng phòng
+- **Trước khi bạn duyệt:** phiếu L2 chưa được Trưởng phòng kiểm đạt thì chưa có nút Duyệt. Ở **Gửi kiểm tra chéo**, chọn tệp đề xuất và đánh dấu phiếu cần kiểm.
+- **Hồ sơ 2 phần:** trang dự án có nút **Tạo 2 phiếu** cho sprinkler, báo cháy, đèn sự cố theo skill PCCC-15, 13, 14. Phần 2 khóa tới khi bạn duyệt phần 1.
+- **Trước báo cáo cuối:** **Báo cáo cuối cùng** chỉ lập được khi hết ý mở, hồ sơ không đổi sau khi kiểm và mọi phiếu đã xong. Trang dự án liệt kê phần còn thiếu. Báo cáo tạm lập lúc nào cũng được.
+
 ## Báo cáo tổng hợp
 Gom phiếu việc, RFI và mọi kết quả kiểm tra vào một bản Draft trong `04_draft/`:
 

@@ -76,6 +76,75 @@ def con_mo(vong: Path | None) -> list[dict]:
     return [d for d in doc_bang(f) if d["ket_qua"] != DAT] if f and f.exists() else []
 
 
+def thong_tin(vong: Path) -> dict:
+    return json.loads((vong / "ho-so-gui.json").read_text(encoding="utf-8"))
+
+
+def da_doi(da: Path, vong: list[Path]) -> list[str]:
+    """Tệp đã sửa hoặc mất sau lần Trưởng phòng kiểm gần nhất."""
+    tep = {x["nguon"]: x["sha256"] for v in vong for x in thong_tin(v)["tep"].values()}
+    return [t for t, d in tep.items() if not (da / t).exists() or dau_vet(da / t) != d]
+
+
+def cho_kiem(da: Path, d: dict) -> str:
+    """Bước 1 trước khi chủ OPC duyệt: lý do phiếu chưa được trình; rỗng nếu đã đạt."""
+    if d.get("kiem_cheo"):  # phiếu do chính Trưởng phòng lập từ kết quả kiểm tra
+        return ""
+    vong = [v for v in cac_vong(da) if d.get("id") in thong_tin(v).get("cho_phieu", [])]
+    if not vong:
+        return "Trưởng phòng chưa kiểm tra. Gửi kiểm tra chéo và chọn phiếu này."
+    v = vong[-1]
+    if not (v / "can-sua.csv").exists():
+        return f"Trưởng phòng đang kiểm ở {v.name}, chưa nhận kết quả."
+    if n := len(con_mo(v)):
+        return f"Trưởng phòng còn {n} ý chưa đạt ở {v.name}. Sửa xong gửi vòng mới."
+    if doi := da_doi(da, [v]):
+        return f"Hồ sơ đã đổi sau khi kiểm: {', '.join(doi[:3])}. Gửi kiểm lại."
+    return ""
+
+
+HE_2_PHAN = {"bao_chay": ("Báo cháy tự động", "pccc-13"), "den_su_co": ("Đèn sự cố & EXIT", "pccc-14"), "chua_chay": ("Chữa cháy nước", "pccc-15")}
+
+
+def mo_ho_so(da: Path, he: str) -> tuple[str, str]:
+    """Hai phiếu nối nhau theo hai giai đoạn của skill: mặt bằng trước, hoàn thiện hồ sơ sau."""
+    if he not in HE_2_PHAN:
+        raise Loi("Hệ này chưa có quy trình hai phần.")
+    ten, skill = HE_2_PHAN[he]
+    if any(p.get("phan") and p.get("pham_vi", {}).get("he") == [ten] and p.get("trang_thai") != "xong" for p in du_lieu.doc_phieu(da)[0]):
+        raise Loi(f"{ten} đang có hồ sơ hai phần chưa xong.")
+    m1 = du_lieu.tao_phieu(da, f"Phần 1, mặt bằng: {ten}", "fp", "L2",
+                           f"Làm giai đoạn 1 của skill {skill}. Lưu GIAI-DOAN-1-* vào 04_draft. Xong thì chuyển Chờ duyệt để Trưởng phòng kiểm.", he=[ten], phan=1)
+    m2 = du_lieu.tao_phieu(da, f"Phần 2, hoàn thiện hồ sơ: {ten}", "fp", "L2",
+                           f"Chỉ làm khi {m1} đã được duyệt. Làm giai đoạn 2 của skill {skill}: nguyên lý, chi tiết, bảng tính, thuyết minh. Lưu GIAI-DOAN-2-* vào 04_draft.", he=[ten], phan=2, sau=m1)
+    return m1, m2
+
+
+def bi_khoa(da: Path, d: dict) -> str:
+    """Phần 2 bị khóa cho tới khi chủ OPC duyệt phần 1."""
+    if not d.get("sau"):
+        return ""
+    p1 = next((p for p in du_lieu.doc_phieu(da)[0] if p.get("id") == d["sau"]), {})
+    return "" if (p1.get("phe_duyet") or {}).get("quyet_dinh") == "duyet" else f"Phần 1 ({d['sau']}) chưa được duyệt nên chưa làm phần 2."
+
+
+def chua_xong(da: Path) -> list[str]:
+    """Những gì còn thiếu trước khi lập báo cáo cuối cùng; rỗng là đủ điều kiện."""
+    vong = cac_vong(da)
+    if not vong:
+        return ["Trưởng phòng chưa kiểm tra hồ sơ lần nào."]
+    ds = []
+    if not (vong[-1] / "can-sua.csv").exists():
+        ds.append(f"{vong[-1].name} chưa nhận kết quả kiểm tra.")
+    elif n := len(con_mo(vong[-1])):
+        ds.append(f"Còn {n} ý chưa đạt ở {vong[-1].name}.")
+    ds += [f"{t} đã đổi sau khi Trưởng phòng kiểm, cần gửi kiểm lại." for t in da_doi(da, vong)]
+    phieu, hong = du_lieu.doc_phieu(da)
+    # Phiếu trống là mẫu có sẵn khi tạo dự án; phiếu của brain là việc lập báo cáo.
+    ds += [f"{p.get('id')} chưa xong: {p['tieu_de']}" for p in phieu if p.get("tieu_de") and p.get("trang_thai") != "xong" and p.get("owner") != "brain"]
+    return ds + [f"Không đọc được phiếu {t}." for t in hong]
+
+
 def doc_bang(f: Path) -> list[dict]:
     """Excel tiếng Việt lưu CSV bằng dấu chấm phẩy; nhận cả hai kiểu."""
     try:
@@ -86,7 +155,7 @@ def doc_bang(f: Path) -> list[dict]:
     return [{k.strip(): (v or "").strip() for k, v in d.items() if k and not isinstance(v, list)} for d in csv.DictReader(io.StringIO(vb), delimiter=ngan)]
 
 
-def de_bai(da: Path, vong: str, tep: list[str], cu: list[dict], ghi_chu: str) -> str:
+def de_bai(da: Path, vong: str, tep: list[str], cu: list[dict], ghi_chu: str, phieu: list[dict]) -> str:
     so = {d["so_hieu"]: d for d in c.doc_csv(c.TIEU_CHUAN)}
     dung = [f"- {k}: {d['ten']}" for k, d in so.items() if xet_van_ban(k, so, dt.date.today())[0] == "DÙNG ĐƯỢC"]
     return f"""# KIỂM TRA CHÉO HỒ SƠ PCCC: {da.name}, {vong} (DRAFT)
@@ -109,6 +178,7 @@ Bạn là người kiểm tra độc lập. Chỉ đọc và góp ý bằng ti�
 3. Liên động báo cháy với bơm, quạt, cửa; nguồn điện dự phòng.
 4. Ký hiệu, khung tên, danh mục bản vẽ, phiên bản.
 {f"5. Yêu cầu thêm của chủ OPC: {ghi_chu}" if ghi_chu else ""}
+{"## Đề xuất chờ chủ OPC duyệt" + chr(10) + "Kiểm hồ sơ có đủ và đúng để duyệt các việc sau không; thiếu căn cứ hay tính toán thì ghi thành một ý." + chr(10) + chr(10).join(f"- {p['id']}: {p['tieu_de']}. {p.get('muc_tieu') or ''}" for p in phieu) + chr(10) if phieu else ""}
 ## Văn bản được dùng làm căn cứ
 {chr(10).join(dung)}
 
@@ -137,7 +207,7 @@ Không tìm thấy lỗi thì vẫn tạo tệp chỉ có dòng tiêu đề.
 """
 
 
-def gui(da: Path, tep: list[str], ghi_chu: str = "", dong_y: bool = False) -> tuple[Path, str]:
+def gui(da: Path, tep: list[str], ghi_chu: str = "", dong_y: bool = False, cho_phieu: list[str] | None = None) -> tuple[Path, str]:
     if not dong_y:
         raise Loi("Chủ OPC chưa đồng ý đưa hồ sơ này sang Antigravity.")
     if not tep:
@@ -158,6 +228,11 @@ def gui(da: Path, tep: list[str], ghi_chu: str = "", dong_y: bool = False) -> tu
     if truoc and not (truoc[-1] / "can-sua.csv").exists():
         raise Loi(f"{truoc[-1].name} chưa nhận kết quả. Nhận xong mới gửi vòng mới.")
     cu = con_mo(truoc[-1] if truoc else None)
+    # Vòng trước còn ý mở thì vòng này kiểm tiếp cho đúng các phiếu đó.
+    can = dict.fromkeys([*(cho_phieu or []), *(thong_tin(truoc[-1]).get("cho_phieu", []) if cu else [])])
+    phieu = [p for p in du_lieu.doc_phieu(da)[0] if p.get("id") in can and p.get("trang_thai") == "cho_duyet"]
+    if lac := [m for m in cho_phieu or [] if m not in {p["id"] for p in phieu}]:
+        raise Loi(f"Không phải phiếu đang chờ duyệt: {', '.join(lac)}.")
     v = da / NOI / f"vong-{int(truoc[-1].name[5:]) + 1 if truoc else 1:02}"
     (v / "ho-so").mkdir(parents=True)
     for f in nguon:
@@ -166,9 +241,9 @@ def gui(da: Path, tep: list[str], ghi_chu: str = "", dong_y: bool = False) -> tu
     if cu:
         c.ghi_csv(v / "vong-truoc.csv", cu, COT_SUA)
     # Antigravity tự đọc AGENTS.md ở gốc thư mục được mở.
-    (v / "AGENTS.md").write_text(de_bai(da, v.name, [f.name for f in nguon], cu, " ".join(ghi_chu.split())), encoding="utf-8")
+    (v / "AGENTS.md").write_text(de_bai(da, v.name, [f.name for f in nguon], cu, " ".join(ghi_chu.split()), phieu), encoding="utf-8")
     ma = du_lieu.tao_phieu(da, f"Kiểm tra chéo hồ sơ bằng Antigravity, {v.name}", "check", "L0", f"Nhận phan-hoi.csv trong {NOI}/{v.name}", "dang_lam")
-    (v / "ho-so-gui.json").write_text(json.dumps({"luc": dt.datetime.now().isoformat(timespec="seconds"), "dong_y": "chủ OPC", "phieu": ma,
+    (v / "ho-so-gui.json").write_text(json.dumps({"luc": dt.datetime.now().isoformat(timespec="seconds"), "dong_y": "chủ OPC", "phieu": ma, "cho_phieu": [p["id"] for p in phieu],
         "tep": {f.name: {"nguon": f.relative_to(da.resolve()).as_posix(), "sha256": dau_vet(f)} for f in nguon}}, ensure_ascii=False, indent=1), encoding="utf-8")
     return v, ma
 
@@ -227,7 +302,7 @@ def nhan(da: Path) -> tuple[Path, list[dict], list[str]]:
     if hong := [d["ma"] for d in ph if (d["ket_luan"] == "LOI_MOI") == (d["ma"] in cu)]:
         raise Loi(f"Ý cũ phải ghi CON_LOI hoặc DA_SUA, ý mới phải ghi LOI_MOI: {', '.join(hong)}.")
 
-    gui_di = json.loads((v / "ho-so-gui.json").read_text(encoding="utf-8"))
+    gui_di = thong_tin(v)
     so = {d["so_hieu"]: d for d in c.doc_csv(c.TIEU_CHUAN)}
     kq = []
     for d in ph:
@@ -256,7 +331,8 @@ def nhan(da: Path) -> tuple[Path, list[dict], list[str]]:
                               f"Các dòng {DUYET} trong {noi}. fp chưa được sửa trước khi chủ OPC duyệt.", "cho_duyet", kiem_cheo=v.name)
         tin.append(f"{m} chờ chủ OPC duyệt: {n} ý đổi thiết kế.")
     if not con_mo(v):
-        tin.append("Không còn ý nào mở. Hồ sơ vẫn là Draft, chờ chủ OPC xem và quyết định.")
+        ds = gui_di.get("cho_phieu", [])
+        tin.append("Trưởng phòng: ĐẠT, không còn ý nào mở. " + (f"Đã trình chủ OPC duyệt {', '.join(ds)}." if ds else "Hồ sơ vẫn là Draft."))
     return ra, kq, tin
 
 
@@ -278,6 +354,7 @@ def main() -> int:
     g.add_argument("du_an", type=Path)
     g.add_argument("--tep", nargs="+", required=True)
     g.add_argument("--ghi-chu", default="")
+    g.add_argument("--phieu", nargs="*", default=[], help="mã phiếu chờ duyệt cần Trưởng phòng kiểm trước")
     g.add_argument("--dong-y", action="store_true")
     q.add_parser("nhan").add_argument("du_an", type=Path)
     a = p.parse_args()
@@ -286,7 +363,7 @@ def main() -> int:
         raise SystemExit(f"LỖI: {a.du_an} không phải thư mục dự án.")
     try:
         if a.viec == "gui":
-            v, ma = gui(da, a.tep, a.ghi_chu, a.dong_y)
+            v, ma = gui(da, a.tep, a.ghi_chu, a.dong_y, a.phieu)
             print(f"Đã chuẩn bị {v.name} ({ma}).\n\n1. Mở Antigravity, chọn Open Folder và mở ĐÚNG thư mục này, không mở cả dự án:\n   {v}\n"
                   "2. Dán câu này vào ô chat của Antigravity:\n   Đọc AGENTS.md, kiểm tra hồ sơ trong ho-so và ghi kết quả vào phan-hoi.csv.\n"
                   "3. Khi có phan-hoi.csv, quay lại đây chạy Nhận kết quả kiểm tra.")

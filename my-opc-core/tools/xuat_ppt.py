@@ -1,6 +1,7 @@
 """Xuất báo cáo dự án thành PowerPoint để chủ OPC xem lại, và PDF nếu máy có sẵn phần mềm.
 
-python xuat_ppt.py ../projects/DA001
+python xuat_ppt.py ../projects/DA001          báo cáo tạm, lập lúc nào cũng được
+python xuat_ppt.py ../projects/DA001 --cuoi   báo cáo cuối, chỉ lập khi Trưởng phòng đã kiểm tra xong
 Không đọc cột đơn giá. Mọi trang đều ghi DRAFT.
 """
 from __future__ import annotations
@@ -20,6 +21,7 @@ from pptx.util import Inches, Pt
 
 import chung as c
 import du_lieu
+import kiem_cheo
 
 DAM, XANH, LUA, NHAT, MO = (RGBColor.from_string(x) for x in ("06233F", "0B57A4", "C8421B", "EDF1F5", "5A6876"))
 TT = {"moi": "Mới", "dang_lam": "Đang làm", "cho_rfi": "Chờ RFI", "cho_duyet": "Chờ duyệt", "xong": "Xong"}
@@ -76,13 +78,13 @@ class Bo:
                     f.color.rgb = RGBColor(255, 255, 255) if k == 0 else DAM
 
 
-def lap(da: Path, luc: dt.datetime) -> Presentation:
+def lap(da: Path, luc: dt.datetime, cuoi: bool = False) -> Presentation:
     d = du_lieu.thu_thap(da)
     phieu, rfi = d["phieu"], [r for r in d["rfi"] if r["trang_thai"] != "Đóng"]
     cho = [p for p in phieu if p.get("trang_thai") == "cho_duyet"]
     b = Bo(da.name, luc)
-    s = b.trang(f"Báo cáo dự án {da.name}", toi=True)
-    b.chu(s, .6, 3.5, 11, 1, "DRAFT: chờ chủ OPC xem lại và duyệt", 22, mau=RGBColor(255, 255, 255))
+    s = b.trang(f"Báo cáo {'cuối cùng' if cuoi else 'tạm'} dự án {da.name}", toi=True)
+    b.chu(s, .6, 3.5, 11, 1, ("DRAFT: Trưởng phòng đã kiểm tra xong, trình chủ OPC quyết định" if cuoi else "DRAFT: Trưởng phòng chưa xác nhận hoàn thiện"), 22, mau=RGBColor(255, 255, 255))
 
     s = b.trang(f"{len(cho)} việc và {len(rfi)} RFI đang chờ xử lý")
     so = [(len([p for p in phieu if p.get("trang_thai") != "xong"]), "việc chưa xong"), (len(cho), "chờ bạn duyệt"),
@@ -93,6 +95,15 @@ def lap(da: Path, luc: dt.datetime) -> Presentation:
     can = [f"{p.get('id')}: {x}" for p in phieu for x in p["_can_chu_y"]] + [f"Không đọc được tệp {t}" for t in d["tep_hong"]]
     b.chu(s, .6, 4.1, 12, .5, "Cần chú ý", 20, True)
     b.chu(s, .6, 4.6, 12, 2.2, [cat(x, 120) for x in can[:6]] or ["Không có cảnh báo từ phiếu việc."], 16)
+
+    if vong := kiem_cheo.cac_vong(da):
+        dong, tep = [], {}
+        for v in vong:
+            t, f = kiem_cheo.thong_tin(v), v / "can-sua.csv"
+            tep |= {x["nguon"]: v.name for x in t["tep"].values()}
+            dong.append([v.name, t["luc"][:10], str(len(t["tep"])), str(len(kiem_cheo.doc_bang(f))) if f.exists() else "Chưa nhận", str(len(kiem_cheo.con_mo(v))) if f.exists() else ""])
+        b.bang("Các vòng kiểm tra của Trưởng phòng", [("Vòng", 2.4), ("Ngày gửi", 2.5), ("Số tệp", 2.2), ("Số ý xét", 2.5), ("Còn mở", 2.5)], dong)
+        b.bang("Hồ sơ Trưởng phòng đã kiểm", [("Tệp", 9.6), ("Kiểm lần cuối", 2.5)], [[cat(t, 90), v] for t, v in tep.items()])
 
     if phieu:
         b.bang("Việc của dự án", [("Mã", 1.5), ("Việc", 5.6), ("Owner", 1.3), ("Cấp", .9), ("Trạng thái", 1.5), ("Hạn", 1.3)],
@@ -154,14 +165,17 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("du_an", type=Path)
     p.add_argument("--xuat", type=Path)
+    p.add_argument("--cuoi", action="store_true")
     a = p.parse_args()
     if not (a.du_an / "04_draft").is_dir():
         raise SystemExit(f"LỖI: {a.du_an} không phải thư mục dự án.")
+    if a.cuoi and (thieu := kiem_cheo.chua_xong(a.du_an.resolve())):
+        raise SystemExit("CHƯA LẬP báo cáo cuối cùng. Còn thiếu:\n" + "\n".join(f"- {t}" for t in thieu))
     luc = dt.datetime.now()
-    ra = a.xuat or a.du_an / "04_draft" / f"bao-cao-{luc:%Y%m%d_%H%M%S}.pptx"
+    ra = a.xuat or a.du_an / "04_draft" / f"bao-cao-{'cuoi-' if a.cuoi else ''}{luc:%Y%m%d_%H%M%S}.pptx"
     if ra.exists():
         raise SystemExit(f"LỖI: {ra.name} đã có, không ghi đè.")
-    lap(a.du_an.resolve(), luc).save(ra)
+    lap(a.du_an.resolve(), luc, a.cuoi).save(ra)
     print(f"Đã ghi {ra.name} (Draft)\n{ra_pdf(ra)}")
     return 0
 

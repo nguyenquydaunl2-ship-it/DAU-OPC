@@ -78,8 +78,18 @@ class TrungTam:
         return {"thong_bao": "Đã lưu." if Path(d["thu_vien"]).is_dir() else "Đã lưu, nhưng không thấy thư mục này trên máy."}
 
     # ---- đọc ----
+    @staticmethod
+    def thu_thap(da: Path) -> dict:
+        d = du_lieu.thu_thap(da)
+        for p in d["phieu"]:
+            if p.get("trang_thai") == "cho_duyet":
+                p["_cho_kiem"] = kiem_cheo.cho_kiem(da, p)
+            if p.get("trang_thai") != "xong":
+                p["_khoa"] = kiem_cheo.bi_khoa(da, p)
+        return d
+
     def tong_quan(self, _q) -> dict:
-        da = [du_lieu.thu_thap(d) for d in du_lieu.ds_du_an(self.goc)]
+        da = [self.thu_thap(d) for d in du_lieu.ds_du_an(self.goc)]
         dem = Counter(xet_van_ban(sh, so, dt.date.today())[0] for so in [self.so()] for sh in so)
         nhat_ky = self.he_thong / "nhat-ky.csv"
         return {"du_an": da, "hieu_luc": dem.most_common(), "de_xuat": len(self.ds_de_xuat()),
@@ -90,7 +100,7 @@ class TrungTam:
         tep = [{"tep": f.relative_to(da).as_posix(), "kb": round(f.stat().st_size / 1024, 1),
                 "luc": dt.datetime.fromtimestamp(f.stat().st_mtime)}
                for f in sorted(da.rglob("*")) if f.is_file() and not f.name.startswith("~$")]
-        return du_lieu.thu_thap(da) | {"tep": tep}
+        return self.thu_thap(da) | {"tep": tep, "chua_xong": kiem_cheo.chua_xong(da)}
 
     @staticmethod
     def so() -> dict[str, dict]:
@@ -248,21 +258,37 @@ class TrungTam:
         self.ghi_nhat_ky("Giao việc", da.name, f"{ma} cho {b['owner']}")
         return {"thong_bao": f"Đã tạo {ma}.", "id": ma}
 
+    def mo_ho_so(self, b: dict) -> dict:
+        da = self.du_an(b.get("du_an"))
+        try:
+            with KHOA:
+                m1, m2 = kiem_cheo.mo_ho_so(da, str(b.get("he", "")))
+        except kiem_cheo.Loi as e:
+            raise LoiNhap(str(e)) from None
+        self.ghi_nhat_ky("Mở hồ sơ 2 phần", da.name, f"{m1}, {m2}")
+        return {"thong_bao": f"Đã tạo {m1} (phần 1) và {m2} (phần 2, đang khóa)."}
+
     def cap_nhat_viec(self, b: dict) -> dict:
         da = self.du_an(b.get("du_an"))
         f = self.trong(da, b.get("tep", ""))
         if f.suffix != ".yaml":
             raise LoiNhap("Đây không phải phiếu việc.")
         d = yaml.safe_load(f.read_text(encoding="utf-8"))
+        if b.get("quyet_dinh") != "tu_choi" and (khoa := kiem_cheo.bi_khoa(da, d)):
+            raise LoiNhap(khoa)
         if b.get("quyet_dinh"):
             if b["quyet_dinh"] not in ("duyet", "sua_lai", "tu_choi"):
                 raise LoiNhap("Quyết định không hợp lệ.")
+            # Bước 1 Trưởng phòng kiểm đạt, bước 2 chủ OPC mới duyệt. Từ chối và trả lại thì lúc nào cũng được.
+            if b["quyet_dinh"] == "duyet" and (thieu := kiem_cheo.cho_kiem(da, d)):
+                raise LoiNhap(thieu)
             d["phe_duyet"] = {"quyet_dinh": b["quyet_dinh"], "ngay": dt.date.today(), "ghi_chu": str(b.get("ghi_chu", ""))}
             # Duyệt chỉ mở khóa cho việc này; từ chối thì đóng phiếu.
-            d["trang_thai"] = {"duyet": "dang_lam", "sua_lai": "moi", "tu_choi": "xong"}[b["quyet_dinh"]]
+            # Phiếu hai phần được duyệt trên bản đã làm xong nên duyệt là đóng.
+            d["trang_thai"] = {"duyet": "xong" if d.get("phan") else "dang_lam", "sua_lai": "moi", "tu_choi": "xong"}[b["quyet_dinh"]]
         elif b.get("trang_thai") in TRANG_THAI:
             pd = (d.get("phe_duyet") or {}).get("quyet_dinh")
-            if d.get("cap_tham_quyen") in ("L2", "L3") and b["trang_thai"] in ("dang_lam", "xong") and pd != "duyet":
+            if d.get("cap_tham_quyen") in ("L2", "L3") and b["trang_thai"] in (("xong",) if d.get("phan") else ("dang_lam", "xong")) and pd != "duyet":
                 raise LoiNhap("Việc L2/L3 phải được duyệt trước.")
             # Người làm không tự xác nhận mình đã sửa đúng.
             if b["trang_thai"] == "xong" and d.get("kiem_cheo") and (vuong := kiem_cheo.con_vuong(da, d["kiem_cheo"], d["cap_tham_quyen"])):
@@ -348,7 +374,7 @@ class TrungTam:
         elif viec == "kiem_cheo_gui":
             if b.get("dong_y") != "co":
                 raise LoiNhap("Cần đánh dấu đồng ý đưa hồ sơ sang Antigravity.")
-            lenh = ["kiem_cheo.py", "gui", da, f"--ghi-chu={b.get('ghi_chu', '')}", "--dong-y", "--tep", *(t.relative_to(da.resolve()).as_posix() for t in nhieu("ho_so"))]
+            lenh = ["kiem_cheo.py", "gui", da, f"--ghi-chu={b.get('ghi_chu', '')}", "--dong-y", "--tep", *(t.relative_to(da.resolve()).as_posix() for t in nhieu("ho_so")), "--phieu", *map(str, b.get("phieu", []))]
         elif viec == "kiem_cheo_nhan":
             vong = kiem_cheo.cac_vong(da)
             ra = vong[-1] / "can-sua.csv" if vong and not (vong[-1] / "can-sua.csv").exists() else None
@@ -356,6 +382,9 @@ class TrungTam:
         elif viec == "bao_cao_ppt":
             ra = moi(da / "04_draft", f"bao-cao-{da.name}", ".pptx")
             lenh = ["xuat_ppt.py", da, "--xuat", ra]
+        elif viec == "bao_cao_cuoi":
+            ra = moi(da / "04_draft", f"bao-cao-cuoi-{da.name}", ".pptx")
+            lenh = ["xuat_ppt.py", da, "--cuoi", "--xuat", ra]
         elif viec == "bao_cao_md":
             lenh = ["bao_cao.py", da]
         else:
@@ -373,7 +402,7 @@ class TrungTam:
 
 
 GET = ("tong_quan", "chi_tiet", "tieu_chuan", "tra_cuu", "bo_nho", "tai_lieu", "de_xuat")
-POST = ("luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "giao_viec", "cap_nhat_viec", "chay")
+POST = ("luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "giao_viec", "mo_ho_so", "cap_nhat_viec", "chay")
 KHOA_GHI = {"luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "cap_nhat_viec"}
 
 

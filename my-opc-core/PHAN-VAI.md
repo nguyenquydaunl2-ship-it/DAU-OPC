@@ -19,8 +19,23 @@ Chỉ có 4 vai trò. Mỗi việc có đúng 1 Owner.
 | 4 | Tách khối lượng theo tầng/khu vực | qs | check kiểm tổng |
 | 5 | Xuất và theo dõi bảng RFI | brain | fp, qs cung cấp nội dung |
 | 6 | Phát sinh (VO) giữa hai phiên bản | qs | check chạy so sánh; fp giải thích thay đổi kỹ thuật |
-| 7 | Báo cáo tổng hợp dự án | brain | check cung cấp kết quả |
+| 7 | Báo cáo tổng hợp dự án | brain | check cung cấp kết quả; báo cáo cuối cần check xác nhận hoàn thiện |
 | 8 | Kiểm tra chéo hồ sơ bằng Antigravity | check | fp sửa theo `can-sua.csv`; chủ OPC đồng ý gửi và duyệt ý đổi thiết kế |
+
+## Trình tự trước khi trình chủ OPC
+1. Vai phụ trách làm xong → **Trưởng phòng (`check`) kiểm**, công cụ đề xuất: Antigravity (`kiem_cheo.py`).
+2. Còn lỗi thì trả về sửa và kiểm vòng mới. Hết lỗi mới trình **chủ OPC duyệt** (L2).
+3. Duyệt xong, việc đã sửa được Trưởng phòng kiểm lại đến khi hoàn thiện.
+4. `brain` mới lập **báo cáo cuối cùng** (`xuat_ppt.py --cuoi`). Chủ OPC là người gửi ra ngoài.
+
+Hồ sơ báo cháy, đèn sự cố, sprinkler làm theo **hai phần** của skill PCCC-13, 14, 15, mỗi phần đi đủ bước 1 và 2:
+
+| Phần | fp làm | Trưởng phòng kiểm | Chủ OPC |
+|---|---|---|---|
+| 1. Mặt bằng | `GIAI-DOAN-1-*` | Đến khi hết ý mở | Duyệt thì mở khóa phần 2 |
+| 2. Hoàn thiện hồ sơ | `GIAI-DOAN-2-*` | Đến khi hết ý mở | Duyệt thì được lập báo cáo cuối |
+
+Trưởng phòng "đạt" không thay cho quyết định của chủ OPC. Từ chối hoặc trả lại thì không cần chờ kiểm.
 
 ## Tình huống dễ lẫn
 | Tình huống | Xử lý |

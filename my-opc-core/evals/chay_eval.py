@@ -406,8 +406,34 @@ def gt09(tam: Path) -> None:
         so("chặn đơn giá trong phiếu", goi("POST", "/api/giao_viec", viec | {"muc_tieu": "Đơn giá: 125" + ".000"}, the)[0], 400)
         tep = {"du_an": "DA001", "tep": "01_lam_viec/TASK-0002.yaml"}
         so("L2 chưa duyệt thì không cho làm", goi("POST", "/api/cap_nhat_viec", tep | {"trang_thai": "dang_lam"}, the)[0], 400)
-        goi("POST", "/api/cap_nhat_viec", tep | {"quyet_dinh": "duyet"}, the)
+        so("Trưởng phòng chưa kiểm thì chưa duyệt được", goi("POST", "/api/cap_nhat_viec", tep | {"quyet_dinh": "duyet"}, the)[0], 400)
+        (da / "04_draft/de-xuat.docx").write_bytes(b"x")
+        chay(viec="kiem_cheo_gui", dong_y="co", ho_so=["04_draft/de-xuat.docx"], phieu=["TASK-0002"])
+        so("đang kiểm thì vẫn chưa duyệt được", goi("POST", "/api/cap_nhat_viec", tep | {"quyet_dinh": "duyet"}, the)[0], 400)
+        import kiem_cheo as k
+        c.ghi_csv(da / k.NOI / "vong-01/phan-hoi.csv", [], k.COT_PH)
+        chay(viec="kiem_cheo_nhan")
+        (da / "04_draft/de-xuat.docx").write_bytes(b"y")
+        so("hồ sơ đổi sau khi kiểm thì phải kiểm lại", goi("POST", "/api/cap_nhat_viec", tep | {"quyet_dinh": "duyet"}, the)[0], 400)
+        (da / "04_draft/de-xuat.docx").write_bytes(b"x")
+        so("Trưởng phòng đạt thì duyệt được", goi("POST", "/api/cap_nhat_viec", tep | {"quyet_dinh": "duyet"}, the)[0], 200)
+        r = chay(viec="bao_cao_cuoi")
+        so("còn việc chưa xong thì không lập báo cáo cuối", (r["ma_thoat"] != 0, r["tep"], "TASK-0002" in r["van_ban"]), (True, "", True))
         so("duyệt xong thì cho hoàn thành", goi("POST", "/api/cap_nhat_viec", tep | {"trang_thai": "xong"}, the)[0], 200)
+        r = chay(viec="bao_cao_cuoi")
+        so("đủ điều kiện thì lập được báo cáo cuối", (r["ma_thoat"], r["tep"].startswith("04_draft/bao-cao-cuoi-")), (0, True))
+        goi("POST", "/api/mo_ho_so", {"du_an": "DA001", "he": "chua_chay"}, the)
+        ds = [p for p in goi("GET", "/api/chi_tiet?ma=DA001")[1]["phieu"] if p.get("phan")]
+        p1, p2 = ({"du_an": "DA001", "tep": p["_tep"]} for p in sorted(ds, key=lambda p: p["phan"]))
+        cap = lambda p, **b: goi("POST", "/api/cap_nhat_viec", p | b, the)[0]
+        so("hồ sơ 2 phần: phần 2 khóa khi phần 1 chưa duyệt", (cap(p2, trang_thai="dang_lam"), cap(p1, trang_thai="dang_lam"), cap(p1, trang_thai="xong")), (400, 200, 400))
+        cap(p1, trang_thai="cho_duyet")
+        chua = cap(p1, quyet_dinh="duyet")
+        chay(viec="kiem_cheo_gui", dong_y="co", ho_so=["04_draft/de-xuat.docx"], phieu=[Path(p1["tep"]).stem])
+        c.ghi_csv(da / k.NOI / "vong-02/phan-hoi.csv", [], k.COT_PH)
+        chay(viec="kiem_cheo_nhan")
+        so("Trưởng phòng đạt, chủ OPC duyệt phần 1 thì mở phần 2", (chua, cap(p1, quyet_dinh="duyet"), cap(p2, trang_thai="dang_lam")), (400, 200, 200))
+        so("không mở trùng hồ sơ cùng hệ", goi("POST", "/api/mo_ho_so", {"du_an": "DA001", "he": "chua_chay"}, the)[0], 400)
         r = chay(viec="bao_cao_ppt")
         so("xuất PowerPoint mở lại được", len(Presentation(da / r["tep"]).slides) >= 4, True)
 
@@ -491,6 +517,7 @@ def gt10(tam: Path) -> None:
 
     hs.write_text("Mặt bằng tầng 1, đã sửa", encoding="utf-8")
     v2, _ = k.gui(da, ["04_draft/mb.txt"], "", True)
+    so("còn ý mở thì chưa đủ điều kiện báo cáo cuối", any("ý chưa đạt" in x or "chưa nhận" in x for x in k.chua_xong(da)), True)
     so("vòng hai mang theo ý cũ", len(c.doc_csv(v2 / "vong-truoc.csv")), 7)
     tra_loi(v2, *(dict(ma=f"KC-00{i}", ket_luan="DA_SUA") for i in (1, 4, 5, 6)), dict(ma="KC-008", ket_luan="CON_LOI"))
     so("chặn ý mới ghi nhầm là ý cũ", bi_chan(k.nhan, da), True)
