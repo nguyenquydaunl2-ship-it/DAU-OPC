@@ -71,5 +71,5 @@ export function trangTriTet(s, { hop, tru, khoi, tranh }) {
   const hinh = new T.BufferGeometry(); hinh.setAttribute("position", new T.BufferAttribute(vt, 3)); hinh.setAttribute("color", new T.BufferAttribute(mc, 3));
   const canhHoa = new T.Points(hinh, new T.PointsMaterial({ size: .085, vertexColors: true })); canhHoa.frustumCulled = false; g.add(canhHoa);
   const bay = t => { goc.forEach(([x, y, z, v, l], i) => { vt[i * 3] = x + Math.sin(t * .6 + l) * .3; vt[i * 3 + 1] = .04 + (((y - t * v) % 3.4) + 3.4) % 3.4; vt[i * 3 + 2] = z + Math.cos(t * .5 + l) * .25; }); hinh.attributes.position.needsUpdate = true; };
-  bay(0); return { nhom: g, bay };
+  bay(0); return { bay, bat: co => g.visible = co };
 }

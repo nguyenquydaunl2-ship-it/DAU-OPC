@@ -1,6 +1,7 @@
 // Văn phòng ảo 3D. Vị trí nhân vật lấy từ trạng thái phiếu việc, không gọi AI.
 import * as T from "./three.module.min.js";
 import { trangTriTet } from "./tet.js";
+import { trangTriNoel } from "./noel.js";
 
 const VAI = { brain: ["Điều phối", 0x6b4fa3, -5.4], fp: ["Kỹ thuật PCCC", 0xc8421b, -1.9], qs: ["Khối lượng", 0x0b57a4, 1.6], check: ["Trưởng phòng", 0x13795b, 5.1] };
 export const CHU = { cho_duyet: "Chờ bạn duyệt", cho_kiem: "Chờ Trưởng phòng", dang_lam: "Đang làm", cho_rfi: "Chờ RFI", moi: "Có việc mới", nghi: "Đang rảnh" };
@@ -98,10 +99,22 @@ function manHinh(b, x, z, w, ham, xoay = 0) {
   const m = new T.Group(); m.position.set(x, 0, z); m.rotation.y = xoay; b.add(m);
   hop(m, w, .56, .05, 0x141d26, 0, 1.4, 0); hop(m, .07, .24, .07, 0x5a6876, 0, 1.05, -.05); hop(m, .34, .025, .2, 0x5a6876, 0, .975, -.03); tranh(m, w - .06, .49, 0, 1.41, .028, ham);
 }
+/** Vân gỗ sồi vẽ bằng canvas; dùng chung một lần cho mỗi văn phòng. */
+function vanGo() {
+  const o = document.createElement("canvas"); o.width = 1024; o.height = 512; const c = o.getContext("2d"); let hat = 7; const r = () => (hat = (hat * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 4; i++) {
+    const y = i * 128; c.save(); c.beginPath(); c.rect(0, y, 1024, 128); c.clip(); c.fillStyle = ["#b9814a", "#c28b53", "#b27a43", "#bd864e"][i]; c.fillRect(0, y, 1024, 128);
+    const tam = r() * 1024, lech = y + 30 + r() * 68;
+    for (let k = 0; k < 34; k++) { const d = (k - 17) * 6; c.strokeStyle = `rgba(${k % 3 ? "92,52,20" : "235,190,130"},${.12 + r() * .24})`; c.lineWidth = .8 + r() * 2.2; c.beginPath(); for (let x = 0; x <= 1024; x += 16) c.lineTo(x, lech + d + Math.sign(d || 1) * 16 * Math.exp(-(((x - tam) / 150) ** 2)) + Math.sin(x * .008 + k * .3) * 3); c.stroke(); }
+    c.restore(); c.fillStyle = "rgba(70,38,14,.55)"; c.fillRect(0, y, 1024, 2);
+  }
+  const t = new T.CanvasTexture(o); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return new T.MeshLambertMaterial({ map: t });
+}
+let go = null;
 /** Bàn kỹ sư: hai màn hình, máy trạm, cuộn bản vẽ. Người ngồi phía +z. */
 function ban(cha, x, z, c, ham1, ham2, rong = 2.7) {
   const b = new T.Group(); b.position.set(x, 0, z); cha.add(b);
-  hop(b, rong, .07, 1.15, 0xe8dcc8, 0, .92, 0); hop(b, rong, .1, .05, c, 0, .86, .55);
+  hop(b, rong, .08, 1.15, go, 0, .92, 0); hop(b, rong, .1, .05, c, 0, .86, .55);
   for (const i of [-1, 1]) { hop(b, .07, .88, .07, 0x33475b, i * (rong / 2 - .1), .44, .45); hop(b, .07, .88, .07, 0x33475b, i * (rong / 2 - .1), .44, -.45); }
   manHinh(b, -.54, -.28, 1.02, ham1, .14); manHinh(b, .54, -.28, 1.02, ham2, -.14);
   hop(b, .58, .03, .19, 0x26313c, -.05, .975, .22); hop(b, .1, .035, .15, 0x26313c, .4, .975, .22);
@@ -110,11 +123,6 @@ function ban(cha, x, z, c, ham1, ham2, rong = 2.7) {
   tru(b, .055, .13, c, rong / 2 - .25, 1.02, .3);
   hop(b, .56, .09, .54, 0x26313c, 0, .55, .98); hop(b, .54, .66, .08, 0x26313c, 0, .98, 1.27); tru(b, .04, .5, 0x8b98a5, 0, .28, .98); for (let i = 0; i < 5; i++) { const q = hop(b, .05, .04, .32, 0x5a6876, Math.sin(i * 1.257) * .15, .06, .98 + Math.cos(i * 1.257) * .15); q.rotation.y = i * 1.257; }
   return b;
-}
-const kinh = new T.MeshPhongMaterial({ color: 0xbfe0f2, transparent: true, opacity: .26, shininess: 90, depthWrite: false });
-function vachKinh(s, w, h, x, z, xoay = 0) {
-  const v = new T.Group(); v.position.set(x, 0, z); v.rotation.y = xoay; s.add(v); const k = hop(v, w, h, .04, kinh, 0, h / 2, 0); k.castShadow = false;
-  hop(v, w, .07, .08, 0x33475b, 0, h, 0); hop(v, w, .07, .08, 0x33475b, 0, .035, 0); for (const i of [-1, 0, 1]) hop(v, .06, h, .08, 0x33475b, i * (w / 2 - .03), h / 2, 0); hop(v, w - .1, .12, .05, 0xdfe9f2, 0, 1.15, 0).castShadow = false;
 }
 /** Cụm bơm chữa cháy thu nhỏ trên bệ trưng bày. */
 function cumBom(s, x, z) {
@@ -169,26 +177,25 @@ function phong(s) {
   for (let i = 0; i < 12; i++) hop(s, .02, .26, .3, [0xffe08a, 0xffb4a2, 0xbfe3c8, 0xbcd9f5][i * 7 % 4], -8.35, 1.86 - (i % 3) * .32, -.45 + Math.floor(i / 3) * .62);
   // Móc treo mũ bảo hộ
   hop(s, .06, .12, 1, 0xdcc3a0, -8.44, 1.95, 2.55); [0xffffff, 0xe0a21b, 0xc8421b].forEach((m, i) => { const k = khoi(s, new T.SphereGeometry(.15, 16, 10, 0, 7, 0, 1.57), m, -8.36, 1.82, 2.22 + i * .33); k.rotation.z = -T2; });
-  // Vách thấp giữa các bàn
-  for (const x of [-3.65, -.15, 3.35]) { hop(s, .07, 1.3, 1.7, 0x8fa3b6, x, .65, -4.3); hop(s, .09, .04, 1.72, 0x33475b, x, 1.31, -4.3); for (let i = 0; i < 3; i++) hop(s, .09, .16, .16, [0xffe08a, 0xffb4a2, 0xbcd9f5][i], x, 1.08, -4.75 + i * .3); }
+  // Phong cách mở: không vách ngăn, chỉ có bồn cây thấp giữa các bàn
+  for (const x of [-3.65, -.15, 3.35]) { hop(s, .34, .42, 1.3, go, x, .21, -4.5); for (let i = 0; i < 5; i++) { const l = khoi(s, new T.SphereGeometry(.15, 10, 8), i % 2 ? 0x3c8a5c : 0x2f7650, x + (i % 2 ? .05 : -.05), .56 + (i % 3) * .05, -4.98 + i * .24); l.scale.set(.8, 1.25, .8); } }
 
   // Góc trao đổi
   hop(s, 4.4, .02, 2.7, 0xc9d6cf, -5.2, .012, 4.2); hop(s, 3.6, .42, .85, 0x3d566e, -5.2, .3, 5.2); hop(s, 3.6, .66, .2, 0x33485d, -5.2, .7, 5.65); for (const i of [-1, 1]) hop(s, .2, .55, .95, 0x33485d, -5.2 + i * 1.85, .4, 5.25);
-  hop(s, 1.5, .05, .7, 0xe8dcc8, -5.2, .45, 3.7); for (const i of [-1, 1]) hop(s, .05, .43, .6, 0x33475b, -5.2 + i * .65, .22, 3.7); const tap = tranh(s, .5, .36, -5.4, .485, 3.7, matBang(false)); tap.rotation.x = -T2; tru(s, .05, .1, 0xffffff, -4.8, .52, 3.75);
+  hop(s, 1.5, .05, .7, go, -5.2, .45, 3.7); for (const i of [-1, 1]) hop(s, .05, .43, .6, 0x33475b, -5.2 + i * .65, .22, 3.7); const tap = tranh(s, .5, .36, -5.4, .485, 3.7, matBang(false)); tap.rotation.x = -T2; tru(s, .05, .1, 0xffffff, -4.8, .52, 3.75);
   banDuyet(s, -.75, 4.05); mayIn(s, 7.15, -1.35); cumBom(s, 7.35, .75); cay(s, -7.8, 5.35); cay(s, 7.9, 5.4); cay(s, 8, -2.7);
 
   // Khu chủ OPC
-  hop(s, 5.5, .02, 4.1, 0x4a5f74, 4.65, .013, 3.5); vachKinh(s, 2.6, 2.1, 1.75, 4.2, T2);
+  hop(s, 5.5, .02, 4.1, 0x4a5f74, 4.65, .013, 3.5); 
   ban(s, 4.6, 3.35, 0xe0a21b, bieuDo, matBang(true), 3.1); const ten = bang(s, "CHỦ OPC", "#06233f", 1.9, .42, 6, .03, 5.25); ten.rotation.x = -T2;
 }
 
-export function moVanPhong(khung, chon, coTet = false) {
+export function moVanPhong(khung, chon, kieu = "khong") {
   const ve = new T.WebGLRenderer({ antialias: true }); ve.setPixelRatio(Math.min(devicePixelRatio, 2)); ve.shadowMap.enabled = true; ve.shadowMap.type = T.PCFSoftShadowMap;
   ve.domElement.setAttribute("aria-hidden", "true"); khung.append(ve.domElement);
   const s = new T.Scene(); s.background = new T.Color(0xd3dde7);
   s.add(new T.HemisphereLight(0xffffff, 0xa9b6c4, 2.1)); const den = new T.DirectionalLight(0xfff4e2, 1.9); den.position.set(7, 13, 9); den.castShadow = true;
-  den.shadow.mapSize.set(2048, 2048); Object.assign(den.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 }); den.shadow.bias = -.0006; s.add(den); phong(s);
-  let tet = null; const batTet = co => { if (co && !tet) tet = trangTriTet(s, { hop, tru, khoi, tranh }); if (tet) tet.nhom.visible = co; }; batTet(coTet);
+  den.shadow.mapSize.set(2048, 2048); Object.assign(den.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 }); den.shadow.bias = -.0006; s.add(den); go = vanGo(); phong(s);
   const mayQuay = new T.PerspectiveCamera(36, 1, .1, 100), goc = { a: .52, b: .68, r: 24.5 }, dung = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const chu = nguoi(s, 0x1f3a57, 0xffffff); chu.position.set(4.6, -.06, 4.33); chu.rotation.y = Math.PI; chu.chan.forEach(k => k.rotation.x = -1.45); chu.tay.forEach(k => k.rotation.x = -.9);
@@ -200,6 +207,10 @@ export function moVanPhong(khung, chon, coTet = false) {
     // Mỗi điểm: x, z, hướng nhìn
     nv[k] = { n, nh, ten, i, cho: { ban: [x, -3.32, Math.PI], kiem: [6.3 - i * 1.3, -.6, Math.PI], duyet: [2.8 + i * 1.2, 1.9, 0], rfi: [-7.2, -.5 + i * .75, -Math.PI / 2], nghi: [-6.5 + i * .87, 5.05, Math.PI] }, dau: true };
   });
+  // Mỗi kiểu trang trí chỉ dựng khi được chọn lần đầu.
+  const TAO = { tet: trangTriTet, noel: trangTriNoel }, daDung = {}; let nay = null;
+  const trangTri = k => { if (TAO[k] && !daDung[k]) daDung[k] = TAO[k](s, { hop, tru, khoi, tranh, nguoi: [chu, ...Object.values(nv).map(v => v.n)] }); for (const [x, d] of Object.entries(daDung)) d.bat(x === k); nay = daDung[k]; };
+  trangTri(kieu);
   const NOI = { cho_duyet: "duyet", cho_kiem: "kiem", dang_lam: "ban", moi: "ban", cho_rfi: "rfi", nghi: "nghi" };
   function capNhat(tt) {
     for (const [k, v] of Object.entries(nv)) {
@@ -232,9 +243,9 @@ export function moVanPhong(khung, chon, coTet = false) {
       n.tay.forEach((k, i) => k.rotation.x = di ? -Math.sin(nhip + i * Math.PI) * .6 : v.tt === "dang_lam" ? -1.15 + Math.sin(nhip * 1.6 + i * 2) * .09 : v.tt === "cho_duyet" && i ? -2.7 + Math.sin(nhip * .4) * .15 : ngoi ? -.5 : 0);
       p.set(n.position.x, 2.25, n.position.z).project(mayQuay); v.nh.style.transform = `translate(-50%,-100%) translate(${(p.x + 1) / 2 * w}px,${(1 - p.y) / 2 * h}px)`;
     }
-    if (tet?.nhom.visible && !dung) tet.bay(t);
+    if (nay && !dung) nay.bay(t);
     ve.render(s, mayQuay);
   }
   ve.setAnimationLoop(khungHinh);
-  return { capNhat, batTet };
+  return { capNhat, trangTri };
 }

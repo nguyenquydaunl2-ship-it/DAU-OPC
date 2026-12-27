@@ -39,15 +39,22 @@ const MENU = [
   ["bo-nao", "Sơ đồ bộ não", "M6 5a2 2 0 100 4 2 2 0 000-4zM18 4a2 2 0 100 4 2 2 0 000-4zM12 16a2 2 0 100 4 2 2 0 000-4zM8 7l8-1M7 9l4 7M17 8l-4 8"], ["duyet", "Phê duyệt bộ nhớ", "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4"], ["tra-cuu", "Tra cứu nhanh", "M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5"],
   ["tieu-chuan", "Tiêu chuẩn", "M5 3h12l2 2v16H5zM8 8h8M8 12h8M8 16h5"], ["bo-nho", "Bộ nhớ & tri thức", "M4 5h7v15H4zM13 5h7v15h-7z"]];
 let TQ = null;
+const KIEU = { noel: "Giáng sinh", tet: "Tết", khong: "Không" };
+let doiTrangTri = () => {};
+/** Chưa chọn thì tháng 12 là Giáng sinh, còn lại là Tết như trước. */
+const kieuTrangTri = () => { const k = localStorage.getItem("opc-trang-tri"); return KIEU[k] ? k : new Date().getMonth() === 11 ? "noel" : localStorage.getItem("opc-tet") === "0" ? "khong" : "tet"; };
+const apTrangTri = () => document.body.dataset.trangTri = kieuTrangTri();
+apTrangTri();
 async function veMenu() {
   TQ = await goi("tong_quan");
   const dang = location.hash.slice(1).split("/"), cho = TQ.du_an.flatMap(d => d.phieu).filter(p => p.trang_thai === "cho_duyet" && !p._cho_kiem).length;
   const so = { viec: cho, duyet: TQ.de_xuat }, loc = $("#loc")?.value ?? "";
-  $("#menu").innerHTML = `<div class="hieu"><span class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#cfe3f5" d="M0 0h64v64H0z"/><path fill="#0b57a4" d="M8 64c0-11 9-17 24-17s24 6 24 17z"/><path fill="#f08a1c" d="M14 64V51l10-4 8 9 8-9 10 4v13z"/><path fill="#fff3b0" d="M18 50l4-2v16h-4zM42 48l4 2v14h-4z"/><path fill="#e3a878" d="M26 40h12v9l-6 7-6-7z"/><path fill="#33231a" d="M17 25h30v9H17z"/><path fill="#f6c89c" d="M19 25h26v9c0 8-6 13-13 13s-13-5-13-13z"/><circle cx="18.500" cy="33" r="3" fill="#f6c89c"/><circle cx="45.500" cy="33" r="3" fill="#f6c89c"/><path d="M23.500 29.500q2.500-1.500 5 0M35.500 29.500q2.500-1.500 5 0" fill="none" stroke="#33231a" stroke-width="1.800" stroke-linecap="round"/><circle cx="26.200" cy="33.500" r="1.900" fill="#16222f"/><circle cx="37.800" cy="33.500" r="1.900" fill="#16222f"/><path d="M27 39.500q5 4 10 0" fill="none" stroke="#8a4a2c" stroke-width="2" stroke-linecap="round"/><path fill="#c8421b" d="M16 24C16 12 23 6 32 6s16 6 16 18z"/><path fill="#a53212" d="M12 23h40q2 0 2 2t-2 2.500H12q-2-.5-2-2.500t2-2z"/><path fill="#e2643c" d="M29.500 5h5v7h-5z"/><path fill="#ffd84a" d="M32 11c.5 2.500 4 4 4 7.500a4 4 0 01-8 0c0-2 1.300-2.500 1.500-4.500 1 .6 1.600 1.200 1.700 2 .8-1.300 1-3 .8-5z"/></svg></span><div><b>DAU-OPC</b><small>Bản 27.12.2026-2</small></div></div>`
+  $("#menu").innerHTML = `<div class="hieu"><span class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#cfe3f5" d="M0 0h64v64H0z"/><path fill="#0b57a4" d="M8 64c0-11 9-17 24-17s24 6 24 17z"/><path fill="#f08a1c" d="M14 64V51l10-4 8 9 8-9 10 4v13z"/><path fill="#fff3b0" d="M18 50l4-2v16h-4zM42 48l4 2v14h-4z"/><path fill="#e3a878" d="M26 40h12v9l-6 7-6-7z"/><path fill="#33231a" d="M17 25h30v9H17z"/><path fill="#f6c89c" d="M19 25h26v9c0 8-6 13-13 13s-13-5-13-13z"/><circle cx="18.500" cy="33" r="3" fill="#f6c89c"/><circle cx="45.500" cy="33" r="3" fill="#f6c89c"/><path d="M23.500 29.500q2.500-1.500 5 0M35.500 29.500q2.500-1.500 5 0" fill="none" stroke="#33231a" stroke-width="1.800" stroke-linecap="round"/><circle cx="26.200" cy="33.500" r="1.900" fill="#16222f"/><circle cx="37.800" cy="33.500" r="1.900" fill="#16222f"/><path d="M27 39.500q5 4 10 0" fill="none" stroke="#8a4a2c" stroke-width="2" stroke-linecap="round"/><path fill="#c8421b" d="M16 24C16 12 23 6 32 6s16 6 16 18z"/><path fill="#a53212" d="M12 23h40q2 0 2 2t-2 2.500H12q-2-.5-2-2.500t2-2z"/><path fill="#e2643c" d="M29.500 5h5v7h-5z"/><path fill="#ffd84a" d="M32 11c.5 2.500 4 4 4 7.500a4 4 0 01-8 0c0-2 1.300-2.500 1.500-4.500 1 .6 1.600 1.200 1.700 2 .8-1.300 1-3 .8-5z"/></svg></span><div><b>DAU-OPC</b><small>Bản 27.12.2026-3</small></div></div>`
     + MENU.map(m => m ? `<a href="#${m[0]}" class="${m[0] === dang[0] && !dang[1] ? "dang" : ""}">${hinh(m[2])}${m[1]}${so[m[0]] ? `<em>${so[m[0]]}</em>` : ""}</a>` : "<h6>BỘ NÃO</h6>").join("")
     + `<h6>DỰ ÁN</h6><input id="loc" placeholder="Tìm dự án" aria-label="Tìm dự án" value="${e(loc)}">`
     + TQ.du_an.map(d => `<a class="da ${dang[1] === d.ma ? "dang" : ""}" href="#du-an/${encodeURIComponent(d.ma)}"><span class="o-ma">${e(d.ma.slice(0, 2).toUpperCase())}</span>${e(d.ma)}<span class="cham ${["can_ban", "loi"].includes(d.tu_dong.trang_thai) || d.phieu.some(p => p._can_chu_y.length) || d.tep_hong.length ? "cam" : ""}"></span></a>`).join("")
-    + `<div class="duoi"><span class="cham" style="display:inline-block;margin:0 6px 0 0"></span>Chạy trên máy này<br>Không gọi API, không phát sinh phí</div>`;
+    + `<div class="duoi"><span class="cham" style="display:inline-block;margin:0 6px 0 0"></span>Chạy trên máy này<br>Không gọi API, không phát sinh phí<label>Trang trí <select id="trang-tri">${Object.entries(KIEU).map(([k, x]) => `<option value="${k}" ${k === kieuTrangTri() ? "selected" : ""}>${x}</option>`).join("")}</select></label></div>`;
+  $("#trang-tri").onchange = ev => { localStorage.setItem("opc-trang-tri", ev.target.value); apTrangTri(); doiTrangTri(ev.target.value); };
   const l = $("#loc"), f = () => $$("nav .da").forEach(a => a.hidden = !a.textContent.toLowerCase().includes(l.value.toLowerCase())); l.oninput = f; f();
 }
 
@@ -80,11 +87,10 @@ const TRANG = {
       + d.vai.map(x => `<details class="the"><summary class="than">Quy định chi tiết: ${TEN_VAI[x.vai]}</summary><div class="than"><pre>${e(x.noi_dung)}</pre></div></details>`).join("");
   },
   async "van-phong"(t) {
-    t.innerHTML = `<h1>Văn phòng ảo</h1><p class="gt">Vị trí nhân vật lấy từ trạng thái phiếu việc, không phải AI đang chạy trực tiếp. Kéo để xoay, lăn chuột để phóng to, bấm tên để xem việc.</p><label class="tet"><input type="checkbox" id="tet">Trang trí Tết</label><div class="vp"></div><div id="nv"></div>`;
-    const V = await import("/van-phong.js"), khung = $(".vp", t); let tt = V.trangThai(TQ.du_an), vai = Object.keys(tt).find(k => tt[k].tt === "cho_duyet") ?? "qs", ham = () => {}; const nutTet = $("#tet"); nutTet.checked = localStorage.getItem("opc-tet") !== "0";
+    t.innerHTML = `<h1>Văn phòng ảo</h1><p class="gt">Vị trí nhân vật lấy từ trạng thái phiếu việc, không phải AI đang chạy trực tiếp. Kéo để xoay, lăn chuột để phóng to, bấm tên để xem việc.</p><div class="vp"></div><div id="nv"></div>`;
+    const V = await import("/van-phong.js"), khung = $(".vp", t); let tt = V.trangThai(TQ.du_an), vai = Object.keys(tt).find(k => tt[k].tt === "cho_duyet") ?? "qs", ham = () => {};
     const xem = k => { vai = k; $("#nv").innerHTML = the(TEN_VAI[k], tt[k].viec.length ? bang(COT_VIEC, tt[k].viec.map(p => dongViec(p, p.du_an) + "</tr>")) : trong(`Không có việc nào. <a href="#giao-viec">Giao việc</a>`), `${V.CHU[tt[k].tt]} · <a href="#viec">Duyệt và cập nhật</a>`); };
-    try { const v = V.moVanPhong(khung, xem, nutTet.checked); ham = v.capNhat; nutTet.onchange = () => { localStorage.setItem("opc-tet", nutTet.checked ? "1" : "0"); v.batTet(nutTet.checked); }; } catch {
-      nutTet.parentElement.remove();
+    try { const v = V.moVanPhong(khung, xem, kieuTrangTri()); ham = v.capNhat; doiTrangTri = v.trangTri; } catch {
       khung.remove(); $("#nv").insertAdjacentHTML("beforebegin", the("Máy này không hiển thị được 3D", `<div class="than hang">${Object.keys(tt).map(k => `<button data-v="${k}">${TEN_VAI[k]}: ${V.CHU[tt[k].tt]}</button>`).join("")}</div>`));
       $$("[data-v]", t).forEach(n => n.onclick = () => xem(n.dataset.v));
     }

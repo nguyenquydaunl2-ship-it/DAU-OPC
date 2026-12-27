@@ -27,7 +27,7 @@ Bản cũ nâng lên: chạy lại `cai-dat.bat` một lần để có thư vi�
 | Tra cứu nhanh | Trị số tiêu chuẩn kèm điều khoản, gõ không dấu cũng tìm được |
 | Tiêu chuẩn | Hiệu lực văn bản, mở file trong thư viện trên máy |
 
-Web chỉ nhận kết nối từ chính máy đó, không gọi API và không phát sinh phí. Văn phòng ảo dùng [three.js](https://threejs.org) 0.170.0 (giấy phép MIT, kèm trong `tools/web/three-LICENSE.txt`). Đóng cửa sổ đen là tắt. `OPC-menu.bat` là menu dạng chữ cũ, dùng khi không mở được trình duyệt.
+Web chỉ nhận kết nối từ chính máy đó, không gọi API và không phát sinh phí. Văn phòng ảo dùng [three.js](https://threejs.org) 0.170.0 (giấy phép MIT, kèm trong `tools/web/three-LICENSE.txt`). Đóng cửa sổ đen là tắt. `OPC-menu.bat` là menu dạng chữ cũ, dùng khi không mở được trình duyệt. Đổi trang trí Giáng sinh, Tết hoặc tắt ở cuối menu trái.
 
 ## Cài đặt bằng dòng lệnh
 Cần Python 3.11 trở lên. Chạy lần lượt trong thư mục kho:
