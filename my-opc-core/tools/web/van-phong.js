@@ -1,5 +1,6 @@
 // Văn phòng ảo 3D. Vị trí nhân vật lấy từ trạng thái phiếu việc, không gọi AI.
 import * as T from "./three.module.min.js";
+import { trangTriTet } from "./tet.js";
 
 const VAI = { brain: ["Điều phối", 0x6b4fa3, -5.4], fp: ["Kỹ thuật PCCC", 0xc8421b, -1.9], qs: ["Khối lượng", 0x0b57a4, 1.6], check: ["Trưởng phòng", 0x13795b, 5.1] };
 export const CHU = { cho_duyet: "Chờ bạn duyệt", dang_lam: "Đang làm", cho_rfi: "Chờ RFI", moi: "Có việc mới", nghi: "Đang rảnh" };
@@ -180,12 +181,13 @@ function phong(s) {
   ban(s, 4.6, 3.35, 0xe0a21b, bieuDo, matBang(true), 3.1); const ten = bang(s, "CHỦ OPC", "#06233f", 1.9, .42, 6, .03, 5.25); ten.rotation.x = -T2;
 }
 
-export function moVanPhong(khung, chon) {
+export function moVanPhong(khung, chon, coTet = false) {
   const ve = new T.WebGLRenderer({ antialias: true }); ve.setPixelRatio(Math.min(devicePixelRatio, 2)); ve.shadowMap.enabled = true; ve.shadowMap.type = T.PCFSoftShadowMap;
   ve.domElement.setAttribute("aria-hidden", "true"); khung.append(ve.domElement);
   const s = new T.Scene(); s.background = new T.Color(0xd3dde7);
   s.add(new T.HemisphereLight(0xffffff, 0xa9b6c4, 2.1)); const den = new T.DirectionalLight(0xfff4e2, 1.9); den.position.set(7, 13, 9); den.castShadow = true;
   den.shadow.mapSize.set(2048, 2048); Object.assign(den.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 }); den.shadow.bias = -.0006; s.add(den); phong(s);
+  let tet = null; const batTet = co => { if (co && !tet) tet = trangTriTet(s, { hop, tru, khoi, tranh }); if (tet) tet.nhom.visible = co; }; batTet(coTet);
   const mayQuay = new T.PerspectiveCamera(36, 1, .1, 100), goc = { a: .52, b: .68, r: 24.5 }, dung = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const chu = nguoi(s, 0x1f3a57, 0xffffff); chu.position.set(4.6, -.06, 4.33); chu.rotation.y = Math.PI; chu.chan.forEach(k => k.rotation.x = -1.45); chu.tay.forEach(k => k.rotation.x = -.9);
@@ -229,8 +231,9 @@ export function moVanPhong(khung, chon) {
       n.tay.forEach((k, i) => k.rotation.x = di ? -Math.sin(nhip + i * Math.PI) * .6 : v.tt === "dang_lam" ? -1.15 + Math.sin(nhip * 1.6 + i * 2) * .09 : v.tt === "cho_duyet" && i ? -2.7 + Math.sin(nhip * .4) * .15 : ngoi ? -.5 : 0);
       p.set(n.position.x, 2.25, n.position.z).project(mayQuay); v.nh.style.transform = `translate(-50%,-100%) translate(${(p.x + 1) / 2 * w}px,${(1 - p.y) / 2 * h}px)`;
     }
+    if (tet?.nhom.visible && !dung) tet.bay(t);
     ve.render(s, mayQuay);
   }
   ve.setAnimationLoop(khungHinh);
-  return capNhat;
+  return { capNhat, batTet };
 }

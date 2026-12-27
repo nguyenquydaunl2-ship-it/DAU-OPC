@@ -79,10 +79,11 @@ const TRANG = {
       + d.vai.map(x => `<details class="the"><summary class="than">Quy định chi tiết: ${TEN_VAI[x.vai]}</summary><div class="than"><pre>${e(x.noi_dung)}</pre></div></details>`).join("");
   },
   async "van-phong"(t) {
-    t.innerHTML = `<h1>Văn phòng ảo</h1><p class="gt">Vị trí nhân vật lấy từ trạng thái phiếu việc, không phải AI đang chạy trực tiếp. Kéo để xoay, lăn chuột để phóng to, bấm tên để xem việc.</p><div class="vp"></div><div id="nv"></div>`;
-    const V = await import("/van-phong.js"), khung = $(".vp", t); let tt = V.trangThai(TQ.du_an), vai = Object.keys(tt).find(k => tt[k].tt === "cho_duyet") ?? "qs", ham = () => {};
+    t.innerHTML = `<h1>Văn phòng ảo</h1><p class="gt">Vị trí nhân vật lấy từ trạng thái phiếu việc, không phải AI đang chạy trực tiếp. Kéo để xoay, lăn chuột để phóng to, bấm tên để xem việc.</p><label class="tet"><input type="checkbox" id="tet">Trang trí Tết</label><div class="vp"></div><div id="nv"></div>`;
+    const V = await import("/van-phong.js"), khung = $(".vp", t); let tt = V.trangThai(TQ.du_an), vai = Object.keys(tt).find(k => tt[k].tt === "cho_duyet") ?? "qs", ham = () => {}; const nutTet = $("#tet"); nutTet.checked = localStorage.getItem("opc-tet") !== "0";
     const xem = k => { vai = k; $("#nv").innerHTML = the(TEN_VAI[k], tt[k].viec.length ? bang(COT_VIEC, tt[k].viec.map(p => dongViec(p, p.du_an) + "</tr>")) : trong(`Không có việc nào. <a href="#giao-viec">Giao việc</a>`), `${V.CHU[tt[k].tt]} · <a href="#viec">Duyệt và cập nhật</a>`); };
-    try { ham = V.moVanPhong(khung, xem); } catch {
+    try { const v = V.moVanPhong(khung, xem, nutTet.checked); ham = v.capNhat; nutTet.onchange = () => { localStorage.setItem("opc-tet", nutTet.checked ? "1" : "0"); v.batTet(nutTet.checked); }; } catch {
+      nutTet.parentElement.remove();
       khung.remove(); $("#nv").insertAdjacentHTML("beforebegin", the("Máy này không hiển thị được 3D", `<div class="than hang">${Object.keys(tt).map(k => `<button data-v="${k}">${TEN_VAI[k]}: ${V.CHU[tt[k].tt]}</button>`).join("")}</div>`));
       $$("[data-v]", t).forEach(n => n.onclick = () => xem(n.dataset.v));
     }
