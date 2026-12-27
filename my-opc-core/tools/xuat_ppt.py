@@ -80,7 +80,8 @@ class Bo:
 
 def lap(da: Path, luc: dt.datetime, cuoi: bool = False) -> Presentation:
     d = du_lieu.thu_thap(da)
-    phieu, rfi = d["phieu"], [r for r in d["rfi"] if r["trang_thai"] != "Đóng"]
+    # Phiếu trống sinh sẵn khi tạo dự án thì bỏ qua.
+    phieu, rfi = [p for p in d["phieu"] if p.get("tieu_de")], [r for r in d["rfi"] if r["trang_thai"] != "Đóng"]
     cho = [p for p in phieu if p.get("trang_thai") == "cho_duyet"]
     b = Bo(da.name, luc)
     s = b.trang(f"Báo cáo {'cuối cùng' if cuoi else 'tạm'} dự án {da.name}", toi=True)

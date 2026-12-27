@@ -87,7 +87,7 @@ def main(ra: Path = RA) -> None:
         "3. % dự phòng để trống nghĩa là 0%. Chủ OPC chọn mức; đơn vị đếm được làm tròn lên.",
         "4. Sheet VAT_TU_PHU: xử lý hết dòng SÓT và HỎI LẠI bằng cách bổ sung vào BOQ hoặc ghi lý do loại trừ.",
         "5. Điểm chưa rõ: ghi vào sheet RFI rồi điền số RFI vào cột ghi chú của sheet BOQ.",
-        "6. Đơn giá là dữ liệu C3: chỉ nhập trên bản riêng của bạn, không gửi bản đó cho AI, không đưa vào Git.",
+        "6. Mẫu chỉ có khối lượng: không nhập giá, không ghi hãng. Quy cách chỉ ghi thông số kỹ thuật (DN, hệ số K, nhiệt độ, công suất).",
         "", "Ý NGHĨA KẾT QUẢ",
         f"{c.MA_LA}: mã không có trong danh mục.",
         f"{c.SAI_DV}: đơn vị khác danh mục, chưa so được khối lượng.",
@@ -122,8 +122,7 @@ def main(ra: Path = RA) -> None:
     dong_dau(ws, R0 - 1, [
         ("STT", 6), ("Mã", 12), ("Hệ", 19), ("Tên hạng mục", 36), ("Quy cách", 20), ("Khu vực/Tầng", 15),
         ("Đơn vị", 9), ("KL bản vẽ", 12), ("% dự phòng", 10), ("KL gồm dự phòng", 13), ("KL BOQ", 12),
-        ("Chênh lệch", 12), ("Đánh giá", 25), ("Ghi chú RFI", 24), ("Nguồn bản vẽ", 20),
-        ("Đơn giá (C3: tự nhập, không gửi AI)", 17), ("Thành tiền", 16)])
+        ("Chênh lệch", 12), ("Đánh giá", 25), ("Ghi chú RFI", 24), ("Nguồn bản vẽ", 20)])
     for r in range(R0, R1 + 1):
         do = "OR(" + ",".join(f'$G{r}="{x}"' for x in c.DON_VI_DO) + ")"
         trung = "*".join(f"(${k}${R0}:${k}${R1}=${k}{r})" for k in "BEF")
@@ -138,15 +137,14 @@ def main(ra: Path = RA) -> None:
                   f'IF(AND(N($H{r})>0,N($K{r})=0),"{c.THIEU}",IF(N($H{r})=0,'
                   f'IF({tra("E", r)}="chinh","{c.THUA}","{c.CHUA_CO_SO}"),'
                   f'IF(ABS($L{r})>IF({do},$J{r}*HUONG_DAN!$B$8,0)+0.000000001,"{c.LECH}","{c.KHOP}")))))))'),
-            "Q": f'=IF(OR($B{r}="",$P{r}=""),"",$K{r}*$P{r})',
         }
-        for i in range(1, 18):
+        for i in range(1, 16):
             k = cot_chu(i)
             o = ws.cell(r, i, gia_tri.get(k))
-            o_bang(o, k not in gia_tri, k in "HJKLPQ")
+            o_bang(o, k not in gia_tri, k in "HJKL")
         ws[f"I{r}"].number_format = "0.0%"
     ws.freeze_panes = f"E{R0}"
-    ws.auto_filter.ref = f"A{R0 - 1}:Q{R1}"
+    ws.auto_filter.ref = f"A{R0 - 1}:O{R1}"
     to_mau(ws, f"M{R0}:M{R1}", f"$M{R0}")
     for vung, ct in [(f"B{R0}:B{R1}", f"=DANH_MUC!$A$5:$A${cuoi}"), (f"G{R0}:G{R1}", f"=DANH_MUC!$H$5:$H${4 + len(dv)}")]:
         v = DataValidation(type="list", formula1=ct, allow_blank=True, errorStyle="warning",

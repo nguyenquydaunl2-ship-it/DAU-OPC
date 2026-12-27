@@ -18,7 +18,7 @@ import chung as c
 
 COT_XLSX = {"Mã": "ma", "Quy cách": "quy_cach", "Khu vực/Tầng": "khu_vuc", "Đơn vị": "don_vi",
             "% dự phòng": "du_phong", "KL BOQ": "khoi_luong"}
-COT_CONG_THUC = ["KL gồm dự phòng", "Chênh lệch", "Thành tiền", "Đánh giá"]
+COT_CONG_THUC = ["KL gồm dự phòng", "Chênh lệch", "Đánh giá"]
 COT = ["muc", "ket_qua", "ma", "ten", "quy_cach", "khu_vuc", "don_vi", "kl_ban_ve",
        "kl_gom_du_phong", "kl_boq", "chenh_lech", "ghi_chu"]
 

@@ -548,7 +548,9 @@ def khoa_c3() -> None:
     ten = "my-opc-core/templates/checklist-boq-pccc.xlsx"
     so("cho qua mẫu trống", quet(ten, mau.read_bytes()), [])
     wb = openpyxl.load_workbook(mau)
-    wb["BOQ"]["P7"] = 1
+    dau = [str(o.value or "").lower() for o in wb["BOQ"][4]]
+    so("mẫu BOQ không có cột giá, hãng", [x for x in dau if any(k in x for k in ("giá c", "đơn giá", "thành tiền", "hãng", "nhãn hiệu"))], [])
+    wb["BOQ"]["P4"], wb["BOQ"]["P7"] = "Đơn giá", 1
     b = io.BytesIO()
     wb.save(b)
     so("chặn mẫu đã nhập giá", bool(quet(ten, b.getvalue())), True)

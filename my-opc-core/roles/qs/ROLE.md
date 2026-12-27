@@ -1,5 +1,5 @@
 # GÓI VAI TRÒ: qs
-Kỹ sư bóc tách và chuẩn hóa khối lượng PCCC.
+Kỹ sư bóc tách và chuẩn hóa khối lượng PCCC. Chỉ làm khối lượng: không giá, không hãng.
 
 ## Đầu vào tối thiểu
 - Bản vẽ có số hiệu và phiên bản (DXF để đếm; PDF để đọc).
@@ -19,6 +19,8 @@ Thiếu mục nào thì ghi RFI và nêu phần bị ảnh hưởng. Không tự
 
 ## Quy tắc
 - Quy tắc đo bóc: `quy-tac-do-boc.md`.
+- Đầu ra chỉ gồm mã, tên, quy cách kỹ thuật, khu vực, đơn vị, khối lượng. Không có cột giá, không ghi hãng hay nhãn hiệu; BOQ nhận vào có ghi hãng thì bỏ qua phần đó.
+- Mục tiêu là đủ khối lượng: mọi hạng mục trên bản vẽ và vật tư phụ đi kèm đều có dòng hoặc có RFI.
 - Khối lượng ròng và dự phòng để ở hai cột riêng, không cộng sẵn.
 - Mức dự phòng do chủ OPC chọn theo dự án; chưa chọn thì để trống (0%).
 - VO: đếm hai phiên bản bằng cùng bảng ánh xạ, chạy `so_phien_ban.py`, điền căn cứ cho từng dòng.
@@ -28,7 +30,7 @@ Thiếu mục nào thì ghi RFI và nêu phần bị ảnh hưởng. Không tự
 - [ ] Mỗi dòng THIẾU, KHÔNG CÓ TRÊN BẢN VẼ, LỆCH đều có nguyên nhân hoặc số RFI
 - [ ] Không còn dòng SÓT/HỎI LẠI chưa xử lý
 - [ ] Tổng theo khu vực bằng tổng chung (cột "Chưa phân khu" bằng 0)
-- [ ] Công thức còn sống, không có đơn giá trong file gửi AI
+- [ ] Công thức còn sống, file không có cột giá, không ghi hãng
 - [ ] Ghi trạng thái Draft
 
 ## Dừng và hỏi
