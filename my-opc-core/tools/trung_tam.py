@@ -8,9 +8,11 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import secrets
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -517,6 +519,16 @@ POST = ("luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "giao_vie
 KHOA_GHI = {"luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "cap_nhat_viec"}
 
 
+class MayChu(ThreadingHTTPServer):
+    """Windows cho hai chương trình dùng chung một cổng khi bật SO_REUSEADDR, trình duyệt sẽ vào nhầm bản cũ. Phải giữ cổng riêng."""
+    allow_reuse_address = os.name != "nt"
+
+    def server_bind(self) -> None:
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
 def tao_may_chu(goc: Path, cong: int) -> ThreadingHTTPServer:
     tt, the = TrungTam(goc.resolve()), secrets.token_urlsafe(24)
 
@@ -606,7 +618,7 @@ def tao_may_chu(goc: Path, cong: int) -> ThreadingHTTPServer:
                 return getattr(tt, ten)(b)
             self.lam(chay)
 
-    return ThreadingHTTPServer(("127.0.0.1", cong), XuLy)
+    return MayChu(("127.0.0.1", cong), XuLy)
 
 
 def main() -> int:
@@ -625,7 +637,10 @@ def main() -> int:
     else:
         raise SystemExit("LỖI: không mở được cổng nào. Đóng các cửa sổ OPC cũ rồi thử lại.")
     dia_chi = f"http://127.0.0.1:{cong}/"
-    print(f"DAU-OPC đang chạy tại {dia_chi}\nThư mục dự án: {a.goc.resolve()}\nGiữ cửa sổ này mở khi làm việc. Đóng cửa sổ là tắt.", flush=True)
+    ban = re.search(r"Bản \d[\d.\-]*", (WEB / "app.js").read_text(encoding="utf-8"))
+    if cong != a.cong:
+        print(f"CHÚ Ý: có cửa sổ DAU-OPC khác đang mở. Đóng cửa sổ và tab trình duyệt cũ, chỉ dùng {dia_chi}\n")
+    print(f"{ban.group() if ban else ''}\nDAU-OPC đang chạy tại {dia_chi}\nThư mục dự án: {a.goc.resolve()}\nGiữ cửa sổ này mở khi làm việc. Đóng cửa sổ là tắt.", flush=True)
     if not a.khong_mo:
         webbrowser.open(dia_chi)
     try:
