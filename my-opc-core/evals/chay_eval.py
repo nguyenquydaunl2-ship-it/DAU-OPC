@@ -1,4 +1,4 @@
-"""Chạy 9 bài kiểm thử chuẩn: python my-opc-core/evals/chay_eval.py
+"""Chạy các bài kiểm thử chuẩn: python my-opc-core/evals/chay_eval.py
 
 Dữ liệu hoàn toàn giả định (C0). Đáp án nằm trong dap-an.csv của từng bài.
 Nếu máy có LibreOffice, bài 1, 2, 4 và 5 còn kiểm tra công thức trong mẫu Excel cho cùng kết quả.
@@ -799,7 +799,32 @@ def khoa_c3() -> None:
     so("chặn mẫu đã nhập giá", bool(quet(ten, b.getvalue())), True)
 
 
-BAI = {"1": gt01, "2": gt02, "3": gt03, "4": gt04, "5": gt05, "6": gt06, "7": gt07, "8": gt08, "9": gt09, "10": gt10, "11": gt11, "12": gt12, "C3": khoa_c3}
+def gt13(tam: Path) -> None:
+    print("GT-13 Giải nén bản mới sang thư mục khác vẫn giữ bài học và dự án cũ")
+    import khoi_phuc as kp
+
+    def ban(ten: str, bai: int) -> Path:
+        core = tam / ten / "DAU-OPC" / "my-opc-core"
+        for vai in ("brain", "fp"):
+            f = core / "memory" / "roles" / f"{vai}.md"
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text("# Bộ nhớ\n" + "".join(f"```yaml\nid: BH-FP-{i:03}\n```\n" for i in range(bai if vai == "fp" else 0)), encoding="utf-8")
+        return core
+    cu, it = ban("cu", 3), ban("it", 1)
+    (tam / "cu/projects/DA001/04_draft").mkdir(parents=True)
+    moi = tam / "moi" / "DAU-OPC" / "my-opc-core"
+    goc = moi / "memory-goc" / "roles" / "brain.md"
+    goc.parent.mkdir(parents=True)
+    goc.write_text("mẫu", encoding="utf-8")
+    so("lấy bài học từ bản có nhiều bài đã duyệt nhất", ("3 bài học" in kp.bo_nho(moi), kp.so_bai(moi / "memory"), kp.so_bai(cu / "memory")), (True, 3, 3))
+    so("mở dự án của bản cũ", kp.thu_muc_du_an(moi)[0], tam / "cu" / "projects")
+    so("đã có bộ nhớ thì không đụng", (kp.bo_nho(it), kp.so_bai(it / "memory")), ("", 1))
+    le = tam / "a/b/c/le/DAU-OPC/my-opc-core"
+    shutil.copytree(moi / "memory-goc", le / "memory-goc")
+    so("không có bản cũ thì dùng bộ nhớ mẫu", (kp.bo_nho(le), (le / "memory/roles/brain.md").read_text(encoding="utf-8")), ("Tạo bộ nhớ mới, chưa có bài học nào được duyệt.", "mẫu"))
+
+
+BAI = {"1": gt01, "2": gt02, "3": gt03, "4": gt04, "5": gt05, "6": gt06, "7": gt07, "8": gt08, "9": gt09, "10": gt10, "11": gt11, "12": gt12, "13": gt13, "C3": khoa_c3}
 KHONG_CAN_THU_MUC = ("3", "6", "C3")
 
 

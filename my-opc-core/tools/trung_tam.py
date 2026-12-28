@@ -27,6 +27,7 @@ import yaml
 import chung as c
 import du_lieu
 import goi_anti
+import khoi_phuc
 import kiem_cheo
 from bao_cao import CAP, TRANG_THAI, VAI
 from kiem_tra_hieu_luc import vien_dan, xet_bai_hoc, xet_van_ban
@@ -624,10 +625,14 @@ def tao_may_chu(goc: Path, cong: int) -> ThreadingHTTPServer:
 def main() -> int:
     c.utf8()
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--goc", type=Path, default=c.CORE.parent.parent / "projects")
+    p.add_argument("--goc", type=Path, help="thư mục dự án; bỏ trống thì tự tìm")
     p.add_argument("--cong", type=int, default=8765)
     p.add_argument("--khong-mo", action="store_true", help="không tự mở trình duyệt")
     a = p.parse_args()
+    bao = [khoi_phuc.bo_nho()]
+    if a.goc is None:
+        a.goc, tin = khoi_phuc.thu_muc_du_an()
+        bao.append(tin)
     for cong in range(a.cong, a.cong + 10):
         try:
             mc = tao_may_chu(a.goc, cong)
@@ -640,6 +645,7 @@ def main() -> int:
     ban = re.search(r"Bản \d[\d.\-]*", (WEB / "app.js").read_text(encoding="utf-8"))
     if cong != a.cong:
         print(f"CHÚ Ý: có cửa sổ DAU-OPC khác đang mở. Đóng cửa sổ và tab trình duyệt cũ, chỉ dùng {dia_chi}\n")
+    print(*filter(None, bao), sep="\n")
     print(f"{ban.group() if ban else ''}\nDAU-OPC đang chạy tại {dia_chi}\nThư mục dự án: {a.goc.resolve()}\nGiữ cửa sổ này mở khi làm việc. Đóng cửa sổ là tắt.", flush=True)
     if not a.khong_mo:
         webbrowser.open(dia_chi)

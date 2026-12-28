@@ -26,6 +26,8 @@ goto kiem_thu
 echo      Bo qua: may khong co Git hoac thu muc nay khong phai kho Git.
 :kiem_thu
 echo [4/4] Chay bai kiem thu
+".venv\Scripts\python.exe" my-opc-core\tools\khoi_phuc.py
+if errorlevel 1 goto loi
 ".venv\Scripts\python.exe" my-opc-core\evals\chay_eval.py
 if errorlevel 1 goto loi
 echo.
