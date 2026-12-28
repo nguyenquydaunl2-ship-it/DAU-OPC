@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from urllib.parse import quote
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -374,13 +375,20 @@ def gt09(tam: Path) -> None:
         trang = goi("GET", "/")[1].decode()
         the = trang.split('name="opc-the" content="')[1].split('"')[0]
         dem = 0
-        for ten in ("/app.js", "/van-phong.js", "/tet.js", "/noel.js", "/three.module.min.js"):
+        for ten in ("/app.js", "/van-phong.js", "/tet.js", "/noel.js", "/nao.js", "/three.module.min.js"):
             k = http.client.HTTPConnection("127.0.0.1", cong, timeout=30)
             k.request("GET", ten)
             r = k.getresponse()
             dem += r.status == 200 and r.getheader("Content-Type").startswith("text/javascript") and len(r.read()) > 1000
             k.close()
-        so("văn phòng ảo: đủ tệp chạy trên máy, đúng kiểu JavaScript", dem, 5)
+        so("văn phòng ảo: đủ tệp chạy trên máy, đúng kiểu JavaScript", dem, 6)
+        def tai_tc(so_hieu, ten):
+            return goi("POST", f"/api/tai_tieu_chuan?so_hieu={quote(so_hieu)}&ten={quote(ten)}", b"%PDF-1", the)[0]
+        ma = [tai_tc("QCVN 06:2022/BXD", "qc06.pdf"), tai_tc("QCVN 06:2022/BXD", "qc06.pdf"), tai_tc("Lạ 1", "a.pdf"), tai_tc("", "khac.pdf"), tai_tc("", "a.exe")]
+        tc = goi("GET", "/api/tieu_chuan")[1]
+        qc = next(d for d in tc["so"] if d["so_hieu"] == "QCVN 06:2022/BXD")
+        so("tải tiêu chuẩn lên đúng văn bản, không ghi đè, không tự đổi hiệu lực", (ma, qc["tep"], qc["nhan"] == "DÙNG ĐƯỢC", tc["tep_khac"]),
+           ([200, 400, 400, 200, 400], ["QCVN-06-2022-BXD/qc06.pdf"], False, ["khac.pdf"]))
         so("chặn tên miền lạ", goi("GET", "/api/tong_quan", host="xau.example")[0], 403)
         so("chặn lệnh ghi không có mã phiên", goi("POST", "/api/tao_du_an", {"ma": "X"})[0], 403)
         so("chặn đọc tệp ngoài thư mục web", goi("GET", "/%2e%2e/trung_tam.py")[0], 404)

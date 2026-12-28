@@ -52,6 +52,7 @@ class TrungTam:
     def __init__(self, goc: Path):
         self.goc = goc
         self.he_thong = goc / "_he-thong"
+        self.kho_tc = self.he_thong / "tieu-chuan"  # tiêu chuẩn tải lên, đi cùng thư mục projects khi đổi máy
 
     # ---- đường dẫn an toàn ----
     def du_an(self, ma) -> Path:
@@ -120,8 +121,30 @@ class TrungTam:
         co = bool(self.cau_hinh()["thu_vien"]) and thu_vien.is_dir()
         tep = [f.relative_to(thu_vien).as_posix() for f in sorted(thu_vien.rglob("*"))
                if f.is_file() and f.suffix.lower() in (".pdf", ".doc", ".docx", ".xlsx")][:2000] if co else []
-        return {"so": [d | dict(zip(("nhan", "ly_do"), xet_van_ban(sh, so, dt.date.today()))) for sh, d in so.items()],
+        tai = [f.relative_to(self.kho_tc).as_posix() for f in sorted(self.kho_tc.rglob("*")) if f.is_file() and f.suffix != ".dang-tai"] if self.kho_tc.is_dir() else []
+        cua = lambda sh: [t for t in tai if t.split("/")[0] == self._ngan_tc(sh) and "/" in t]
+        return {"so": [d | dict(zip(("nhan", "ly_do"), xet_van_ban(sh, so, dt.date.today()))) | {"tep": cua(sh)} for sh, d in so.items()],
+                "tep_khac": [t for t in tai if not any(t in cua(sh) for sh in so)],
                 "thu_vien": self.cau_hinh()["thu_vien"], "co_thu_vien": co, "tep": tep}
+
+    @staticmethod
+    def _ngan_tc(so_hieu: str) -> str:
+        return re.sub(r'[<>:"/\\|?*\s]+', "-", so_hieu).strip("-. ")
+
+    def tai_tieu_chuan(self, q: dict, luong, dai: int) -> dict:
+        """Lưu bản gốc tiêu chuẩn. Không đổi sổ hiệu lực: tải lên chưa phải là đã đối chiếu."""
+        so_hieu, ten = q.get("so_hieu", ""), self._ten_tep(q)
+        if so_hieu and so_hieu not in self.so():
+            raise LoiNhap("Văn bản này không có trong sổ.")
+        if Path(ten).suffix.lower() not in (".pdf", ".doc", ".docx"):
+            raise LoiNhap("Chỉ nhận tệp PDF hoặc Word.")
+        dich = self.kho_tc / (self._ngan_tc(so_hieu) if so_hieu else "") / ten
+        if dich.exists():
+            raise LoiNhap(f"{ten} đã có. Đổi tên tệp rồi tải lại.")
+        dich.parent.mkdir(parents=True, exist_ok=True)
+        self._ghi_luong(luong, dai, dich)
+        self.ghi_nhat_ky("tai_tieu_chuan", so_hieu or "Văn bản khác", ten)
+        return {"thong_bao": f"Đã lưu {ten}" + (f" cho {so_hieu}." if so_hieu else ".") + " Còn phải đọc và đối chiếu."}
 
     def tra_cuu(self, _q) -> dict:
         so, hom_nay = self.so(), dt.date.today()
@@ -345,18 +368,17 @@ class TrungTam:
         self.ghi_nhat_ky("Cập nhật việc", da.name, f"{d.get('id')}: {b.get('quyet_dinh') or b.get('trang_thai')}")
         return {"thong_bao": f"Đã cập nhật {d.get('id')}."}
 
-    def tai_len(self, q: dict, luong, dai: int) -> dict:
-        """Bản gốc vào 00_goc; DXF và BOQ có thêm một bản copy để làm việc. Không ghi đè tệp đã có."""
-        da = self.du_an(q.get("ma"))
+    @staticmethod
+    def _ten_tep(q: dict) -> str:
         ten = Path(q.get("ten", "").replace("\\", "/")).name
         if not ten or ten.startswith(".") or re.search(r'[<>:"|?*\x00-\x1f]', ten):
             raise LoiNhap("Tên tệp không hợp lệ.")
-        goc = da / "00_goc" / ten
-        phu = DUOI_BAN_VE_BOQ.get(goc.suffix.lower())
-        for f in filter(None, (goc, da / phu / ten if phu else None)):
-            if f.exists():
-                raise LoiNhap(f"{f.relative_to(da).as_posix()} đã có. Đổi tên tệp (thêm phiên bản) rồi tải lại.")
-        tam = goc.with_name(goc.name + ".dang-tai")
+        return ten
+
+    @staticmethod
+    def _ghi_luong(luong, dai: int, dich: Path) -> None:
+        """Ghi qua tệp tạm để mất kết nối không để lại tệp dở mang tên thật."""
+        tam = dich.with_name(dich.name + ".dang-tai")
         try:
             with open(tam, "wb") as t:
                 while dai > 0:
@@ -365,9 +387,20 @@ class TrungTam:
                         raise LoiNhap("Tải lên bị ngắt giữa chừng. Hãy thử lại.")
                     t.write(khoi)
                     dai -= len(khoi)
-            tam.rename(goc)
+            tam.rename(dich)
         finally:
             tam.unlink(missing_ok=True)
+
+    def tai_len(self, q: dict, luong, dai: int) -> dict:
+        """Bản gốc vào 00_goc; DXF và BOQ có thêm một bản copy để làm việc. Không ghi đè tệp đã có."""
+        da = self.du_an(q.get("ma"))
+        ten = self._ten_tep(q)
+        goc = da / "00_goc" / ten
+        phu = DUOI_BAN_VE_BOQ.get(goc.suffix.lower())
+        for f in filter(None, (goc, da / phu / ten if phu else None)):
+            if f.exists():
+                raise LoiNhap(f"{f.relative_to(da).as_posix()} đã có. Đổi tên tệp (thêm phiên bản) rồi tải lại.")
+        self._ghi_luong(luong, dai, goc)
         if phu:
             shutil.copy2(goc, da / phu / ten)
         self.ghi_nhat_ky("Tải tệp", da.name, ten)
@@ -472,6 +505,8 @@ class TrungTam:
         return {"ma_thoat": ma, "van_ban": vb, "tep": ra.relative_to(da).as_posix() if co else "", "bang": bang}
 
     def tep_tai_ve(self, q: dict) -> Path:
+        if q.get("kho") == "tieu_chuan":
+            return self.trong(self.kho_tc, q.get("tep", ""))
         if q.get("kho") == "thu_vien":
             return self.trong(Path(self.cau_hinh()["thu_vien"]), q.get("tep", ""))
         return self.trong(self.du_an(q.get("ma")), q.get("tep", ""))
@@ -556,9 +591,9 @@ def tao_may_chu(goc: Path, cong: int) -> ThreadingHTTPServer:
             if dai > TOI_DA:
                 self.close_connection = True
                 return self.tra_json(413, {"loi": "Tệp lớn hơn 300 MB. Chép thẳng vào thư mục dự án."})
-            if ten == "tai_len":
+            if ten in ("tai_len", "tai_tieu_chuan"):
                 self.close_connection = True
-                return self.lam(lambda: tt.tai_len({k: v[0] for k, v in parse_qs(u.query).items()}, self.rfile, dai))
+                return self.lam(lambda: getattr(tt, ten)({k: v[0] for k, v in parse_qs(u.query).items()}, self.rfile, dai))
             than = self.rfile.read(dai)
             if ten not in POST:
                 return self.tra_json(404, {"loi": "Không có chức năng này."})
