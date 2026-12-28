@@ -9,8 +9,8 @@ export function trangTriNoel(s, { hop, tru, khoi, tranh, nguoi }) {
   const cau = (cha, k, m, x, y, z) => khoi(cha, new T.SphereGeometry(k, 14, 10), m, x, y, z);
   const chu = (c, noi, x, y, co, mau) => { c.fillStyle = mau; c.font = `bold ${co}px "Segoe UI",Arial,sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(noi, x, y); };
 
-  // Thảm giữa phòng
-  const tham = tranh(g, 6, 1.5, -2.4, .03, -.1, (c, w, h) => {
+  // Thảm trước bàn họp
+  const tham = tranh(g, 4.4, 1.1, -.35, .03, 3.5, (c, w, h) => {
     c.fillStyle = "#17563a"; c.fillRect(0, 0, w, h); c.strokeStyle = "#ffd84a"; c.lineWidth = w * .012; c.strokeRect(w * .03, w * .03, w * .94, h - w * .06);
     chu(c, "GIÁNG SINH AN LÀNH", w / 2, h * .4, h * .32, "#fff"); chu(c, "MERRY CHRISTMAS", w / 2, h * .72, h * .19, "#ffd84a");
   });
@@ -19,8 +19,8 @@ export function trangTriNoel(s, { hop, tru, khoi, tranh, nguoi }) {
   // Dây đèn nháy: ba nhóm màu sáng luân phiên
   const den = [0xff4b4b, 0xffd84a, 0x4bd07a].map(m => new T.MeshLambertMaterial({ color: m, emissive: m, emissiveIntensity: .5 }));
   let soDen = 0; const bong = (x, y, z, k = .055) => khoi(g, new T.SphereGeometry(k, 8, 8), den[soDen++ % 3], x, y, z).castShadow = false;
-  for (let i = 0; i <= 52; i++) bong(-7.7 + i * .3, 3.12 - Math.abs(Math.sin(i * .3927)) * .24, -5.5);
-  for (let i = 0; i <= 34; i++) bong(-7.7, 3.1 - Math.abs(Math.sin(i * .3927)) * .22, -5.2 + i * .3);
+  for (let i = 0; i <= 52; i++) bong(-7.7 + i * .3, 4.12 - Math.abs(Math.sin(i * .3927)) * .24, -5.5);
+  for (let i = 0; i <= 34; i++) bong(-7.7, 3.85 - Math.abs(Math.sin(i * .3927)) * .22, -5.2 + i * .3);
 
   // Cây thông lớn, đặt tránh lối EXIT và họng nước
   const X = -2.55, Z = 5.05;
@@ -43,7 +43,7 @@ export function trangTriNoel(s, { hop, tru, khoi, tranh, nguoi }) {
   tru(nt, .24, .03, 0x16222f, 0, 1.5, 0); tru(nt, .15, .22, 0x16222f, 0, 1.61, 0); tru(nt, .155, .05, DO, 0, 1.54, 0);
 
   // Vòng nguyệt quế hai bên tên công ty
-  for (const x of [-4.2, .4]) {
+  for (const x of [-3.35, -.05]) {
     khoi(g, new T.TorusGeometry(.36, .1, 10, 28), XANH, x, 2.3, -5.86); for (let i = 0; i < 9; i++) cau(g, .045, i % 3 ? DO : VANG, x + Math.cos(i * .698) * .36, 2.3 + Math.sin(i * .698) * .36, -5.75);
     for (const i of [-1, 1]) { const n = khoi(g, new T.ConeGeometry(.1, .22, 4), DO, x + i * .11, 1.94, -5.74); n.rotation.z = i * T2; } cau(g, .05, VANG, x, 1.94, -5.7);
   }

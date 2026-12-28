@@ -375,13 +375,13 @@ def gt09(tam: Path) -> None:
         trang = goi("GET", "/")[1].decode()
         the = trang.split('name="opc-the" content="')[1].split('"')[0]
         dem = 0
-        for ten in ("/app.js", "/van-phong.js", "/tet.js", "/noel.js", "/nao.js", "/three.module.min.js"):
+        for ten in ("/app.js", "/van-phong.js", "/loft.js", "/tet.js", "/noel.js", "/nao.js", "/three.module.min.js"):
             k = http.client.HTTPConnection("127.0.0.1", cong, timeout=30)
             k.request("GET", ten)
             r = k.getresponse()
             dem += r.status == 200 and r.getheader("Content-Type").startswith("text/javascript") and len(r.read()) > 1000
             k.close()
-        so("văn phòng ảo: đủ tệp chạy trên máy, đúng kiểu JavaScript", dem, 6)
+        so("văn phòng ảo: đủ tệp chạy trên máy, đúng kiểu JavaScript", dem, 7)
         def tai_tc(so_hieu, ten):
             return goi("POST", f"/api/tai_tieu_chuan?so_hieu={quote(so_hieu)}&ten={quote(ten)}", b"%PDF-1", the)[0]
         ma = [tai_tc("36/2025/TT-BCA", "qc06.pdf"), tai_tc("36/2025/TT-BCA", "qc06.pdf"), tai_tc("Lạ 1", "a.pdf"), tai_tc("", "khac.pdf"), tai_tc("", "a.exe")]

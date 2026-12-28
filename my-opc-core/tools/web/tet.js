@@ -17,14 +17,14 @@ export function trangTriTet(s, { hop, tru, khoi, tranh }) {
   const chu = (c, noi, x, y, co, mauChu = "#ffd84a") => { c.fillStyle = mauChu; c.font = `bold ${co}px "Segoe UI",Arial,sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(noi, x, y); };
   const nenDo = (c, w, h) => { c.fillStyle = "#b71616"; c.fillRect(0, 0, w, h); c.strokeStyle = "#ffd84a"; c.lineWidth = w * .012; const l = w * .03; c.strokeRect(l, l, w - 2 * l, h - 2 * l); };
 
-  // Thảm chúc Tết giữa phòng
-  const tham = tranh(g, 6, 1.5, -2.4, .03, -.1, (c, w, h) => { nenDo(c, w, h); chu(c, "CHÚC MỪNG NĂM MỚI", w / 2, h * .4, h * .34); chu(c, `XUÂN ${namTet().toUpperCase()}`, w / 2, h * .73, h * .19, "#fff"); });
+  // Thảm chúc Tết trước bàn họp
+  const tham = tranh(g, 4.4, 1.1, -.35, .03, 3.5, (c, w, h) => { nenDo(c, w, h); chu(c, "CHÚC MỪNG NĂM MỚI", w / 2, h * .4, h * .34); chu(c, `XUÂN ${namTet().toUpperCase()}`, w / 2, h * .73, h * .19, "#fff"); });
   tham.rotation.x = -T2; tham.receiveShadow = true;
 
   // Câu đối hai bên tên công ty
-  for (const [x, cau] of [[-4.3, ["AN", "KHANG", "THỊNH", "VƯỢNG"]], [.5, ["VẠN", "SỰ", "NHƯ", "Ý"]]]) {
-    tranh(g, .62, 2, x, 2.15, -5.92, (c, w, h) => { nenDo(c, w, h); cau.forEach((t, i) => chu(c, t, w / 2, h * (.17 + i * .22), w * .2)); });
-    for (const y of [1.13, 3.17]) tru(g, .04, .72, VANG, x, y, -5.9).rotation.z = T2;
+  for (const [x, cau] of [[-3.3, ["AN", "KHANG", "THỊNH", "VƯỢNG"]], [-.1, ["VẠN", "SỰ", "NHƯ", "Ý"]]]) {
+    tranh(g, .62, 2, x, 2.3, -5.92, (c, w, h) => { nenDo(c, w, h); cau.forEach((t, i) => chu(c, t, w / 2, h * (.17 + i * .22), w * .2)); });
+    for (const y of [1.28, 3.32]) tru(g, .04, .72, VANG, x, y, -5.9).rotation.z = T2;
   }
 
   // Đèn lồng treo dọc ống và tường trái
@@ -32,8 +32,8 @@ export function trangTriTet(s, { hop, tru, khoi, tranh }) {
     tru(g, .012, .3, VANG, x, y + .33, z); const q = khoi(g, new T.SphereGeometry(.22, 18, 12), new T.MeshLambertMaterial({ color: 0xd81f1f, emissive: 0x7a0c0c }), x, y, z); q.scale.y = .82;
     for (const k of [-1, 1]) tru(g, .1, .05, VANG, x, y + k * .18, z); tru(g, .035, .24, VANG, x, y - .33, z, .015);
   };
-  for (const x of [-7.7, -4.3, .5, 3.95, 6.4]) long(x, 2.98, -5.45);
-  for (const z of [-4.7, -1.6, 3]) long(-7.6, 2.95, z);
+  for (const x of [-7.95, -5.3, 1.97, 3.95, 6.3]) long(x, 3.72, -5.45);
+  for (const z of [-4.7, -1.6, 3]) long(-7.6, 3.45, z);
 
   // Mai vàng, đào hồng và quất
   function cayHoa(x, z, cao, hoa, hat) {
