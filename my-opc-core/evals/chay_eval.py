@@ -384,11 +384,11 @@ def gt09(tam: Path) -> None:
         so("văn phòng ảo: đủ tệp chạy trên máy, đúng kiểu JavaScript", dem, 6)
         def tai_tc(so_hieu, ten):
             return goi("POST", f"/api/tai_tieu_chuan?so_hieu={quote(so_hieu)}&ten={quote(ten)}", b"%PDF-1", the)[0]
-        ma = [tai_tc("QCVN 06:2022/BXD", "qc06.pdf"), tai_tc("QCVN 06:2022/BXD", "qc06.pdf"), tai_tc("Lạ 1", "a.pdf"), tai_tc("", "khac.pdf"), tai_tc("", "a.exe")]
+        ma = [tai_tc("36/2025/TT-BCA", "qc06.pdf"), tai_tc("36/2025/TT-BCA", "qc06.pdf"), tai_tc("Lạ 1", "a.pdf"), tai_tc("", "khac.pdf"), tai_tc("", "a.exe")]
         tc = goi("GET", "/api/tieu_chuan")[1]
-        qc = next(d for d in tc["so"] if d["so_hieu"] == "QCVN 06:2022/BXD")
+        qc = next(d for d in tc["so"] if d["so_hieu"] == "36/2025/TT-BCA")
         so("tải tiêu chuẩn lên đúng văn bản, không ghi đè, không tự đổi hiệu lực", (ma, qc["tep"], qc["nhan"] == "DÙNG ĐƯỢC", tc["tep_khac"]),
-           ([200, 400, 400, 200, 400], ["QCVN-06-2022-BXD/qc06.pdf"], False, ["khac.pdf"]))
+           ([200, 400, 400, 200, 400], ["36-2025-TT-BCA/qc06.pdf"], False, ["khac.pdf"]))
         so("chặn tên miền lạ", goi("GET", "/api/tong_quan", host="xau.example")[0], 403)
         so("chặn lệnh ghi không có mã phiên", goi("POST", "/api/tao_du_an", {"ma": "X"})[0], 403)
         so("chặn đọc tệp ngoài thư mục web", goi("GET", "/%2e%2e/trung_tam.py")[0], 404)
@@ -516,7 +516,7 @@ def gt10(tam: Path) -> None:
     so("chặn tệp ngoài dự án", bi_chan(k.gui, da, ["../x.txt"], "", True), True)
     so("mẫu checklist trống gửi được", k.co_gia(da / "01_lam_viec/checklist-boq-pccc.xlsx"), "")
     v, _ = k.gui(da, ["04_draft/mb.txt"], "", True)
-    so("đề bài chỉ nêu văn bản dùng được", ("TCVN 7336:2021" in (v / "AGENTS.md").read_text(encoding="utf-8"), "QCVN 06:2022" in (v / "AGENTS.md").read_text(encoding="utf-8")), (True, False))
+    so("đề bài chỉ nêu văn bản dùng được", ("TCVN 7336:2021" in (v / "AGENTS.md").read_text(encoding="utf-8"), "TCVN 5738:2021" in (v / "AGENTS.md").read_text(encoding="utf-8")), (True, False))
     so("chưa có phản hồi thì báo", bi_chan(k.nhan, da), True)
     tra_loi(v, dict(ma="KC-001"), dict(ma="KC-001"))
     so("chặn mã trùng", bi_chan(k.nhan, da), True)

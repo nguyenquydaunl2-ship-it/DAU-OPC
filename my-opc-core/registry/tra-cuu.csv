@@ -100,3 +100,42 @@ TR-098,Bình chữa cháy,"Đám cháy loại A, nguy hiểm trung bình: công 
 TR-099,Bình chữa cháy,"Đám cháy loại A, nguy hiểm cao: công suất | khoảng cách di chuyển | diện tích tối đa mỗi bình",4-A | 15 m | 100 m²,,,TCVN 7435-1:2004,Bảng 1
 TR-100,Bình chữa cháy,Số bình tối thiểu mỗi tầng,2,bình,Tầng nhỏ hơn 100 m²: có thể 1 bình,TCVN 7435-1:2004,7.2.2
 TR-101,Bình chữa cháy,Công trình đang thi công: bình bột ABC ≥ 4 kg,1 bình mỗi 500 m²,,Bán kính bảo vệ 25 m; gấp đôi nếu xe chữa cháy không tiếp cận được,QCVN 10:2025/BCA,2.6.5
+TR-102,Chữa cháy nước,Trạm bơm đặt trong nhà: tường | sàn | cửa ngăn cháy,REI 150 | REI 60 | EI 70,,"Công trình thuộc 1.1; đặt tầng 1 hoặc hầm 1, tầng khác phải có điều kiện",QCVN 02:2020/BCA,2.1.2
+TR-103,Chữa cháy nước,Trạm bơm đặt độc lập: khoảng cách tối thiểu tới nhà khác,16,m,"Công trình thuộc 1.1; không quy định khi trạm bậc chịu lửa I, II hoặc có tường ngăn cháy",QCVN 02:2020/BCA,2.1.1
+TR-104,Chữa cháy nước,Chiều cao thông thủy trạm bơm không có thiết bị nâng,"≥ 2,2",m,Công trình thuộc 1.1,QCVN 02:2020/BCA,2.1.5
+TR-105,Chữa cháy nước,Bệ bơm phía ống hút tới tường | lối đi quanh móng chung hai bơm,"≥ 1 | ≥ 0,7",m,Công trình thuộc 1.1,QCVN 02:2020/BCA,2.1.4
+TR-106,Chữa cháy nước,Tủ điều khiển bơm tới bồn nhiên liệu khi không có vách ngăn,≥ 2,m,Công trình thuộc 1.1,QCVN 02:2020/BCA,2.1.4
+TR-107,Đèn sự cố & EXIT,Chiếu sáng sự cố trong trạm bơm chữa cháy,≥ 3,giờ,Công trình thuộc 1.1; không lấy nguồn từ ắc quy khởi động bơm,QCVN 02:2020/BCA,2.1.7
+TR-108,Chữa cháy nước,Lưu lượng lớn nhất của bơm so với lưu lượng thiết kế,≥ 150,%,Công trình thuộc 1.1,QCVN 02:2020/BCA,2.2.2
+TR-109,Chữa cháy nước,Cột áp bơm khi lưu lượng bằng 0 so với cột áp thiết kế,101 đến 140,%,Công trình thuộc 1.1,QCVN 02:2020/BCA,2.2.2
+TR-110,Chữa cháy nước,Cột áp bơm tại 150 % lưu lượng thiết kế so với cột áp thiết kế,≥ 65,%,Công trình thuộc 1.1,QCVN 02:2020/BCA,2.2.2
+TR-111,Chữa cháy nước,Số ống hút khi trạm có từ 2 bơm,≥ 2,ống,Công trình thuộc 1.1; trừ bơm tua bin trục đứng,QCVN 02:2020/BCA,2.2.4
+TR-112,Chữa cháy nước,Bơm bù áp: áp lực dừng,115,%,"Công trình thuộc 1.1; so với áp lực làm việc của bơm chữa cháy, cộng áp tĩnh cửa hút",QCVN 02:2020/BCA,2.2.5
+TR-113,Chữa cháy nước,Chênh áp khởi động: bù áp dưới mức dừng | bơm chính dưới bù áp | dự phòng dưới bơm chính,"≥ 1 | ≥ 0,5 | ≥ 1",bar,Công trình thuộc 1.1,QCVN 02:2020/BCA,2.2.5
+TR-114,Chữa cháy nước,Số bơm dự phòng khi có 1 đến 3 bơm chính | từ 4 bơm chính,≥ 1 | ≥ 2,bơm,Công trình thuộc 1.1; công suất tương đương bơm chính,QCVN 02:2020/BCA,2.2.8
+TR-115,Chữa cháy nước,Lưu lượng bơm bù áp so với bơm chữa cháy,≥ 1,%,Công trình thuộc 1.1,QCVN 02:2020/BCA,2.3.1
+TR-116,Chữa cháy nước,Áp lực duy trì của bơm bù cao hơn áp lực chữa cháy thiết kế,"0,3 đến 0,8",bar,Công trình thuộc 1.1,QCVN 02:2020/BCA,2.3.2
+TR-117,Chữa cháy nước,Ống tín hiệu áp lực: đường kính | khoảng cách hai van một chiều,"≥ 15 mm | ≥ 1,5 m",,Công trình thuộc 1.1; ống thép không rỉ hoặc đồng,QCVN 02:2020/BCA,2.3.7 và 2.3.9
+TR-118,Điện & liên động,Nguồn điện cho bơm điện chữa cháy,≥ 2,nguồn,Công trình thuộc 1.1; được dùng 1 nguồn khi bơm dự phòng là diesel,QCVN 02:2020/BCA,2.4.1.6.1
+TR-119,Điện & liên động,Sụt áp tối đa tại tủ bơm khi khởi động | tại động cơ khi chạy 115 % tải,15 | 5,%,Công trình thuộc 1.1,QCVN 02:2020/BCA,2.4.1.6.5
+TR-120,Chữa cháy nước,Động cơ diesel: thời gian chạy liên tục | dự trữ công suất trục,≥ 4 giờ | ≥ 110 %,,Công trình thuộc 1.1,QCVN 02:2020/BCA,2.4.2.2 và 2.4.2.3
+TR-121,Chữa cháy nước,Kho giá đỡ cao: thời gian cấp nước tối thiểu,1,giờ,Lấy theo tiêu chuẩn khác nếu cao hơn,TCVN 14496:2025,4.8
+TR-122,Chữa cháy nước,"Kho giá đỡ cao, một tầng đầu phun: chiều cao phòng | chiều cao xếp hàng tối đa","14 | 12,5",m,Nhóm nguy cơ cháy 5 và 6 của TCVN 7336,TCVN 14496:2025,5.1
+TR-123,Chữa cháy nước,"Kho giá đỡ cao, một tầng đầu phun: tán đầu phun tới đỉnh hàng","≥ 0,9",m,,TCVN 14496:2025,5.2
+TR-124,Chữa cháy nước,Kho giá đỡ cao: diện tích tính toán tối thiểu,90,m²,Một tầng (5.3) và nhiều tầng đầu phun (6.6),TCVN 14496:2025,5.3 và 6.6
+TR-125,Chữa cháy nước,"Kho giá đỡ cao, một tầng: khoảng cách đầu phun khi phòng cao đến 9,1 m | trên 9,1 m","≤ 3,5 | ≤ 3,0",m,"Không nhỏ hơn 2,0 m",TCVN 14496:2025,5.4
+TR-126,Chữa cháy nước,"Kho giá đỡ cao, một tầng: chiều cao xếp hàng tối đa khi dùng pallet nhựa, gỗ","7,5",m,Phải dùng giá đỡ chuyên dụng,TCVN 14496:2025,5.13
+TR-127,Chữa cháy nước,"Kho giá đỡ cao, nhiều tầng: cường độ phun dưới mái khi xếp hàng đến 16 m | trên 16 m","≥ 0,12 | ≥ 0,18",l/(s.m²),,TCVN 14496:2025,6.6
+TR-128,Chữa cháy nước,Kho giá đỡ cao: bước cao độ tối đa giữa các tấm chắn ngang trong kệ,"4,5",m,"Tấm chắn đặc, vật liệu không cháy",TCVN 14496:2025,6.15
+TR-129,Chữa cháy nước,Trụ nước ngoài nhà: bán kính phục vụ tối đa,400,m,Đo theo đường đi của vòi; bản 2022 chưa sửa ghi 200 m,QCVN 06:2022/BXD,5.1.4.7 (Sửa đổi 1:2023)
+TR-130,Chữa cháy nước,Số trụ phục vụ mỗi điểm khi lưu lượng từ 15 L/s | dưới 15 L/s,≥ 2 | ≥ 1,trụ,QCVN 10:2025/BCA H.1.4 dùng mốc 25 L/s; chọn yêu cầu chặt hơn,QCVN 06:2022/BXD,5.1.4.7 (Sửa đổi 1:2023)
+TR-131,Chữa cháy nước,Trụ nước: khoảng cách tới mép đường | tới tường nhà,"≤ 2,5 | ≥ 1",m,,QCVN 06:2022/BXD,5.1.4.6
+TR-132,Chữa cháy nước,Thời gian kích hoạt bơm chữa cháy từ khi có tín hiệu báo cháy,≤ 3,phút,,QCVN 06:2022/BXD,5.3.2
+TR-133,Hút khói & cấp bù,Hành lang không thông gió tự nhiên phải thoát khói khi dài hơn,15,m,"Nhà từ 2 tầng: sản xuất, kho hạng A, B, C; công cộng; hỗn hợp. Xem miễn trừ ở chú thích và D.3",QCVN 06:2022/BXD,D.2 c
+TR-134,Hút khói & cấp bù,"Gian phòng có chữa cháy tự động bằng nước, bọt được miễn thoát khói khi diện tích đến",200,m²,"Trừ hạng A, B, phòng thông trực tiếp buồng thang N2, N3 và gara kín",QCVN 06:2022/BXD,D.3 a
+TR-135,Hút khói & cấp bù,Chiều dài hành lang tối đa cho một cửa thu khói: thẳng | gấp khúc | vòng kín,45 | 30 | 20,m,,QCVN 06:2022/BXD,D.6
+TR-136,Hút khói & cấp bù,Ô cửa thông gió tự nhiên khi cháy: mép dưới | tổng diện tích,"≥ 2,2 m | ≥ 2,5 % sàn",,Phương án phân bố đều trên kết cấu bao che,QCVN 06:2022/BXD,D.2 chú thích 4
+TR-137,Hút khói & cấp bù,Biên dưới lớp khói so với sàn cao nhất có thể đi bộ,≥ 2,m,,QCVN 06:2022/BXD,D.1.2 và D.8
+TR-138,Hút khói & cấp bù,Ống dẫn khói: ngoài khoang cháy | gara kín | ống đứng trong khoang | còn lại,EI 120 | EI 60 | EI 45 | EI 30,,Miễn giảm theo chú thích 3 và 4,QCVN 06:2022/BXD,D.9 b
+TR-139,Hút khói & cấp bù,"Áp suất dư buồng thang N2, khoang đệm, giếng thang máy",20 đến 50,Pa,"Cửa đóng trên lối thoát nạn cũng không vượt quá 50 Pa; TCVN 5687:2024 ghi 150 Pa, dùng giá trị quy chuẩn",QCVN 06:2022/BXD,D.11 và D.12
+TR-140,Hút khói & cấp bù,"Vận tốc khí qua cửa mở của khoang đệm vào buồng thang N2, N3","≥ 1,3",m/s,,QCVN 06:2022/BXD,D.11
