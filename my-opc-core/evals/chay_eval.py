@@ -157,6 +157,10 @@ def gt03() -> None:
     so("đủ số mục", set(kq), set(da))
     for k, v in da.items():
         so(k, kq.get(k), v)
+    that = {d["so_hieu"]: d for d in c.doc_csv(c.TIEU_CHUAN)}
+    thay = c.doc_csv(c.DA_THAY)
+    so("văn bản bị thay thế không còn trong sổ nhưng vẫn bị chặn", ({xet_van_ban(d["so_hieu"], that, ngay)[0] for d in thay}, [d["so_hieu"] for d in thay if d["so_hieu"] in that], [h for h, d in that.items() if d["trang_thai"] == "bi_thay_the"]), ({"HẾT HIỆU LỰC"}, [], []))
+    so("văn bản thay thế đều có trong sổ", [d["thay_bang"] for d in thay if d["thay_bang"] not in that], [])
 
 
 def gt04(tam: Path) -> None:
@@ -431,7 +435,15 @@ def gt09(tam: Path) -> None:
         so("duyệt xong thì cho hoàn thành", goi("POST", "/api/cap_nhat_viec", tep | {"trang_thai": "xong"}, the)[0], 200)
         r = chay(viec="bao_cao_cuoi")
         so("đủ điều kiện thì lập được báo cáo cuối", (r["ma_thoat"], r["tep"].startswith("04_draft/bao-cao-cuoi-")), (0, True))
+        ht = lambda **b: goi("POST", "/api/hoan_thien", {"du_an": "DA001", **b}, the)[1]
+        xem = lambda: next(d for d in goi("GET", "/api/tong_quan")[1]["du_an"] if d["ma"] == "DA001")
+        truoc = sorted(f.name for f in da.rglob("*") if f.is_file())
+        ht(xong=True)
+        sau = xem()
+        ht(xong=False)
+        so("đánh dấu hoàn thiện rồi mở lại: đúng trạng thái, có báo cáo, không mất tệp", (sau["hoan_thien"], sau["bao_cao"] == r["tep"], xem()["hoan_thien"], [t for t in truoc if t not in {f.name for f in da.rglob("*")}]), (str(dt.date.today()), True, "", []))
         goi("POST", "/api/mo_ho_so", {"du_an": "DA001", "he": "chua_chay"}, the)
+        so("còn việc dở thì hỏi lại trước khi đánh dấu", (bool(ht(xong=True).get("con")), xem()["hoan_thien"]), (True, ""))
         ds = [p for p in goi("GET", "/api/chi_tiet?ma=DA001")[1]["phieu"] if p.get("phan")]
         p1, p2 = ({"du_an": "DA001", "tep": p["_tep"]} for p in sorted(ds, key=lambda p: p["phan"]))
         cap = lambda p, **b: goi("POST", "/api/cap_nhat_viec", p | b, the)[0]
@@ -869,7 +881,17 @@ def gt13(tam: Path) -> None:
     goc.parent.mkdir(parents=True)
     goc.write_text("mẫu", encoding="utf-8")
     so("lấy bài học từ bản có nhiều bài đã duyệt nhất", ("3 bài học" in kp.bo_nho(moi), kp.so_bai(moi / "memory"), kp.so_bai(cu / "memory")), (True, 3, 3))
-    so("mở dự án của bản cũ", kp.thu_muc_du_an(moi)[0], tam / "cu" / "projects")
+    so("mở dự án của bản cũ", kp.thu_muc_du_an(moi, tam / "nho.json")[0], (tam / "cu" / "projects").resolve())
+    for t in ("DA001", "DA002"):
+        (tam / "it/projects" / t / "04_draft").mkdir(parents=True)
+    for t, luc in (("cu/projects/DA001", 2e9), ("it/projects/DA001", 1e9)):
+        (tam / t / "01_lam_viec").mkdir()
+        (tam / t / "01_lam_viec/a.txt").write_text("a", encoding="utf-8")
+        os.utime(tam / t / "01_lam_viec/a.txt", (luc, luc))
+    nho = tam / "nho.json"
+    so("nhiều bản cũ thì mở bản làm việc gần nhất, không phải bản nhiều dự án nhất", (kp.thu_muc_du_an(moi, nho)[0], len(kp.ds_kho(moi, nho))), ((tam / "cu/projects").resolve(), 2))
+    kp.ghi_nho(kp.tim_kho(str(tam / "it/projects/DA002")), nho)
+    so("nhớ thư mục chủ OPC đã chọn", kp.thu_muc_du_an(moi, nho)[0], (tam / "it/projects").resolve())
     so("đã có bộ nhớ thì không đụng", (kp.bo_nho(it), kp.so_bai(it / "memory")), ("", 1))
     le = tam / "a/b/c/le/DAU-OPC/my-opc-core"
     shutil.copytree(moi / "memory-goc", le / "memory-goc")

@@ -32,6 +32,9 @@ def cong_thang(ngay: dt.date, so_thang: int) -> dt.date:
 def xet_van_ban(so_hieu: str, so: dict[str, dict], hom_nay: dt.date) -> tuple[str, str]:
     d = so.get(so_hieu)
     if d is None:
+        # Văn bản cũ đã bỏ khỏi sổ nhưng hồ sơ cũ có thể còn viện dẫn: vẫn chặn và chỉ bản thay.
+        if thay := next((x["thay_bang"] for x in c.doc_csv(c.DA_THAY) if x["so_hieu"] == so_hieu), ""):
+            return "HẾT HIỆU LỰC", f"Xem {thay}"
         if so_hieu.startswith(("QCVN", "TCVN")) and ":" not in so_hieu:
             return "THIẾU NĂM", "Phải ghi đủ năm ban hành"
         return "CHƯA CÓ TRONG SỔ", "Bổ sung vào registry/tieu-chuan.csv"

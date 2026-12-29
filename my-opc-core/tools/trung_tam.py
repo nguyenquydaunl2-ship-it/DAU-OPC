@@ -53,6 +53,9 @@ class LoiNhap(ValueError):
 
 class TrungTam:
     def __init__(self, goc: Path):
+        self.dat_goc(goc)
+
+    def dat_goc(self, goc: Path) -> None:
         self.goc = goc
         self.he_thong = goc / "_he-thong"
         self.kho_tc = self.he_thong / "tieu-chuan"  # tiêu chuẩn tải lên, đi cùng thư mục projects khi đổi máy
@@ -91,7 +94,8 @@ class TrungTam:
                 p["_cho_kiem"] = kiem_cheo.cho_kiem(da, p)
             if p.get("trang_thai") != "xong":
                 p["_khoa"] = kiem_cheo.bi_khoa(da, p)
-        return d | {"tu_dong": goi_anti.trang_thai(da)}
+        bc = sorted((da / "04_draft").glob("bao-cao-cuoi-*.pptx"), key=lambda f: f.stat().st_mtime) if d["hoan_thien"] else []
+        return d | {"tu_dong": goi_anti.trang_thai(da), "bao_cao": bc[-1].relative_to(da).as_posix() if bc else ""}
 
     def tong_quan(self, _q) -> dict:
         da = [self.thu_thap(d) for d in du_lieu.ds_du_an(self.goc)]
@@ -99,6 +103,25 @@ class TrungTam:
         nhat_ky = self.he_thong / "nhat-ky.csv"
         return {"du_an": da, "hieu_luc": dem.most_common(), "de_xuat": len(self.ds_de_xuat()),
                 "nhat_ky": c.doc_csv(nhat_ky)[-12:][::-1] if nhat_ky.exists() else [], "goc": str(self.goc)}
+
+    def kho_du_an(self, _q) -> dict:
+        """Các thư mục projects trên máy, vì mỗi lần giải nén bản mới có thể còn dữ liệu ở bản cũ."""
+        def mot(d: Path) -> dict:
+            vong = kiem_cheo.cac_vong(d)
+            return {"ma": d.name, "vong": len(vong), "y": len(kiem_cheo.con_mo(kiem_cheo.vong_co_kq(d))) if vong else 0}
+        nay = self.goc.resolve()
+        ds = dict.fromkeys([*khoi_phuc.ds_kho(), *([nay] if du_lieu.ds_du_an(nay) else [])])
+        return {"kho": [{"goc": str(k), "dang_mo": k == nay, "luc": dt.datetime.fromtimestamp(khoi_phuc.lan_cuoi(k)), "du_an": [mot(d) for d in du_lieu.ds_du_an(k)]} for k in ds]}
+
+    def doi_kho(self, b: dict) -> dict:
+        kho = khoi_phuc.tim_kho(str(b.get("duong_dan", "")))
+        if kho is None:
+            raise LoiNhap("Không thấy dự án nào ở đường dẫn này. Dán đường dẫn thư mục projects hoặc thư mục của dự án.")
+        if goi_anti.DANG:
+            raise LoiNhap("Antigravity đang chạy, chờ xong rồi đổi thư mục.")
+        khoi_phuc.ghi_nho(kho)
+        self.dat_goc(kho)
+        return {"thong_bao": f"Đang mở {kho}. Lần sau tự mở lại thư mục này."}
 
     def chi_tiet(self, q) -> dict:
         da = self.du_an(q.get("ma"))
@@ -313,6 +336,23 @@ class TrungTam:
             raise LoiNhap(ra.removeprefix("LỖI: "))
         self.ghi_nhat_ky("Tạo dự án", b["ma"].strip(), "Xong")
         return {"thong_bao": f"Đã tạo dự án {b['ma'].strip()}.", "ma": b["ma"].strip()}
+
+    def hoan_thien(self, b: dict) -> dict:
+        """Chủ OPC tự xếp dự án vào mục Đã hoàn thiện hoặc mở lại; chỉ ghi dấu, không chuyển tệp."""
+        da = self.du_an(b.get("du_an"))
+        if not b.get("xong"):
+            du_lieu.ghi_hoan_thien(da, "")
+            self.ghi_nhat_ky("Mở lại dự án", da.name, "Xong")
+            return {"thong_bao": f"Đã đưa {da.name} về mục Dự án."}
+        if goi_anti.trang_thai(da).get("trang_thai") == "dang_chay":
+            raise LoiNhap("Antigravity đang kiểm dự án này, chờ xong rồi đánh dấu.")
+        rfi = [r for r in du_lieu.thu_thap(da)["rfi"] if r.get("trang_thai") != "Đóng"]
+        con = kiem_cheo.chua_xong(da) + ([f"Còn {len(rfi)} RFI chưa đóng."] if rfi else [])
+        if con and not b.get("dong_y"):
+            return {"con": con}
+        du_lieu.ghi_hoan_thien(da, dt.date.today().isoformat())
+        self.ghi_nhat_ky("Hoàn thiện dự án", da.name, "Còn điểm chưa xong" if con else "Xong")
+        return {"thong_bao": f"Đã chuyển {da.name} sang mục Đã hoàn thiện."}
 
     def giao_viec(self, b: dict) -> dict:
         da = self.du_an(b.get("du_an"))
@@ -533,9 +573,9 @@ class TrungTam:
         return self.trong(self.du_an(q.get("ma")), q.get("tep", ""))
 
 
-GET = ("tong_quan", "chi_tiet", "tieu_chuan", "tra_cuu", "bo_nho", "bo_nao", "tai_lieu", "de_xuat")
-POST = ("luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "giao_viec", "mo_ho_so", "cap_nhat_viec", "chon_y", "chay")
-KHOA_GHI = {"luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "cap_nhat_viec", "chon_y"}
+GET = ("tong_quan", "chi_tiet", "kho_du_an", "tieu_chuan", "tra_cuu", "bo_nho", "bo_nao", "tai_lieu", "de_xuat")
+POST = ("luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "giao_viec", "mo_ho_so", "cap_nhat_viec", "chon_y", "doi_kho", "hoan_thien", "chay")
+KHOA_GHI = {"luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "cap_nhat_viec", "chon_y", "doi_kho", "hoan_thien"}
 
 
 class MayChu(ThreadingHTTPServer):

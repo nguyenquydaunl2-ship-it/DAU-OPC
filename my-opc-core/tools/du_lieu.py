@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 import re
 from collections import Counter
 from pathlib import Path
@@ -17,6 +18,18 @@ THU_MUC_AN = {"_BAK", "00_goc", "ho-so"}
 
 def ds_du_an(goc: Path) -> list[Path]:
     return sorted(d for d in goc.glob("*") if (d / "04_draft").is_dir())
+
+
+def hoan_thien(da: Path) -> str:
+    """Ngày chủ OPC đánh dấu hoàn thiện; rỗng là còn dở dang."""
+    try:
+        return str(json.loads((da / "hoan-thien.json").read_text(encoding="utf-8")).get("ngay") or "")
+    except (OSError, ValueError, AttributeError):
+        return ""
+
+
+def ghi_hoan_thien(da: Path, ngay: str) -> None:
+    (da / "hoan-thien.json").write_text(json.dumps({"ngay": ngay}), encoding="utf-8")
 
 
 def tim(da: Path, mau: str) -> list[Path]:
@@ -84,4 +97,4 @@ def thu_thap(da: Path) -> dict:
             rfi += doc_rfi(f)
         except Exception:  # tệp hỏng hoặc đang mở dở: báo tên, không làm hỏng cả trang
             hong.append(f.name)
-    return {"ma": da.name, "phieu": phieu, "rfi": rfi, "ket_qua": ket_qua_kiem_tra(da), "tep_hong": hong}
+    return {"ma": da.name, "phieu": phieu, "rfi": rfi, "ket_qua": ket_qua_kiem_tra(da), "tep_hong": hong, "hoan_thien": hoan_thien(da)}

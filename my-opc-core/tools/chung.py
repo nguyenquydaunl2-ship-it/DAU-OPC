@@ -9,6 +9,7 @@ from pathlib import Path
 CORE = Path(__file__).resolve().parent.parent
 DANH_MUC = CORE / "registry" / "danh-muc-boq.csv"
 TIEU_CHUAN = CORE / "registry" / "tieu-chuan.csv"
+DA_THAY = CORE / "registry" / "da-bi-thay-the.csv"
 
 # Nhãn kết quả dùng chung cho script và Excel, theo thứ tự ưu tiên khi xét một dòng.
 MA_LA = "MÃ LẠ"

@@ -6,6 +6,7 @@ Chỉ chép, không xóa và không sửa bản cũ.
 """
 from __future__ import annotations
 
+import json
 import shutil
 from pathlib import Path
 
@@ -43,13 +44,51 @@ def bo_nho(core: Path = c.CORE) -> str:
     return f"Đã chép {n} bài học đã duyệt từ {cu}" if n else "Tạo bộ nhớ mới, chưa có bài học nào được duyệt."
 
 
-def thu_muc_du_an(core: Path = c.CORE) -> tuple[Path, str]:
-    """Bản mới chưa có dự án thì mở tại chỗ thư mục projects của bản cũ, không chép."""
-    rieng = core.parent.parent / "projects"
-    if du_lieu.ds_du_an(rieng):
-        return rieng, ""
-    cu = max((k.parent.parent / "projects" for k in ban_khac(core)), key=lambda p: len(du_lieu.ds_du_an(p)), default=rieng)
-    return (cu, f"Dùng {len(du_lieu.ds_du_an(cu))} dự án có sẵn ở {cu}") if du_lieu.ds_du_an(cu) else (rieng, "")
+# Lựa chọn của chủ OPC để ngoài thư mục cài đặt nên bản sau vẫn nhớ.
+NHO = Path.home() / ".dau-opc.json"
+
+
+def lan_cuoi(kho: Path) -> float:
+    """Lần làm việc gần nhất trong thư mục projects."""
+    return max((f.stat().st_mtime for d in du_lieu.ds_du_an(kho) for con in ("01_lam_viec", "04_draft", "05_kiem_cheo") for f in (d / con).rglob("*") if f.is_file()), default=0)
+
+
+def da_nho(nho: Path) -> Path | None:
+    try:
+        p = Path(json.loads(nho.read_text(encoding="utf-8"))["projects"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return p if du_lieu.ds_du_an(p) else None
+
+
+def ghi_nho(kho: Path, nho: Path = NHO) -> None:
+    nho.write_text(json.dumps({"projects": str(kho)}, ensure_ascii=False), encoding="utf-8")
+
+
+def ds_kho(core: Path = c.CORE, nho: Path = NHO) -> list[Path]:
+    """Mọi thư mục projects có dự án, bản làm việc gần nhất đứng đầu."""
+    khac = ban_khac(core)
+    ung = [k.parent.parent / "projects" for k in (core, *khac)] + [k.parent / "projects" for k in khac]
+    ds = {p.resolve() for p in (*ung, da_nho(nho)) if p and du_lieu.ds_du_an(p)}
+    return sorted(ds, key=lan_cuoi, reverse=True)
+
+
+def tim_kho(nhap: str) -> Path | None:
+    """Nhận đường dẫn projects, thư mục cài đặt, hoặc chính thư mục một dự án."""
+    p = Path(nhap.strip().strip('"'))
+    if not nhap.strip() or not p.is_absolute():
+        return None
+    return next((x.resolve() for x in (p, p / "projects", p.parent / "projects", p.parent) if du_lieu.ds_du_an(x)), None)
+
+
+def thu_muc_du_an(core: Path = c.CORE, nho: Path = NHO) -> tuple[Path, str]:
+    """Mở tại chỗ, không chép: thư mục chủ OPC đã chọn, không có thì thư mục làm việc gần nhất."""
+    rieng, ds = core.parent.parent / "projects", ds_kho(core, nho)
+    chon = da_nho(nho) or (ds[0] if ds else rieng)
+    tin = f"Dùng {len(du_lieu.ds_du_an(chon))} dự án có sẵn ở {chon}" if ds and chon.resolve() != rieng.resolve() else ""
+    if len(ds) > 1:
+        tin += f"\nCó {len(ds)} thư mục dự án trên máy. Thiếu dữ liệu thì vào trang Dự án để đổi."
+    return chon, tin.strip()
 
 
 if __name__ == "__main__":
