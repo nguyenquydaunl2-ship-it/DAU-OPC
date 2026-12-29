@@ -108,6 +108,10 @@ def lap(du_an: Path, luc: dt.datetime) -> str:
         dong += [f"| {o(k)} | {n} |" for k, n in Counter(d[khoa] for d in ds).most_common()] + [""]
     if not co:
         dong.append("Chưa có kết quả kiểm tra.")
+    vong = sorted(du_an.glob("05_kiem_cheo/vong-*/can-sua.csv"))
+    if khong := [d for d in c.doc_csv(vong[-1]) if d.get("chu_quyet") == "khong_sua"] if vong else []:
+        dong += ["", "### Ý chủ OPC không chấp nhận sửa", "", "| Mã | Mức | Tệp, vị trí | Đề xuất của người kiểm | Lý do không sửa |", "|---|---|---|---|---|"]
+        dong += [f"| {o(d['ma'])} | {o(d['muc_do'])} | {o(d['tep'])}, {o(d['vi_tri'])} | {o(d['de_xuat'])} | {o(d['chu_ly_do'])} |" for d in khong]
     dong += ["", "## 5. Nhận định của brain", "", "- (điền: tối đa 5 điểm quan trọng nhất, dẫn tới dòng ở mục 1-4)", "",
              "## 6. Phê duyệt", "", "Chủ OPC: ................  Ngày: ................", ""]
     return "\n".join(dong)

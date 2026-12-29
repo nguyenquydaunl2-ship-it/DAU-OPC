@@ -31,16 +31,17 @@ Chưa có công cụ phù hợp: viết script hoặc công thức mới, thử 
 
 ## Kiểm tra chéo bằng Antigravity
 Antigravity là **công cụ của `check`**, không phải vai thứ năm, không có thẩm quyền.
-1. `fp` xong hồ sơ → chủ OPC chọn tệp và đồng ý gửi → `kiem_cheo.py gui`. AI không tự thêm `--dong-y`, `--uy-quyen`, `--tu-sua`, `--xem-du-an` (gửi đường dẫn dự án, chỉ đọc). Tệp khối lượng của `qs` không gửi.
-2. `goi_anti.py` tự gọi Antigravity và tự nhận kết quả (bước 3). Chưa cài CLI thì chủ OPC mở đúng thư mục `05_kiem_cheo/vong-NN/` bằng Antigravity.
-3. `kiem_cheo.py nhan`: ý hợp lệ giao `fp` (L1); ý đổi thiết kế thành phiếu L2 chờ chủ OPC. Có ủy quyền trong lượt gửi (`--uy-quyen`) thì một phiên Antigravity **riêng** xét; chưa chắc thì chuyển chủ OPC.
-4. Có `--tu-sua`: một phiên khác viết lệnh sửa, `tu_sua.py` kiểm rồi áp lên bản copy mới `*-SUA-NN` trong `04_draft/` và gửi kiểm lại. Một lỗi sửa 2 lần chưa đạt thì dừng báo chủ OPC. PDF, DWG, ảnh và phần cần tính toán phải sửa tay.
-5. Sửa tay: `fp` sửa xong thì gửi vòng mới. Phiếu sửa chỉ đóng được khi vòng mới xác nhận đã đạt.
+1. `fp` xong hồ sơ → chủ OPC ghi đề bài (`01_lam_viec/de-bai.md`), chọn tệp và đồng ý gửi → `kiem_cheo.py gui`. AI không tự thêm `--dong-y`, `--uy-quyen`, `--xem-du-an`, `--toan-bo`. Tệp khối lượng của `qs` không gửi.
+2. `goi_anti.py` tự gọi Antigravity và tự nhận kết quả, **một lần cho mỗi lượt gửi**. Chưa cài CLI thì chủ OPC mở đúng thư mục `05_kiem_cheo/vong-NN/` bằng Antigravity.
+3. Chủ OPC chọn Sửa, Không sửa (kèm lý do) hoặc Tôi đã tự sửa cho từng ý trên web. AI không tự điền các cột `chu_*`. Ý liên quan chi phí hoặc đổi thiết kế luôn chờ chủ OPC. `--uy-quyen` chỉ thêm ý kiến của Trưởng phòng.
+4. Lỗi bảng tính, trình bày: chủ OPC đã cho phép tự sửa trên bản copy, không hỏi. Chỉ áp dụng khi không ảnh hưởng chi phí, không đụng cỡ, số lượng, thiết bị.
+5. `tu_sua.py` kiểm lệnh sửa rồi áp lên bản copy mới `*-SUA-NN` trong `04_draft/`, không tự gửi kiểm lại. Một ý sửa 2 lần chưa được thì dừng báo chủ OPC. PDF, DWG, ảnh và phần cần tính toán phải sửa tay.
+6. Ý Không sửa không tính là còn mở, đi theo các vòng sau kèm lý do; chỉ mở lại khi Antigravity nêu căn cứ mới.
 
 ## Chốt kiểm trước khi trình
-- Hồ sơ 2 phần: vòng kiểm của phần đang làm sạch lỗi thì phần đó tự đóng, phần sau tự mở.
+- Hồ sơ 2 phần: vòng kiểm của phần đang làm hết ý mở thì phần đó tự đóng, phần sau tự mở.
 - Phiếu L2 khác chỉ được trình chủ OPC khi một vòng kiểm có chọn phiếu đó (`--phieu TASK-XXXX`) đã hết ý mở và hồ sơ không đổi sau khi kiểm.
-- Báo cáo cuối chỉ lập khi: vòng cuối hết ý mở, hồ sơ không đổi, mọi phiếu đã xong.
+- Báo cáo cuối chỉ lập khi: vòng cuối hết ý mở, mọi phiếu đã xong, hồ sơ không đổi ngoài phần sửa theo góp ý. Phần đã sửa chưa kiểm lại phải ghi rõ trong báo cáo.
 - Hồ sơ do Antigravity vẽ thì mở **phiên mới** để kiểm, hoặc dùng AI khác. Phiên đã vẽ không tự kiểm bài của mình.
 - Không có Antigravity thì dùng một AI khác với bên đã làm hồ sơ, ghi `phan-hoi.csv` đúng mẫu. Không tự ghi "đạt" khi chưa đọc hồ sơ.
 

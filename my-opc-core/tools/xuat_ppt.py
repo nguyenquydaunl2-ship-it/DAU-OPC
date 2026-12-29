@@ -61,10 +61,10 @@ class Bo:
         self.chu(s, .6, 6.95, 12, .35, self.chan, 11, mau=RGBColor(0xC9, 0xD6, 0xE4) if toi else MO)
         return s
 
-    def bang(self, tieu_de: str, cot: list[tuple[str, float]], dong: list[list[str]]):
-        for i in range(0, len(dong), MOI_TRANG):
-            phan = dong[i:i + MOI_TRANG]
-            s = self.trang(tieu_de + (f" ({i // MOI_TRANG + 1}/{-(-len(dong) // MOI_TRANG)})" if len(dong) > MOI_TRANG else ""))
+    def bang(self, tieu_de: str, cot: list[tuple[str, float]], dong: list[list[str]], moi: int = MOI_TRANG):
+        for i in range(0, len(dong), moi):
+            phan = dong[i:i + moi]
+            s = self.trang(tieu_de + (f" ({i // moi + 1}/{-(-len(dong) // moi)})" if len(dong) > moi else ""))
             t = s.shapes.add_table(len(phan) + 1, len(cot), Inches(.6), Inches(1.6), Inches(12.1), Inches(.5 * (len(phan) + 1))).table
             for j, (ten, rong) in enumerate(cot):
                 t.columns[j].width = Inches(rong)
@@ -85,7 +85,7 @@ def lap(da: Path, luc: dt.datetime, cuoi: bool = False) -> Presentation:
     cho = [p for p in phieu if p.get("trang_thai") == "cho_duyet"]
     b = Bo(da.name, luc)
     s = b.trang(f"Báo cáo {'cuối cùng' if cuoi else 'tạm'} dự án {da.name}", toi=True)
-    b.chu(s, .6, 3.5, 11, 1, ("DRAFT: Trưởng phòng đã kiểm tra xong, trình chủ OPC quyết định" if cuoi else "DRAFT: Trưởng phòng chưa xác nhận hoàn thiện"), 22, mau=RGBColor(255, 255, 255))
+    b.chu(s, .6, 3.5, 11, 1, (("DRAFT: Trưởng phòng đã góp ý, phần đã sửa chưa kiểm lại" if kiem_cheo.sua_xong(kiem_cheo.vong_co_kq(da)) else "DRAFT: Trưởng phòng đã kiểm tra xong, trình chủ OPC quyết định") if cuoi else "DRAFT: Trưởng phòng chưa xác nhận hoàn thiện"), 22, mau=RGBColor(255, 255, 255))
 
     s = b.trang(f"{len(cho)} việc và {len(rfi)} RFI đang chờ xử lý")
     so = [(len([p for p in phieu if p.get("trang_thai") != "xong"]), "việc chưa xong"), (len(cho), "chờ bạn duyệt"),
@@ -98,13 +98,21 @@ def lap(da: Path, luc: dt.datetime, cuoi: bool = False) -> Presentation:
     b.chu(s, .6, 4.6, 12, 2.2, [cat(x, 120) for x in can[:6]] or ["Không có cảnh báo từ phiếu việc."], 16)
 
     if vong := kiem_cheo.cac_vong(da):
-        dong, tep = [], {}
+        dong, tep, vc = [], {}, kiem_cheo.vong_co_kq(da)
         for v in vong:
             t, f = kiem_cheo.thong_tin(v), v / "can-sua.csv"
             tep |= {x["nguon"]: v.name for x in t["tep"].values()}
             dong.append([v.name, t["luc"][:10], str(len(t["tep"])), str(len(kiem_cheo.doc_bang(f))) if f.exists() else "Chưa nhận", str(len(kiem_cheo.con_mo(v))) if f.exists() else ""])
         b.bang("Các vòng kiểm tra của Trưởng phòng", [("Vòng", 2.4), ("Ngày gửi", 2.5), ("Số tệp", 2.2), ("Số ý xét", 2.5), ("Còn mở", 2.5)], dong)
-        b.bang("Hồ sơ Trưởng phòng đã kiểm", [("Tệp", 9.6), ("Kiểm lần cuối", 2.5)], [[cat(t, 90), v] for t, v in tep.items()])
+        for t in kiem_cheo.chua_kiem_lai(da):
+            tep.setdefault(t, "Chưa kiểm")
+        b.bang("Hồ sơ và lần Trưởng phòng kiểm", [("Tệp", 9.6), ("Kiểm lần cuối", 2.5)], [[cat(t, 90), v] for t, v in tep.items()])
+        if xong := kiem_cheo.sua_xong(vc):
+            b.bang(f"{len(xong)} ý đã sửa, chưa kiểm lại", [("Mã", 1.2), ("Mức", .8), ("Tệp, vị trí", 2.8), ("Đề xuất của người kiểm", 3.8), ("Đã sửa", 3.5)],
+                   [[d["ma"], d["muc_do"], cat(f"{d['tep']}, {d['vi_tri']}", 60), cat(d["de_xuat"], 95), cat(d["fp_ghi_chu"], 90)] for d in xong], 5)
+        if khong := kiem_cheo.khong_nhan(vc):
+            b.bang(f"{len(khong)} ý chủ OPC không chấp nhận sửa", [("Mã", 1.2), ("Mức", .8), ("Tệp, vị trí", 2.8), ("Đề xuất của người kiểm", 3.8), ("Lý do không sửa", 3.5)],
+                   [[d["ma"], d["muc_do"], cat(f"{d['tep']}, {d['vi_tri']}", 60), cat(d["de_xuat"], 95), cat(d["chu_ly_do"], 90)] for d in khong], 5)
 
     if phieu:
         b.bang("Việc của dự án", [("Mã", 1.5), ("Việc", 5.6), ("Owner", 1.3), ("Cấp", .9), ("Trạng thái", 1.5), ("Hạn", 1.3)],

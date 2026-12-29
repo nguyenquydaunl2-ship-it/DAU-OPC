@@ -111,7 +111,8 @@ class TrungTam:
         for p in d["phieu"]:
             if p.get("phan") and p.get("trang_thai") != "xong":
                 p["_thieu_ho_so"] = kiem_cheo.chua_co_ho_so(da, p, [da / t for t in chon])
-        return d | {"tep": tep, "loi_mo": kiem_cheo.con_mo(vong[-1]) if vong else [], "vong_loi": vong[-1].name if vong else "", "chon_san": chon,
+        return d | {"tep": tep, "loi_mo": kiem_cheo.con_mo(vong[-1]) if vong else [], "khong_nhan": kiem_cheo.khong_nhan(vong[-1]) if vong else [], "sua_xong": kiem_cheo.sua_xong(vong[-1]) if vong else [],
+                    "can_goi_them": len(kiem_cheo.thieu_lenh(da)) if vong and vong[-1] == kiem_cheo.cac_vong(da)[-1] else 0, "de_bai": kiem_cheo.doc_de_bai(da), "vong_loi": vong[-1].name if vong else "", "chon_san": chon,
                                     "vong_cho": next((v.name for v in kiem_cheo.cac_vong(da)[-1:] if v not in vong), ""), "chua_xong": kiem_cheo.chua_xong(da), "co_agy": bool(goi_anti.tim_agy())}
 
     @staticmethod
@@ -337,6 +338,15 @@ class TrungTam:
         self.ghi_nhat_ky("Mở hồ sơ 2 phần", da.name, f"{m1}, {m2}")
         return {"thong_bao": f"Đã tạo {m1} (phần 1) và {m2} (phần 2, đang khóa)."}
 
+    def chon_y(self, b: dict) -> dict:
+        da = self.du_an(b.get("du_an"))
+        try:
+            tin = kiem_cheo.chon_y(da, str(b.get("vong", "")), b.get("chon") or [])
+        except kiem_cheo.Loi as e:
+            raise LoiNhap(str(e)) from None
+        self.ghi_nhat_ky("Chọn Sửa, Không sửa", da.name, ", ".join(f"{x.get('ma')}: {x.get('quyet') or 'bỏ chọn'}" for x in b.get("chon") or []))
+        return {"thong_bao": tin}
+
     def cap_nhat_viec(self, b: dict) -> dict:
         da = self.du_an(b.get("du_an"))
         f = self.trong(da, b.get("tep", ""))
@@ -346,6 +356,8 @@ class TrungTam:
         if b.get("quyet_dinh") != "tu_choi" and (khoa := kiem_cheo.bi_khoa(da, d)):
             raise LoiNhap(khoa)
         if b.get("quyet_dinh"):
+            if d.get("kiem_cheo") and d.get("cac_y") and d.get("cap_tham_quyen") == "L2" and b["quyet_dinh"] != "thu_hoi":
+                raise LoiNhap("Phiếu này duyệt theo từng ý: vào trang dự án, bảng Ý cần xử lý, chọn Sửa hoặc Không sửa.")
             if b["quyet_dinh"] not in ("duyet", "sua_lai", "tu_choi", "thu_hoi"):
                 raise LoiNhap("Quyết định không hợp lệ.")
             if b["quyet_dinh"] == "thu_hoi" and not (d.get("phe_duyet") or {}).get("nguoi"):
@@ -416,7 +428,8 @@ class TrungTam:
             v = goi_anti.san_sang(da, tu_sua)
         except kiem_cheo.Loi as e:
             raise LoiNhap(str(e)) from None
-        if not goi_anti.tim_agy():
+        # Sửa bằng lệnh đã có sẵn thì chạy trên máy, không cần Antigravity.
+        if not goi_anti.tim_agy() and (not tu_sua or len(kiem_cheo.thieu_lenh(da)) == len(kiem_cheo.y_sua_duoc(da))):
             raise LoiNhap("Máy chưa có Antigravity CLI. Bấm đúp cai-antigravity.bat rồi thử lại.")
         if v.resolve() in goi_anti.DANG:
             raise LoiNhap(f"{v.name} đang được Antigravity kiểm.")
@@ -475,12 +488,17 @@ class TrungTam:
         elif viec == "kiem_cheo_gui":
             if b.get("dong_y") != "co":
                 raise LoiNhap("Cần đánh dấu đồng ý đưa hồ sơ sang Antigravity.")
+            if any(k in b for k in kiem_cheo.MUC_DE_BAI):
+                try:
+                    kiem_cheo.ghi_de_bai(da, b)
+                except kiem_cheo.Loi as e:
+                    raise LoiNhap(str(e)) from None
             lenh = ["kiem_cheo.py", "gui", da, f"--ghi-chu={b.get('ghi_chu', '')}", "--dong-y", "--tep", *(t.relative_to(da.resolve()).as_posix() for t in nhieu("ho_so")), "--phieu", *map(str, b.get("phieu", [])),
-                    *([co for co, k in (("--uy-quyen", "uy_quyen"), ("--tu-sua", "tu_sua")) if b.get(k) == "co"] if b.get("tu_dong") == "co" else []), *(["--xem-du-an"] if b.get("xem_du_an") == "co" else [])]
+                    *(["--uy-quyen"] if b.get("uy_quyen") == "co" and b.get("tu_dong") == "co" else []), *(["--xem-du-an"] if b.get("xem_du_an") == "co" else []), *(["--toan-bo"] if b.get("toan_bo") == "co" else [])]
         elif viec == "kiem_cheo_tu_dong":
             return {"ma_thoat": 0, "van_ban": self.goi_tu_dong(da), "tep": "", "bang": []}
         elif viec == "kiem_cheo_tu_sua":
-            if b.get("dong_y") != "co":
+            if b.get("dong_y") != "co" and goi_anti.tim_agy() and kiem_cheo.thieu_lenh(da):
                 raise LoiNhap("Cần đánh dấu đồng ý đưa bản đã sửa sang Antigravity.")
             return {"ma_thoat": 0, "van_ban": self.goi_tu_dong(da, True), "tep": "", "bang": []}
         elif viec == "kiem_cheo_nhan":
@@ -516,8 +534,8 @@ class TrungTam:
 
 
 GET = ("tong_quan", "chi_tiet", "tieu_chuan", "tra_cuu", "bo_nho", "bo_nao", "tai_lieu", "de_xuat")
-POST = ("luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "giao_viec", "mo_ho_so", "cap_nhat_viec", "chay")
-KHOA_GHI = {"luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "cap_nhat_viec"}
+POST = ("luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "giao_viec", "mo_ho_so", "cap_nhat_viec", "chon_y", "chay")
+KHOA_GHI = {"luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "cap_nhat_viec", "chon_y"}
 
 
 class MayChu(ThreadingHTTPServer):

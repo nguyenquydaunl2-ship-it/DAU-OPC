@@ -77,3 +77,4 @@ input[type=checkbox],input[type=radio]{width:auto;margin:0 7px 0 0;accent-color:
 .chu-giai{font-size:13px;color:var(--mo);margin:0 0 10px}.roi .nao{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;min-width:0}
 .ct{position:sticky;bottom:-12px;z-index:3;box-shadow:0 -4px 18px #06233f33;max-height:38vh;display:flex;flex-direction:column}.ct[hidden]{display:none}.ct .dau button{padding:1px 8px;margin-left:8px}.ct .than{flex:1;overflow:auto}.ct .dau .nhan{margin-left:0}.ct .nhan.tot{color:var(--tot)}.ct .nhan.canh{color:var(--canh)}.ct .nhan.xau{color:#9c2f10}.ct p{margin:0 0 6px}.ct pre{max-height:none}
 @media(prefers-reduced-motion:reduce){.nao button{transition:none}}
+.chon-y{min-width:190px}.chon-y label{font-weight:500;margin:0 0 4px;white-space:nowrap}.de-bai{margin:0 0 14px;border:1px solid var(--vien);border-radius:4px;padding:10px 12px}.de-bai summary{cursor:pointer}#chon-y .cuon{max-height:640px}

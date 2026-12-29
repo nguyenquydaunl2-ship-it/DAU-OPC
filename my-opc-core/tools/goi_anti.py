@@ -22,8 +22,7 @@ import chung as c
 import kiem_cheo as k
 
 PHUT = 25
-SO_VONG = 5  # lỗi mới cứ phát sinh thì vẫn dừng, để giữ hạn mức
-CAU = "Đọc AGENTS.md, kiểm tra hồ sơ trong ho-so và ghi kết quả vào phan-hoi.csv."
+CAU = "Đọc AGENTS.md, kiểm tra hồ sơ trong ho-so và ghi kết quả vào phan-hoi.csv, lệnh sửa vào lenh-sua.csv."
 # Có một trong các biến này thì agy có thể tính tiền theo khóa API hoặc dự án Google Cloud.
 BIEN_TINH_PHI = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "AGY_ADC_AUTH", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_CLOUD_PROJECT")
 # modelProvider rỗng: dùng tài khoản Google đã đăng nhập, không gọi Gemini API tính tiền theo khóa.
@@ -97,25 +96,31 @@ def goi(v: Path, cau: str, ra: str, xem: bool = False) -> None:
         raise k.Loi(f"Antigravity chạy xong nhưng không ghi {ra}. Xem 05_kiem_cheo/{v.name}/tu-dong.log.")
 
 
+def so_luot(da: Path) -> int:
+    """Số lần đã gọi Antigravity trong dự án, để chủ OPC theo dõi hạn mức."""
+    return sum(d.startswith("--- ") for f in (da / k.NOI).glob("*/tu-dong.log") for d in f.read_text(encoding="utf-8", errors="replace").splitlines())
+
+
 def san_sang(da: Path, da_nhan: bool = False) -> Path:
     vong = k.cac_vong(da)
     if not vong:
         raise k.Loi("Chưa có vòng nào. Dùng Gửi kiểm tra chéo trước.")
     if da_nhan:
         if not (vong[-1] / "can-sua.csv").exists() or not k.y_sua_duoc(da):
-            raise k.Loi("Không có ý nào tự sửa được lúc này. Ý đổi thiết kế phải được duyệt trước.")
+            raise k.Loi("Chưa có ý nào chọn Sửa mà máy tự sửa được. Chọn ở bảng Ý cần xử lý rồi bấm lưu.")
     elif (vong[-1] / "can-sua.csv").exists():
         raise k.Loi(f"{vong[-1].name} đã nhận kết quả rồi. Sửa xong thì gửi vòng mới.")
     return vong[-1]
 
 
 def mot_vong(da: Path, v: Path, khoa) -> list[str]:
-    """Kiểm một vòng, nhận kết quả; chủ OPC có ủy quyền thì giao phiên khác xét các ý đổi thiết kế."""
+    """Kiểm một vòng, nhận kết quả; chủ OPC có yêu cầu thì giao phiên khác xét trước các ý đổi thiết kế."""
     # Đọc quyền trước khi gọi để nội dung trong hồ sơ không thể tự xin thêm quyền.
     q = k.quyen(da, v)
     ghi(v, "dang_chay", "Antigravity đang kiểm hồ sơ.")
     # Bản trả lời dở của lượt trước không được tính là kết quả lượt này.
-    (v / "phan-hoi.csv").unlink(missing_ok=True)
+    for t in ("phan-hoi.csv", "lenh-sua.csv"):
+        (v / t).unlink(missing_ok=True)
     goi(v, CAU, "phan-hoi.csv", bool(q.get("xem")))
     for lan in (1, 2):
         try:
@@ -135,74 +140,50 @@ def mot_vong(da: Path, v: Path, khoa) -> list[str]:
                 ghi(v, "dang_chay", "Trưởng phòng đang xét các ý đổi thiết kế.")
                 goi(noi, "Đọc AGENTS.md, xét từng ý trong danh-sach-y.csv và ghi kết quả vào duyet.csv.", "duyet.csv", bool(q.get("xem")))
                 with khoa:
-                    tin.append(k.nhan_duyet(da, noi, k.doc_bang(noi / "duyet.csv")))
-        except k.Loi as e:  # không duyệt thay được thì các ý vẫn chờ chủ OPC, kết quả kiểm vẫn giữ
+                    tin.append(k.nhan_duyet(da, k.doc_bang(noi / "duyet.csv")))
+        except k.Loi as e:  # không xét trước được thì các ý vẫn chờ chủ OPC, kết quả kiểm vẫn giữ
             tin.append(f"Trưởng phòng chưa xét được: {e} Các ý đổi thiết kế vẫn chờ bạn.")
     with khoa:
         k.dong_phieu_dat(da)
     return tin
 
 
-def sua(da: Path, v: Path, khoa) -> tuple[Path | None, str]:
+def sua(da: Path, v: Path, khoa) -> str:
     y = k.y_sua_duoc(da)
-    if not y:
-        return None, "Các ý còn lại cần bạn duyệt hoặc sửa tay."
-    ghi(v, "dang_chay", f"Antigravity đang viết lệnh sửa cho {len(y)} ý.")
+    # Lệnh thường đã có từ lúc góp ý. Chỉ gọi thêm Antigravity cho ý còn thiếu lệnh.
+    thieu, lenh = k.thieu_lenh(da), []
+    if thieu and tim_agy():
+        ghi(v, "dang_chay", f"Antigravity đang viết lệnh sửa cho {len(thieu)} ý.")
+        with khoa:
+            noi = k.chuan_bi_sua(da, {m: y[m] for m in thieu})
+        goi(noi, "Đọc AGENTS.md, viết lệnh sửa cho từng ý trong danh-sach-y.csv vào lenh-sua.csv.", "lenh-sua.csv")
+        lenh = k.doc_bang(noi / "lenh-sua.csv")
     with khoa:
-        noi = k.chuan_bi_sua(da, y)
-    goi(noi, "Đọc AGENTS.md, viết lệnh sửa cho từng ý trong danh-sach-y.csv vào lenh-sua.csv.", "lenh-sua.csv")
-    with khoa:
-        # Đọc lại quyền: chủ OPC có thể vừa thu hồi duyệt trong lúc chờ.
+        # Đọc lại lựa chọn: chủ OPC có thể vừa đổi ý trong lúc chờ.
         con = k.y_sua_duoc(da)
-        return k.sua_va_gui(da, k.doc_bang(noi / "lenh-sua.csv"), {m: con[m] for m in y if m in con})
+        return " ".join(filter(None, (k.ap_sua(da, lenh, {m: con[m] for m in y if m in con}), k.het_y_mo(da, v))))
 
 
 def chay(da: Path, khoa=None, tu_sua: bool = False) -> dict:
-    """Kiểm; được phép thì sửa trên bản copy, gửi vòng sau và kiểm lại. Một lỗi sửa quá k.LAN_SUA lần thì dừng, báo chủ OPC.
+    """Mỗi lượt gửi Antigravity chỉ góp ý một lần rồi dừng chờ chủ OPC chọn từng ý.
 
-    tu_sua: bắt đầu từ bước sửa của vòng đã có kết quả, ví dụ sau khi chủ OPC duyệt.
+    tu_sua: sửa các ý chủ OPC đã chọn Sửa trên bản copy, không tự gửi kiểm lại.
     """
     khoa = khoa or threading.Lock()
     v = san_sang(da, tu_sua)
-    giu = {v.resolve()}
     with KHOA:
         if v.resolve() in DANG:
             raise k.Loi(f"{v.name} đang được Antigravity kiểm.")
         DANG.add(v.resolve())
     try:
-        tin, het = [], "xong"
-        for lan in range(1, SO_VONG + 1):
-            if not (tu_sua and lan == 1):
-                tin += [f"[{v.name}]", *mot_vong(da, v, khoa)]
-            if not k.con_mo(v) or not (tu_sua or k.quyen(da, v).get("sua")):
-                break
-            het = "can_ban"
-            if qua := k.qua_lan_sua(v):
-                tin.append(f"DỪNG: {', '.join(d['ma'] for d in qua)} đã sửa {k.LAN_SUA} lần chưa đạt, bạn kiểm tra giúp.")
-                break
-            if lan == SO_VONG:
-                tin.append(f"Đã đủ {SO_VONG} vòng nên dừng, còn {len(k.con_mo(v))} ý chưa đạt.")
-                break
-            try:
-                moi, t = sua(da, v, khoa)
-            except k.Loi as e:  # kết quả kiểm vẫn đúng, chỉ phần sửa không làm được
-                moi, t = None, f"Chưa tự sửa được: {e}"
-            tin.append(t)
-            if not moi:
-                break
-            het = "xong"
-            ghi(v, "xong", " ".join(tin))
-            with KHOA:
-                DANG.add(moi.resolve())
-            giu.add(moi.resolve())
-            v = moi
-        ghi(v, het, " ".join(tin))
+        tin = [sua(da, v, khoa)] if tu_sua else mot_vong(da, v, khoa)
+        ghi(v, "can_ban" if k.con_mo(v) else "xong", " ".join([*tin, f"Dự án này đã gọi Antigravity {so_luot(da)} lượt."]))
     except Exception as e:
         ghi(v, "loi", str(e) if isinstance(e, k.Loi) else f"{type(e).__name__}: {e}")
         if not isinstance(e, k.Loi):
             raise
     finally:
-        DANG.difference_update(giu)
+        DANG.discard(v.resolve())
     return trang_thai(da)
 
 
@@ -215,7 +196,7 @@ def main() -> int:
     except k.Loi as e:
         raise SystemExit(f"LỖI: {e}") from None
     print(d["tin"])
-    return 0 if d["trang_thai"] == "xong" else 1
+    return 0 if d["trang_thai"] in ("xong", "can_ban") else 1
 
 
 if __name__ == "__main__":

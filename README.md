@@ -72,9 +72,22 @@ python my-opc-core/tools/so_phien_ban.py --cu ../projects/DA001/02_doi_chieu/tan
 ```
 
 ## Kiểm tra chéo bằng Antigravity
-**Tự động (nên dùng):** bấm đúp `cai-antigravity.bat` một lần để cài [Antigravity CLI](https://antigravity.google/product/antigravity-cli) và đăng nhập Google. Từ đó, ở **Gửi kiểm tra chéo** để dấu chọn *Tự gọi Antigravity*: máy tự kiểm, tự nhận kết quả và tự giao phiếu sửa. Mỗi lần gửi vẫn cần chủ OPC đồng ý. Máy chọn sẵn bản mới nhất của hồ sơ thiết kế, bạn xem lại rồi bấm một nút. Hai lựa chọn thêm cho từng lần gửi, máy nhớ lựa chọn lần trước:
-- *Tự sửa và tự gửi kiểm lại*: máy sửa Excel, Word, DXF trên bản copy mới `*-SUA-01` trong `04_draft`, bản cũ giữ nguyên. Một lỗi sửa 2 lần chưa đạt thì dừng báo bạn. PDF, DWG, ảnh và phần cần tính toán phải sửa tay.
-- *Ủy quyền Trưởng phòng duyệt thay*: một phiên Antigravity riêng xét ý đổi thiết kế. Ý thiếu căn cứ tiêu chuẩn vẫn chờ bạn; bạn thu hồi được ở trang Việc.
+**Tự động (nên dùng):** bấm đúp `cai-antigravity.bat` một lần để cài [Antigravity CLI](https://antigravity.google/product/antigravity-cli) và đăng nhập Google. Mỗi lần gửi Antigravity **chỉ góp ý một lần** rồi dừng, để đỡ tốn hạn mức:
+
+1. **Gửi kiểm tra chéo**: ghi *Đề bài* (yêu cầu, quy mô, phạm vi, điều đã chốt; máy nhớ cho lần sau), xem lại hồ sơ máy chọn sẵn rồi bấm một nút.
+2. Bảng **Ý cần xử lý**: chọn cho từng ý, kể cả ý đổi thiết kế.
+
+| Lựa chọn | Kết quả |
+|---|---|
+| Sửa | Máy sửa trên bản copy mới `*-SUA-01` trong `04_draft`, bản cũ giữ nguyên |
+| Không sửa | Phải ghi lý do. Không chặn báo cáo cuối, được liệt kê kèm lý do; Antigravity không nêu lại khi không có căn cứ mới |
+| Tôi đã tự sửa | Bạn xác nhận đã sửa tay |
+| Chưa chọn | Máy không sửa, báo cáo cuối chưa lập được |
+
+3. Lỗi bảng tính và trình bày không ảnh hưởng chi phí, không đụng cỡ hay thiết bị: Trưởng phòng tự sửa trên bản copy, xem ở bảng **Đã sửa, chưa kiểm lại**.
+4. Muốn kiểm lại thì tự bấm gửi thêm. Vòng sau chỉ kiểm tệp đã đổi và ý đã sửa, trừ khi bạn chọn *Kiểm lại toàn bộ*.
+
+PDF, DWG, ảnh và phần cần tính toán phải sửa tay. Một ý máy sửa 2 lần chưa được thì dừng báo bạn. Lựa chọn thêm *Trưởng phòng xét trước* chỉ cho ý kiến về ý đổi thiết kế và tốn thêm một lượt gọi.
 
 Tệp BOQ, khối lượng của QS không gửi kiểm tra chéo.
 
@@ -83,12 +96,12 @@ Tệp BOQ, khối lượng của QS không gửi kiểm tra chéo.
 - Tệp Excel, CSV có giá, tệp khối lượng và tệp có tên như hợp đồng, báo giá bị chặn. PDF, Word, ảnh có giá mà tên không thể hiện thì máy không nhận ra: đừng để trong thư mục dự án.
 - Trước khi gửi hồ sơ thật: gõ `agy`, rồi `/config`, chuyển **Enable Telemetry** sang off.
 
-**Bằng tay:** trong trang dự án: **Gửi kiểm tra chéo** → mở thư mục `05_kiem_cheo/vong-NN` bằng Antigravity → **Nhận kết quả kiểm tra** → `fp` sửa → gửi vòng mới tới khi hết ý. Hồ sơ rời khỏi máy sang dịch vụ của Google nên mỗi lần gửi cần chủ OPC đồng ý. File Excel, CSV có giá bị chặn; PDF, Word, ảnh và bản vẽ phải tự kiểm tra trước.
+**Bằng tay:** trong trang dự án: **Gửi kiểm tra chéo** → mở thư mục `05_kiem_cheo/vong-NN` bằng Antigravity → **Nhận kết quả kiểm tra** → chọn từng ý → sửa. Hồ sơ rời khỏi máy sang dịch vụ của Google nên mỗi lần gửi cần chủ OPC đồng ý. File Excel, CSV có giá bị chặn; PDF, Word, ảnh và bản vẽ phải tự kiểm tra trước.
 
 ## Hai chốt của Trưởng phòng
 - **Trước khi bạn duyệt:** phiếu L2 chưa được Trưởng phòng kiểm đạt thì chưa có nút Duyệt. Ở **Gửi kiểm tra chéo**, chọn tệp đề xuất và đánh dấu phiếu cần kiểm.
-- **Hồ sơ 2 phần:** trang dự án có nút **Tạo 2 phiếu** cho sprinkler, báo cháy, đèn sự cố theo skill PCCC-15, 13, 14. Gửi kiểm tra chéo kèm phiếu của phần đang làm; phần 1 sạch lỗi thì phần 2 tự mở.
-- **Trước báo cáo cuối:** **Báo cáo cuối cùng** chỉ lập được khi hết ý mở, hồ sơ không đổi sau khi kiểm và mọi phiếu đã xong. Trang dự án liệt kê phần còn thiếu. Báo cáo tạm lập lúc nào cũng được.
+- **Hồ sơ 2 phần:** trang dự án có nút **Tạo 2 phiếu** cho sprinkler, báo cháy, đèn sự cố theo skill PCCC-15, 13, 14. Gửi kiểm tra chéo kèm phiếu của phần đang làm; phần 1 hết ý mở thì phần 2 tự mở.
+- **Trước báo cáo cuối:** **Báo cáo cuối cùng** chỉ lập được khi mọi ý đã sửa hoặc chọn Không sửa và mọi phiếu đã xong. Ý đã sửa mà chưa kiểm lại được ghi rõ trong báo cáo. Trang dự án liệt kê phần còn thiếu. Báo cáo tạm lập lúc nào cũng được.
 
 ## Báo cáo tổng hợp
 Gom phiếu việc, RFI và mọi kết quả kiểm tra vào một bản Draft trong `04_draft/`:

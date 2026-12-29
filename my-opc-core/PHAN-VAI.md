@@ -20,12 +20,12 @@ Chỉ có 4 vai trò. Mỗi việc có đúng 1 Owner.
 | 5 | Xuất và theo dõi bảng RFI | brain | fp, qs cung cấp nội dung |
 | 6 | Phát sinh (VO) giữa hai phiên bản | qs | check chạy so sánh; fp giải thích thay đổi kỹ thuật |
 | 7 | Báo cáo tổng hợp dự án | brain | check cung cấp kết quả; báo cáo cuối cần check xác nhận hoàn thiện |
-| 8 | Kiểm tra chéo hồ sơ bằng Antigravity | check | fp sửa theo `can-sua.csv`; chủ OPC đồng ý gửi, duyệt ý đổi thiết kế hoặc ủy quyền Trưởng phòng duyệt thay trong lượt gửi. Chỉ cho hồ sơ thiết kế, không cho QS |
+| 8 | Kiểm tra chéo hồ sơ bằng Antigravity | check | fp sửa theo `can-sua.csv`; chủ OPC đồng ý gửi và chọn Sửa hoặc Không sửa từng ý. Lỗi bảng tính, trình bày không ảnh hưởng chi phí thì `check` tự sửa trên bản copy (L1). Chỉ cho hồ sơ thiết kế, không cho QS |
 
 ## Trình tự trước khi trình chủ OPC
 1. Vai phụ trách làm xong → **Trưởng phòng (`check`) kiểm**, công cụ đề xuất: Antigravity (`kiem_cheo.py`).
-2. Còn lỗi thì trả về sửa và kiểm vòng mới. Hết lỗi mới trình **chủ OPC duyệt** (L2). Một lỗi sửa 2 lần chưa đạt thì dừng, chủ OPC tự kiểm tra.
-3. Duyệt xong, việc đã sửa được Trưởng phòng kiểm lại đến khi hoàn thiện.
+2. Mỗi lượt gửi chỉ góp ý một lần. **Chủ OPC chọn Sửa hoặc Không sửa từng ý**; ý đổi thiết kế chọn Sửa là duyệt L2 cho đúng ý đó. Một ý máy sửa 2 lần chưa được thì dừng, chủ OPC tự kiểm tra.
+3. Sửa trên bản copy. Kiểm lại khi chủ OPC bấm gửi thêm; chưa kiểm lại thì báo cáo ghi rõ.
 4. `brain` mới lập **báo cáo cuối cùng** (`xuat_ppt.py --cuoi`). Chủ OPC là người gửi ra ngoài.
 
 Hồ sơ báo cháy, đèn sự cố, sprinkler làm theo **hai phần** của skill PCCC-13, 14, 15, mỗi phần `fp` làm → Trưởng phòng kiểm → `fp` sửa đến khi sạch lỗi:
