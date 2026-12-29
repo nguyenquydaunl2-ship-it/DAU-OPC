@@ -442,6 +442,9 @@ def gt09(tam: Path) -> None:
         sau = xem()
         ht(xong=False)
         so("đánh dấu hoàn thiện rồi mở lại: đúng trạng thái, có báo cáo, không mất tệp", (sau["hoan_thien"], sau["bao_cao"] == r["tep"], xem()["hoan_thien"], [t for t in truoc if t not in {f.name for f in da.rglob("*")}]), (str(dt.date.today()), True, "", []))
+        xep = [goi("POST", "/api/xep_ngan", {"du_an": "DA001", "ngan": n}, the)[0] for n in ("1", "9")]
+        ten = [goi("POST", "/api/doi_ten_ngan", {"ten": x}, the)[0] for x in (["Tủ A", "Tủ B", "Tủ C"], ["Tủ A", "", "Tủ C"])]
+        so("tủ lưu trữ: xếp ngăn, đổi tên, chặn ngăn lạ và tên trống", (xep, ten, xem()["ngan"], goi("GET", "/api/tong_quan")[1]["ngan_tu"]), ([200, 400], [200, 400], 1, ["Tủ A", "Tủ B", "Tủ C"]))
         goi("POST", "/api/mo_ho_so", {"du_an": "DA001", "he": "chua_chay"}, the)
         so("còn việc dở thì hỏi lại trước khi đánh dấu", (bool(ht(xong=True).get("con")), xem()["hoan_thien"]), (True, ""))
         ds = [p for p in goi("GET", "/api/chi_tiet?ma=DA001")[1]["phieu"] if p.get("phan")]

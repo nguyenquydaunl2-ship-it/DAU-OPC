@@ -20,16 +20,20 @@ def ds_du_an(goc: Path) -> list[Path]:
     return sorted(d for d in goc.glob("*") if (d / "04_draft").is_dir())
 
 
-def hoan_thien(da: Path) -> str:
-    """Ngày chủ OPC đánh dấu hoàn thiện; rỗng là còn dở dang."""
+SO_NGAN = 3
+
+
+def luu_tru(da: Path) -> dict:
+    """ngay: ngày chủ OPC đánh dấu hoàn thiện, rỗng là còn dở dang. ngan: ngăn tủ 0-2, None là chưa xếp."""
     try:
-        return str(json.loads((da / "hoan-thien.json").read_text(encoding="utf-8")).get("ngay") or "")
+        d = json.loads((da / "hoan-thien.json").read_text(encoding="utf-8"))
+        return {"ngay": str(d.get("ngay") or ""), "ngan": d.get("ngan") if d.get("ngan") in range(SO_NGAN) else None}
     except (OSError, ValueError, AttributeError):
-        return ""
+        return {"ngay": "", "ngan": None}
 
 
-def ghi_hoan_thien(da: Path, ngay: str) -> None:
-    (da / "hoan-thien.json").write_text(json.dumps({"ngay": ngay}), encoding="utf-8")
+def ghi_luu_tru(da: Path, **doi) -> None:
+    (da / "hoan-thien.json").write_text(json.dumps(luu_tru(da) | doi), encoding="utf-8")
 
 
 def tim(da: Path, mau: str) -> list[Path]:
@@ -97,4 +101,4 @@ def thu_thap(da: Path) -> dict:
             rfi += doc_rfi(f)
         except Exception:  # tệp hỏng hoặc đang mở dở: báo tên, không làm hỏng cả trang
             hong.append(f.name)
-    return {"ma": da.name, "phieu": phieu, "rfi": rfi, "ket_qua": ket_qua_kiem_tra(da), "tep_hong": hong, "hoan_thien": hoan_thien(da)}
+    return {"ma": da.name, "phieu": phieu, "rfi": rfi, "ket_qua": ket_qua_kiem_tra(da), "tep_hong": hong, "hoan_thien": luu_tru(da)["ngay"], "ngan": luu_tru(da)["ngan"]}

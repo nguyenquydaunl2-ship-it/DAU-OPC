@@ -38,6 +38,10 @@ projects*/
 *hop_dong*
 C3/
 
+# Tên ngăn tủ lưu trữ của riêng chủ OPC
+/ngan-tu.txt
+ngan-tu.json
+
 # Hệ thống
 __pycache__/
 *.pyc
