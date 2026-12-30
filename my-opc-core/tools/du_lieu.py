@@ -16,8 +16,11 @@ from bao_cao import doc_rfi, kiem_phieu
 THU_MUC_AN = {"_BAK", "00_goc", "ho-so"}
 
 
+DAU_HIEU = {"01_lam_viec", "04_draft", "05_kiem_cheo"}  # có một trong ba thư mục này là dự án, thiếu thư mục con vẫn mở được
+
+
 def ds_du_an(goc: Path) -> list[Path]:
-    return sorted(d for d in goc.glob("*") if (d / "04_draft").is_dir())
+    return sorted(d for d in goc.glob("*") if any((d / t).is_dir() for t in DAU_HIEU))
 
 
 SO_NGAN = 3
@@ -47,7 +50,7 @@ def doc_phieu(da: Path) -> tuple[list[dict], list[str]]:
     for f in tim(da, "*.yaml"):
         try:
             d = yaml.safe_load(f.read_text(encoding="utf-8"))
-        except (yaml.YAMLError, UnicodeDecodeError):
+        except (yaml.YAMLError, UnicodeDecodeError, OSError):
             hong.append(f.name)
             continue
         if isinstance(d, dict) and "owner" in d:
@@ -83,7 +86,7 @@ def ket_qua_kiem_tra(da: Path) -> list[dict]:
     for f in tim(da, "*.csv"):
         try:
             dong = c.doc_csv(f)
-        except UnicodeDecodeError:  # Excel lưu sai bảng mã: bỏ qua, không làm hỏng cả trang
+        except (UnicodeDecodeError, OSError):  # Excel lưu sai bảng mã hoặc đang khóa tệp: bỏ qua, không làm hỏng cả trang
             continue
         khoa = next((k for k in ("ket_qua", "kiem_phieu", "loai", "thay_doi") if dong and k in dong[0]), None)
         if khoa is None or (khoa == "loai" and "o" not in dong[0]):

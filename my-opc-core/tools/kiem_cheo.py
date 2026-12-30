@@ -18,11 +18,13 @@ import io
 import json
 import re
 import shutil
+import threading
 import unicodedata
 from collections import Counter
 from pathlib import Path
 
 import openpyxl
+import openpyxl.styles
 
 import chung as c
 import du_lieu
@@ -168,6 +170,58 @@ def vong_co_kq(da: Path) -> Path | None:
 
 def chua_chon(vong: Path | None) -> list[dict]:
     return [d for d in con_mo(vong) if not d.get("chu_quyet")]
+
+
+# ---- kết quả gom một file, nằm trong dự án ----
+TEP_KQ = "KET-QUA-KIEM-CHEO.xlsx"
+KHOA_KQ = threading.Lock()
+COT_KQ = {"ma": "Mã ý", "ket_qua": "Trạng thái", "muc_do": "Mức", "he": "Hệ", "tep": "Tệp", "vi_tri": "Vị trí", "hien_trang": "Hiện trạng", "yeu_cau": "Yêu cầu", "van_ban": "Văn bản",
+          "dieu_khoan": "Điều khoản", "de_xuat": "Đề xuất", "anh_huong_chi_phi": "Chi phí", "chu_quyet": "Bạn chọn", "chu_ly_do": "Lý do của bạn", "tp_y_kien": "Trưởng phòng", "fp_tra_loi": "Đã xử lý", "fp_ghi_chu": "Ghi chú xử lý", "canh_bao": "Lưu ý"}
+CHU_KQ = {"tang": "Tăng", "giam": "Giảm", "khong": "Không đổi", "sua": "Sửa", "khong_sua": "Không sửa"}
+
+
+def xuat_ket_qua(da: Path) -> str:
+    """Gom góp ý của Antigravity ở mọi vòng cùng lựa chọn của chủ OPC và phiếu liên quan vào một file Excel. Chỉ ghi khi có thay đổi."""
+    vong = [v for v in cac_vong(da) if (v / "can-sua.csv").exists()]
+    f = da / NOI / TEP_KQ
+    if not vong:
+        return ""
+    with KHOA_KQ:
+        try:
+            nguon = [v / "can-sua.csv" for v in vong] + list((da / "01_lam_viec").glob("*.yaml"))
+            if f.exists() and f.stat().st_mtime >= max(x.stat().st_mtime for x in nguon):
+                return f.relative_to(da).as_posix()
+            phieu = [p for p in du_lieu.doc_phieu(da)[0] if p.get("cac_y")]
+            wb = openpyxl.Workbook()
+            ws = wb.active
+            ws.title = "Góp ý"
+            dong = [["Vòng", *COT_KQ.values(), "Phiếu"]]
+            for v in vong:
+                for d in doc_bang(v / "can-sua.csv"):
+                    cua = ", ".join(str(p["id"]) for p in phieu if p.get("kiem_cheo") == v.name and d["ma"] in p["cac_y"])
+                    dong.append([v.name, *(CHU_KQ.get(d.get(k) or "", d.get(k) or "") for k in COT_KQ), cua])
+            for i, ds in enumerate(dong, 2):
+                for j, x in enumerate(ds, 1):
+                    o = ws.cell(i, j)
+                    o.value = openpyxl.cell.cell.ILLEGAL_CHARACTERS_RE.sub("", x)
+                    o.data_type = "s"  # chữ bắt đầu bằng dấu = không được thành công thức
+                    o.alignment = openpyxl.styles.Alignment(wrap_text=True, vertical="top")
+                    if i == 2:
+                        o.font = openpyxl.styles.Font(bold=True)
+            ws["A1"] = f"DRAFT - Kết quả kiểm tra chéo dự án {da.name}. File này tự ghi lại, muốn chọn Sửa hay Không sửa thì chọn trong DAU-OPC."
+            ws.freeze_panes = "C3"
+            ws.auto_filter.ref = f"A2:{openpyxl.utils.get_column_letter(len(dong[0]))}{len(dong) + 1}"
+            for j, t in enumerate(dong[0], 1):
+                ws.column_dimensions[openpyxl.utils.get_column_letter(j)].width = 38 if t in ("Hiện trạng", "Yêu cầu", "Đề xuất") else 24 if t in ("Trạng thái", "Lý do của bạn", "Trưởng phòng", "Đã xử lý", "Ghi chú xử lý", "Lưu ý") else 14
+            tam = f.with_name("~$" + f.stem + ".tam")
+            wb.save(tam)
+            try:
+                tam.replace(f)
+            finally:
+                tam.unlink(missing_ok=True)
+        except (OSError, Loi):  # đang mở trong Excel hoặc bảng góp ý hỏng: lần mở sau ghi lại, không chặn việc đang làm
+            pass
+    return f.relative_to(da).as_posix() if f.exists() else ""
 
 
 # ---- đề bài ----
@@ -440,6 +494,15 @@ def de_bai_khong_nhan(ds: list[dict]) -> str:
 """
 
 
+def da_kiem_roi(da: Path, tep: list[Path]) -> str:
+    """Tên vòng đã kiểm đúng các tệp này; gửi lại chỉ tốn hạn mức mà không có gì mới."""
+    v = vong_co_kq(da)
+    if not v or v != cac_vong(da)[-1]:
+        return ""
+    cu = {x["sha256"] for x in thong_tin(v)["tep"].values()}
+    return v.name if all(dau_vet(f) in cu for f in tep) else ""
+
+
 def gui(da: Path, tep: list[str], ghi_chu: str = "", dong_y: bool = False, cho_phieu: list[str] | None = None, quyen: dict | None = None) -> tuple[Path, str]:
     if not dong_y:
         raise Loi("Chủ OPC chưa đồng ý đưa hồ sơ này sang Antigravity.")
@@ -604,8 +667,10 @@ def nhan(da: Path) -> tuple[Path, list[dict], list[str]]:
             tin.append(f"CẢNH BÁO: {t} trong thư mục kiểm tra đã bị sửa. Bỏ bản này, dùng bản ở {x['nguon']}.")
         if g.exists() and dau_vet(g) != x["sha256"]:
             tin.append(f"CẢNH BÁO: {x['nguon']} đã đổi sau khi gửi. Ý kiến có thể không còn khớp.")
-    du_lieu.sua_phieu(da, gui_di["phieu"], trang_thai="xong")
     noi = f"{NOI}/{v.name}/can-sua.csv"
+    # Phiếu kiểm giữ luôn kết quả: mở phiếu là đọc được, không phải gọi lại Antigravity.
+    du_lieu.sua_phieu(da, gui_di["phieu"], trang_thai="xong", dau_ra=[noi, f"{NOI}/{TEP_KQ}"],
+                      ket_qua_kiem={"luc": dt.datetime.now().isoformat(timespec="seconds"), "dem": dict(Counter(d["ket_qua"] for d in kq)), "y": {d["ma"]: f"{d['ket_qua']}: {d['de_xuat']}" for d in kq}})
     # Ý đã nằm trong phiếu đang mở thì không lập phiếu lần nữa.
     def moi(cap: str, *loai: str) -> dict:
         return {d["ma"]: d["de_xuat"] for d in kq if d["ket_qua"] in loai and not any(p["cap_tham_quyen"] == cap and d["ma"] in p["cac_y"] and (cap == "L1" or p["cac_y"][d["ma"]] == d["de_xuat"]) for p in mo)}

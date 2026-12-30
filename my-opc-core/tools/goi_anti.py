@@ -120,17 +120,14 @@ def mot_vong(da: Path, v: Path, khoa) -> list[str]:
     ghi(v, "dang_chay", "Antigravity đang kiểm hồ sơ.")
     # Bản trả lời dở của lượt trước không được tính là kết quả lượt này.
     for t in ("phan-hoi.csv", "lenh-sua.csv"):
-        (v / t).unlink(missing_ok=True)
+        if (v / t).exists():  # giữ lại bản đã tốn lượt để đối chiếu, không xóa
+            (v / t).replace(v / f"lan-truoc-{t}")
     goi(v, CAU, "phan-hoi.csv", bool(q.get("xem")))
-    for lan in (1, 2):
-        try:
-            with khoa:
-                _, kq, tin = k.nhan(da)
-            break
-        except k.Loi as e:
-            if lan == 2:
-                raise
-            goi(v, f"phan-hoi.csv chưa đúng mẫu: {e} Đọc lại AGENTS.md và ghi lại phan-hoi.csv cho đúng, không đổi nội dung nhận xét.", "phan-hoi.csv", bool(q.get("xem")))
+    try:
+        with khoa:
+            _, kq, tin = k.nhan(da)
+    except k.Loi as e:  # chủ OPC quyết việc gọi lại, máy không tự tốn lượt thứ hai
+        raise k.Loi(f"Antigravity trả lời chưa đúng mẫu: {e} Bản trả lời vẫn lưu ở {k.NOI}/{v.name}/phan-hoi.csv. Sửa tệp rồi bấm Nhận kết quả kiểm, hoặc bấm Gọi Antigravity tự động nếu bạn đồng ý chạy lại.") from None
     tin = [f"Đã kiểm {len(kq)} ý.", *tin]
     if q.get("duyet"):
         try:
@@ -184,6 +181,7 @@ def chay(da: Path, khoa=None, tu_sua: bool = False) -> dict:
             raise
     finally:
         DANG.discard(v.resolve())
+        k.xuat_ket_qua(da)
     return trang_thai(da)
 
 

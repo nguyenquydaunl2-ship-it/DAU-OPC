@@ -65,6 +65,7 @@ class TrungTam:
         d = next((x for x in du_lieu.ds_du_an(self.goc) if x.name == ma), None)
         if d is None:
             raise LoiNhap("Chưa chọn dự án hoặc dự án không tồn tại.")
+        (d / "04_draft").mkdir(exist_ok=True)  # dự án chép thiếu thư mục trống vẫn chạy được mọi công cụ
         return d
 
     @staticmethod
@@ -113,7 +114,11 @@ class TrungTam:
     def _mot_kho(self, k: Path) -> dict:
         def mot(d: Path) -> dict:
             vong = kiem_cheo.cac_vong(d)
-            return {"ma": d.name, "vong": len(vong), "y": len(kiem_cheo.con_mo(kiem_cheo.vong_co_kq(d))) if vong else 0}
+            try:
+                y = len(kiem_cheo.con_mo(kiem_cheo.vong_co_kq(d))) if vong else 0
+            except (kiem_cheo.Loi, OSError):  # một bảng góp ý hỏng không được chặn việc mở các dự án khác
+                y = 0
+            return {"ma": d.name, "vong": len(vong), "y": y}
         return {"goc": str(k), "dang_mo": k == self.goc.resolve(), "luc": dt.datetime.fromtimestamp(khoi_phuc.lan_cuoi(k)), "du_an": [mot(d) for d in du_lieu.ds_du_an(k)]}
 
     def tim_du_an(self, q) -> dict:
@@ -134,18 +139,25 @@ class TrungTam:
 
     def chi_tiet(self, q) -> dict:
         da = self.du_an(q.get("ma"))
+        tong_hop = kiem_cheo.xuat_ket_qua(da)
         tep = [{"tep": f.relative_to(da).as_posix(), "kb": round(f.stat().st_size / 1024, 1),
                 "luc": dt.datetime.fromtimestamp(f.stat().st_mtime)}
                for f in sorted(da.rglob("*")) if f.is_file() and not f.name.startswith("~$")]
-        vong = [v for v in kiem_cheo.cac_vong(da) if (v / "can-sua.csv").exists()]
+        vong, bang_hong = [v for v in kiem_cheo.cac_vong(da) if (v / "can-sua.csv").exists()], ""
+        try:
+            kiem_cheo.con_mo(vong[-1] if vong else None)
+        except (kiem_cheo.Loi, OSError) as loi:  # vẫn mở dự án, chỉ báo bảng góp ý không đọc được
+            bang_hong, vong = f"{vong[-1].name}/can-sua.csv: {loi}", []
         chon = kiem_cheo.chon_san(da)
         d = self.thu_thap(da)
+        if bang_hong:
+            d["tep_hong"].append(bang_hong)
         for p in d["phieu"]:
             if p.get("phan") and p.get("trang_thai") != "xong":
                 p["_thieu_ho_so"] = kiem_cheo.chua_co_ho_so(da, p, [da / t for t in chon])
-        return d | {"tep": tep, "loi_mo": kiem_cheo.con_mo(vong[-1]) if vong else [], "khong_nhan": kiem_cheo.khong_nhan(vong[-1]) if vong else [], "sua_xong": kiem_cheo.sua_xong(vong[-1]) if vong else [],
+        return d | {"tep": tep, "tong_hop": tong_hop, "loi_mo": kiem_cheo.con_mo(vong[-1]) if vong else [], "khong_nhan": kiem_cheo.khong_nhan(vong[-1]) if vong else [], "sua_xong": kiem_cheo.sua_xong(vong[-1]) if vong else [],
                     "can_goi_them": len(kiem_cheo.thieu_lenh(da)) if vong and vong[-1] == kiem_cheo.cac_vong(da)[-1] else 0, "de_bai": kiem_cheo.doc_de_bai(da), "vong_loi": vong[-1].name if vong else "", "nhap": self.doc_nhap(da, vong[-1].name if vong else ""), "nhat_ky": self.nhat_ky_du_an(da)[-200:][::-1], "chon_san": chon,
-                                    "vong_cho": next((v.name for v in kiem_cheo.cac_vong(da)[-1:] if v not in vong), ""), "chua_xong": kiem_cheo.chua_xong(da), "co_agy": bool(goi_anti.tim_agy())}
+                                    "vong_cho": next((v.name for v in kiem_cheo.cac_vong(da)[-1:] if v not in vong), ""), "chua_xong": [f"Không đọc được bảng góp ý {bang_hong}"] if bang_hong else kiem_cheo.chua_xong(da), "co_agy": bool(goi_anti.tim_agy())}
 
     @staticmethod
     def so() -> dict[str, dict]:
@@ -626,6 +638,8 @@ class TrungTam:
         elif viec == "kiem_cheo_gui":
             if b.get("dong_y") != "co":
                 raise LoiNhap("Cần đánh dấu đồng ý đưa hồ sơ sang Antigravity.")
+            if b.get("toan_bo") != "co" and not b.get("phieu") and (v := kiem_cheo.da_kiem_roi(da, nhieu("ho_so"))):
+                raise LoiNhap(f"Hồ sơ này không đổi so với {v}, kết quả đã lưu trong dự án nên không gửi lại để khỏi tốn lượt. Xem 05_kiem_cheo/{kiem_cheo.TEP_KQ}. Vẫn muốn kiểm lại thì tích Kiểm lại toàn bộ hồ sơ.")
             if any(k in b for k in kiem_cheo.MUC_DE_BAI):
                 try:
                     kiem_cheo.ghi_de_bai(da, b)

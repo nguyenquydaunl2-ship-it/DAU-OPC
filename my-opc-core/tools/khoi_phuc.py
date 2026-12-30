@@ -105,13 +105,15 @@ def ten_goc_trong_rac(muc: Path) -> str:
         return ""
 
 
-def quet_may(ma: str = "", goc: list[Path] | None = None, giay: float = 90) -> tuple[list[Path], list[str], bool]:
+def quet_may(ma: str = "", goc: list[Path] | None = None, giay: float = 90, them: float = 10) -> tuple[list[Path], list[str], bool]:
     """Tìm dự án trên cả máy, chỉ đọc tên thư mục. Trả về thư mục dự án, đường dẫn cũ của dự án trong Thùng rác, và có hết giờ không."""
-    han, ma = time.monotonic() + giay, ma.strip().lower()
+    han, ma, thay_luc = time.monotonic() + giay, ma.strip().lower(), []
 
     def mot(o: Path) -> tuple[list[Path], bool]:
         ds, cho = [], deque([(str(o), 0)])  # quét thư mục nông trước, dự án thường nằm gần gốc ổ đĩa
         while cho:
+            if thay_luc and time.monotonic() >= min(han, thay_luc[0] + them):  # đã thấy đúng mã, chỉ tìm thêm bản khác một lúc
+                return ds, False
             if time.monotonic() >= han:  # đồng hồ Windows nhảy bước 15,6 ms nên phải tính cả bằng
                 return ds, True
             d, sau = cho.popleft()
@@ -120,9 +122,11 @@ def quet_may(ma: str = "", goc: list[Path] | None = None, giay: float = 90) -> t
                     con = [x.name for x in q if x.is_dir(follow_symlinks=False)]
             except OSError:
                 continue
-            if "04_draft" in con:
+            if du_lieu.DAU_HIEU & set(con):
                 if ma in Path(d).name.lower() or "$recycle.bin" in d.lower():
                     ds.append(Path(d))
+                if ma and ma == Path(d).name.lower() and "$recycle.bin" not in d.lower():
+                    thay_luc.append(time.monotonic())
             elif sau < 12:
                 cho += [(os.path.join(d, t), sau + 1) for t in con if t.lower() not in BO_QUA]
         return ds, False

@@ -619,7 +619,8 @@ def gt11(tam: Path) -> None:
         kich_ban[:] = [(0, "", None)]
         so("chạy xong mà không ghi tệp thì không tính là đạt", g.chay(da)["trang_thai"], "loi")
         kich_ban[:] = [(0, "", "sai,mau\n"), (0, "", dau + y)]
-        so("sai mẫu thì cho ghi lại một lần rồi nhận", (g.chay(da)["trang_thai"], len(k.con_mo(v))), ("can_ban", 1))
+        so("sai mẫu thì dừng, giữ bản trả lời, không tự gọi lần hai", (g.chay(da)["trang_thai"], len(kich_ban), (v / "phan-hoi.csv").exists()), ("loi", 1, True))
+        so("chủ OPC ra lệnh thì mới gọi lại, bản cũ vẫn giữ", (g.chay(da)["trang_thai"], len(k.con_mo(v)), (v / "lan-truoc-phan-hoi.csv").exists()), ("can_ban", 1, True))
         ds, kw, cd = lenh[-1]
         so("tắt AI credits và bỏ khóa API", (cd["useG1Credits"], cd["modelProvider"], "GEMINI_API_KEY" in kw["env"]), (False, "", False))
         (da / "04_draft/Hop-dong-ky.pdf").write_bytes(b"x")
@@ -638,11 +639,21 @@ def gt11(tam: Path) -> None:
 
         tt = web.TrungTam(tam)
         kich_ban[:] = [(0, "", dau + y.replace("LOI_MOI", "DA_SUA"))]
-        r = tt.chay({"du_an": "DA001", "viec": "kiem_cheo_gui", "ho_so": ["04_draft/mb.txt"], "dong_y": "co", "tu_dong": "co"})
+        r = tt.chay({"du_an": "DA001", "viec": "kiem_cheo_gui", "ho_so": ["04_draft/mb.txt"], "dong_y": "co", "tu_dong": "co", "toan_bo": "co"})
         for _ in range(100):
             if (kq := tt.thu_thap(da)["tu_dong"]).get("trang_thai") == "xong":
                 break
             time.sleep(.1)
+        lai = 0
+        try:
+            tt.chay({"du_an": "DA001", "viec": "kiem_cheo_gui", "ho_so": ["04_draft/mb.txt"], "dong_y": "co", "tu_dong": "co"})
+        except web.LoiNhap as e_:
+            lai = "không đổi so với vong-02" in str(e_)
+        ph = next(p for p in k.du_lieu.doc_phieu(da)[0] if p["id"] == k.thong_tin(k.cac_vong(da)[-1])["phieu"])
+        tt.chi_tiet({"ma": "DA001"})
+        ws = openpyxl.load_workbook(da / "05_kiem_cheo" / k.TEP_KQ).active
+        so("hồ sơ không đổi thì không gọi lại Antigravity; kết quả nằm trong phiếu và file Excel của dự án",
+           (lai, len(k.cac_vong(da)), sum(ph["ket_qua_kiem"]["dem"].values()) == len(ph["ket_qua_kiem"]["y"]) > 0, {r[0].value for r in ws.iter_rows(min_row=3)}), (True, 2, True, {"vong-01", "vong-02"}))
         so("web gửi một lần bấm, kết quả tự về", (r["ma_thoat"], kq.get("vong"), kq.get("trang_thai"), len(k.con_mo(k.cac_vong(da)[-1]))), (0, "vong-02", "xong", 0))
         k.gui(da, ["04_draft/mb.txt"], "", True)
         g.ghi(k.cac_vong(da)[-1], "dang_chay", "")
@@ -912,6 +923,17 @@ def gt13(tam: Path) -> None:
     (may / "G/$Recycle.Bin/S-1/$IAB").write_bytes(b"\x02" + bytes(27) + "D:\\DAU-OPC cũ\0".encode("utf-16-le"))
     tim = kp.quet_may("nda", [may / "D", may / "G"])
     so("gõ mã thì tìm được trên mọi ổ đĩa, chỉ ra dự án trong Thùng rác", tim, ([(may / "D/Viec cu/projects/NDA-01").resolve()], ["D:\\DAU-OPC cũ\\projects\\NDA-03"], False))
+    # Dự án dở dang: thiếu 04_draft, bảng góp ý hỏng vẫn phải mở được.
+    import trung_tam as web
+    do = tam / "do/projects"
+    (do / "DO-01/05_kiem_cheo/vong-01").mkdir(parents=True)
+    (do / "DO-01/05_kiem_cheo/vong-01/can-sua.csv").write_bytes("mã;lỗi".encode("utf-16"))
+    (do / "DO-02/01_lam_viec").mkdir(parents=True)
+    t = web.TrungTam(do)
+    ct = t.chi_tiet({"ma": "DO-01"})
+    so("dự án dở dang thiếu thư mục, bảng góp ý hỏng vẫn mở được và báo tệp hỏng",
+       ([d["ma"] for d in t._mot_kho(do)["du_an"]], any("can-sua.csv" in x for x in ct["tep_hong"]), t.chi_tiet({"ma": "DO-02"})["ma"], [p.name for p in kp.quet_may("do-02", [tam / "do"])[0]]),
+       (["DO-01", "DO-02"], True, "DO-02", ["DO-02"]))
     so("quá thời gian thì báo, không treo", kp.quet_may("nda", [may], 0)[2], True)
     so("đã có bộ nhớ thì không đụng", (kp.bo_nho(it), kp.so_bai(it / "memory")), ("", 1))
     le = tam / "a/b/c/le/DAU-OPC/my-opc-core"
