@@ -10,6 +10,7 @@ import json
 import os
 import shutil
 import time
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -109,11 +110,11 @@ def quet_may(ma: str = "", goc: list[Path] | None = None, giay: float = 90) -> t
     han, ma = time.monotonic() + giay, ma.strip().lower()
 
     def mot(o: Path) -> tuple[list[Path], bool]:
-        ds, cho = [], [(str(o), 0)]
+        ds, cho = [], deque([(str(o), 0)])  # quét thư mục nông trước, dự án thường nằm gần gốc ổ đĩa
         while cho:
             if time.monotonic() >= han:  # đồng hồ Windows nhảy bước 15,6 ms nên phải tính cả bằng
                 return ds, True
-            d, sau = cho.pop()
+            d, sau = cho.popleft()
             try:
                 with os.scandir(d) as q:
                     con = [x.name for x in q if x.is_dir(follow_symlinks=False)]
