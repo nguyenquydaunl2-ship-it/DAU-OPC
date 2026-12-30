@@ -922,7 +922,7 @@ def gt13(tam: Path) -> None:
         (may / d).mkdir(parents=True)
     (may / "G/$Recycle.Bin/S-1/$IAB").write_bytes(b"\x02" + bytes(27) + "D:\\DAU-OPC cũ\0".encode("utf-16-le"))
     tim = kp.quet_may("nda", [may / "D", may / "G"])
-    so("gõ mã thì tìm được trên mọi ổ đĩa, chỉ ra dự án trong Thùng rác", tim, ([(may / "D/Viec cu/projects/NDA-01").resolve()], ["D:\\DAU-OPC cũ\\projects\\NDA-03"], False))
+    so("gõ mã thì tìm được trên mọi ổ đĩa, chỉ ra dự án trong Thùng rác", tim, ([(may / "D/Viec cu/projects/NDA-01").resolve()], [("D:\\DAU-OPC cũ\\projects\\NDA-03", may / "G/$Recycle.Bin/S-1/$RAB/projects/NDA-03")], False))
     # Dự án dở dang: thiếu 04_draft, bảng góp ý hỏng vẫn phải mở được.
     import trung_tam as web
     do = tam / "do/projects"
@@ -937,6 +937,60 @@ def gt13(tam: Path) -> None:
     (do / "vo/projects/DO-03/04_draft").mkdir(parents=True)
     (do / "a/b/c/projects/DO-03/05_kiem_cheo/vong-01").mkdir(parents=True)
     so("bản trống trùng mã gặp trước không làm ngừng tìm bản có góp ý", len(kp.quet_may("do-03", [do], them=0)[0]), 2)
+    # Kho cố định, mỗi công ty hoặc người một thư mục.
+    kp.NHO, kho = tam / "nho2.json", tam / "KHO"
+    def loi_nhap(ham, *a):
+        try:
+            return ham(*a)["thong_bao"]
+        except web.LoiNhap as e_:
+            return "LỖI " + str(e_)
+    import du_lieu
+    ma_kho = lambda g: sorted(d.relative_to(g).as_posix() for d in du_lieu.ds_du_an(g))
+    nguon = tam / "nguon/projects"
+    (tam / "nguon").mkdir()
+    t = web.TrungTam(nguon)
+    for m in ("KH-01", "KH-02"):
+        t.tao_du_an({"ma": m})
+    (nguon / "KH-01/04_draft/a.txt").write_text("cũ", encoding="utf-8")
+    t.doi_ten_ngan({"ten": ["Cty A", "Cty B", "Riêng"]})
+    sai = [loi_nhap(t.tao_kho, {"duong_dan": x})[:3] for x in ("KHO", str(nguon / "x"), str(tam))]
+    loi_nhap(t.tao_kho, {"duong_dan": str(kho), "xep": {"KH-01": "0"}})
+    so("lập kho theo công ty: chép đủ, bản cũ còn nguyên, chặn chỗ lưu sai", (sai, ma_kho(kho), ma_kho(nguon), t.goc, kp.thu_muc_du_an(moi, kp.NHO)[0], (kho / "Riêng").is_dir()),
+       (["LỖI"] * 3, ["Chưa xếp/KH-02", "Cty A/KH-01"], ["KH-01", "KH-02"], kho.resolve(), kho.resolve(), True))
+    t.tao_du_an({"ma": "KH-03", "ngan": "2"})
+    t.xep_ngan({"du_an": "KH-01", "ngan": "1"})
+    t.doi_ten_ngan({"ten": ["Cty A", "Cty B2", "Riêng"]})
+    so("dự án mới vào đúng công ty; đổi công ty, đổi tên thì thư mục đi theo", (ma_kho(kho), (kho / "Cty B2/KH-01/04_draft/a.txt").read_text(encoding="utf-8"), loi_nhap(t.tao_du_an, {"ma": "kh-01"})[:3], loi_nhap(t.doi_ten_ngan, {"ten": ["A", "a", "B"]})[:3]),
+       (["Chưa xếp/KH-02", "Cty B2/KH-01", "Riêng/KH-03"], "cũ", "LỖI", "LỖI"))
+    (nguon / "KH-02/00_goc/bv.dxf").write_text("thật", encoding="utf-8")
+    loi_nhap(t.nhap_vao_kho, {"duong_dan": str(nguon), "ma": "KH-02", "ngan": "0"})
+    so("bản thật thay bản trống trùng mã, bản trống cất riêng không xóa; không đè bản đang có dữ liệu",
+       ((kho / "Cty A/KH-02/00_goc/bv.dxf").exists(), len(list((kho / "_he-thong/ban-trong").iterdir())), loi_nhap(t.nhap_vao_kho, {"duong_dan": str(nguon), "ma": "KH-01"})[:3], [d.name for d in du_lieu.ds_du_an(kho)], list((kho / "_he-thong/dang-chep").iterdir()), kp.tim_kho(str(kho / "Cty A/KH-02"))),
+       (True, 1, "LỖI", ["KH-01", "KH-02", "KH-03"], [], kho.resolve()))
+    import kiem_cheo as kc
+    # Xóa cả bản cài hoặc xóa đúng thư mục dự án: đều lấy lại được từ Thùng rác, Thùng rác giữ nguyên.
+    rac = tam / "o/$Recycle.Bin/S-1"
+    (rac / "$RXX/projects/KH-03/04_draft").mkdir(parents=True)
+    (rac / "$RXX/projects/KH-03/04_draft/that.txt").write_text("thật", encoding="utf-8")
+    (rac / "$RYY/00_goc").mkdir(parents=True)
+    (rac / "$RYY/04_draft").mkdir()
+    (rac / "$RYY/00_goc/bv.pdf").write_bytes(b"x")
+    for a_, g_ in (("$IXX", "G:\\DAU-OPC cũ"), ("$IYY", "G:\\p\\KH-09")):
+        (rac / a_).write_bytes(b"\x02" + bytes(27) + (g_ + "\0").encode("utf-16-le"))
+    kp.o_dia = lambda: [tam / "o"]
+    tim = [t.tim_du_an({"ma": m_})["rac_ct"][0] for m_ in ("KH-03", "KH-09")]
+    so("lấy lại dự án từ Thùng rác, thay bản trống trùng mã, chặn đường dẫn lạ",
+       ([x_["ma"] for x_ in tim], [loi_nhap(t.cuu_tu_rac, {"o": o_, "ngan": ""})[:3] for o_ in (tim[0]["o"], tim[1]["o"], str(nguon / "KH-01"))], (kho / "Chưa xếp/KH-03/04_draft/that.txt").exists(), (kho / "Chưa xếp/KH-09/00_goc/bv.pdf").exists(), (rac / "$RYY/00_goc/bv.pdf").exists()),
+       (["KH-03", "KH-09"], ["Đã ", "Đã ", "LỖI"], True, True, True))
+    v = kho / "Cty A/KH-02/05_kiem_cheo/vong-01"
+    v.mkdir(parents=True)
+    y = {k_: "" for k_ in kc.COT_SUA} | {"ma": "KC-001", "ket_qua": kc.THIEU, "hien_trang": "=Chưa rõ cao độ trần", "tep": "a.pdf"}
+    c.ghi_csv(v / "can-sua.csv", [y, y | {"ma": "KC-002", "ket_qua": kc.SUA}], kc.COT_SUA)
+    (v / "ho-so-gui.json").write_text('{"tep": {}, "phieu": ""}', encoding="utf-8")
+    n = len(t.chi_tiet({"ma": "KH-02"})["rfi_moi"])
+    t.lap_rfi({"du_an": "KH-02"})
+    ct = t.chi_tiet({"ma": "KH-02"})
+    so("ý thiếu thông tin thành RFI Draft khi bấm, không ghi trùng", (n, [(r["so"], r["noi_dung"], r["trang_thai"]) for r in ct["rfi"]], ct["rfi_moi"]), (1, [("RFI-001", "=Chưa rõ cao độ trần", "Mở")], []))
     so("quá thời gian thì báo, không treo", kp.quet_may("nda", [may], 0)[2], True)
     so("đã có bộ nhớ thì không đụng", (kp.bo_nho(it), kp.so_bai(it / "memory")), ("", 1))
     le = tam / "a/b/c/le/DAU-OPC/my-opc-core"

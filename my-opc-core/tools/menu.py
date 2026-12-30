@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 import chung as c
+import du_lieu
 
 DAY = Path(__file__).resolve().parent
 
@@ -143,7 +144,7 @@ MUC = [("Xem bản vẽ DXF có block, layer nào", xem_dxf), ("Đếm khối l�
 
 
 def chon_du_an(goc: Path) -> Path | None:
-    ds = sorted(d for d in goc.glob("*") if (d / "04_draft").is_dir())
+    ds = du_lieu.ds_du_an(goc)
     print("\nDỰ ÁN")
     for i, d in enumerate(ds, 1):
         print(f"  {i}. {d.name}")

@@ -224,6 +224,61 @@ def xuat_ket_qua(da: Path) -> str:
     return f.relative_to(da).as_posix() if f.exists() else ""
 
 
+# ---- RFI từ các ý thiếu thông tin ----
+TEP_RFI = "03_rfi/RFI-tu-kiem-cheo.xlsx"
+COT_RFI = ["Số RFI", "Ngày", "Mã", "Hệ", "Vị trí / bản vẽ số", "Nội dung chưa rõ", "Ảnh hưởng khối lượng", "Gửi cho", "Phản hồi", "Trạng thái"]
+
+
+def rfi_de_xuat(da: Path) -> list[dict]:
+    """Ý còn thiếu thông tin ở vòng mới nhất mà chưa có RFI. Chỉ đề xuất, chủ OPC bấm mới ghi."""
+    v = vong_co_kq(da)
+    if not v:
+        return []
+    f, co = da / TEP_RFI, set()
+    if f.exists():
+        wb = openpyxl.load_workbook(f, read_only=True)
+        try:
+            co = {str(r[2]) for r in wb["RFI"].iter_rows(min_row=5, max_col=3, values_only=True) if r[0]}
+        finally:
+            wb.close()
+    return [{"ma": d["ma"], "he": d["he"], "vi_tri": ", ".join(filter(None, (d["tep"], d["vi_tri"]))), "noi_dung": d["hien_trang"] or d["yeu_cau"] or d["de_xuat"]}
+            for d in con_mo(v) if d["ket_qua"] == THIEU and f"{v.name}/{d['ma']}" not in co]
+
+
+def lap_rfi(da: Path) -> int:
+    """Ghi các ý thiếu thông tin thành RFI Draft, cùng mẫu với sheet RFI của checklist. Dòng chủ OPC đã điền giữ nguyên."""
+    ds, v, f = rfi_de_xuat(da), vong_co_kq(da), da / TEP_RFI
+    if not ds:
+        return 0
+    if f.exists():
+        bak = da / "_BAK" / f"{da.name}_{dt.datetime.now():%Y%m%d_%H%M%S}_BAK{f.suffix}"
+        bak.parent.mkdir(exist_ok=True)
+        shutil.copy2(f, bak)
+        wb = openpyxl.load_workbook(f)
+        ws = wb["RFI"]
+    else:
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "RFI"
+        ws["A1"], ws["A2"] = "BẢNG YÊU CẦU LÀM RÕ (RFI)", "TRẠNG THÁI: DRAFT - chủ OPC duyệt trước khi gửi"
+        for j, t in enumerate(COT_RFI, 1):
+            ws.cell(4, j, t).font = openpyxl.styles.Font(bold=True)
+            ws.column_dimensions[openpyxl.utils.get_column_letter(j)].width = 50 if j == 6 else 26 if j in (5, 9) else 16
+        ws.freeze_panes = "A5"
+    so = [int(m.group(1)) for r in du_lieu.thu_thap(da)["rfi"] if (m := re.search(r"(\d+)$", r["so"]))]
+    dong = max([4, *(i for i in range(5, ws.max_row + 1) if ws.cell(i, 1).value)])
+    for n, d in enumerate(ds, max(so, default=0) + 1):
+        dong += 1
+        for j, x in enumerate((f"RFI-{n:03}", dt.date.today(), f"{v.name}/{d['ma']}", d["he"], d["vi_tri"], d["noi_dung"], "", "", "", "Mở"), 1):
+            o = ws.cell(dong, j, x)
+            if isinstance(x, str):
+                o.value, o.data_type = openpyxl.cell.cell.ILLEGAL_CHARACTERS_RE.sub("", x) or None, "s"
+            o.alignment = openpyxl.styles.Alignment(wrap_text=True, vertical="top")
+    f.parent.mkdir(exist_ok=True)
+    wb.save(f)
+    return len(ds)
+
+
 # ---- đề bài ----
 MUC_DE_BAI = {"yeu_cau": "Yêu cầu của chủ đầu tư", "quy_mo": "Quy mô, công năng công trình", "pham_vi": "Phạm vi thiết kế, phần không làm", "da_chot": "Điều đã chốt, không thay đổi"}
 

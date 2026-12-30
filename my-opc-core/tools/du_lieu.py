@@ -19,8 +19,35 @@ THU_MUC_AN = {"_BAK", "00_goc", "ho-so"}
 DAU_HIEU = {"01_lam_viec", "04_draft", "05_kiem_cheo"}  # có một trong ba thư mục này là dự án, thiếu thư mục con vẫn mở được
 
 
+def la_du_an(d: Path) -> bool:
+    return any((d / t).is_dir() for t in DAU_HIEU)
+
+
+def la_kho_chung(goc: Path) -> bool:
+    """Kho cố định ngoài các bản cài, mỗi công ty hoặc mỗi người một thư mục, dự án nằm trong đó."""
+    return (goc / "_he-thong" / "kho-chung.json").is_file()
+
+
 def ds_du_an(goc: Path) -> list[Path]:
-    return sorted(d for d in goc.glob("*") if any((d / t).is_dir() for t in DAU_HIEU))
+    ds = [d for d in goc.glob("*") if la_du_an(d)]
+    if la_kho_chung(goc):
+        ds += [d for n in goc.glob("*") if not n.name.startswith("_") and n not in ds for d in n.glob("*") if la_du_an(d)]
+    return sorted(ds, key=lambda d: (d.name, str(d)))
+
+
+def ten_thu_muc(ten: str) -> str:
+    """Tên công ty hoặc tên người thành tên thư mục hợp lệ trên Windows."""
+    return re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "-", ten).strip(" .-_") or "Chưa xếp"
+
+
+MAU_SAN = {"checklist-boq-pccc.xlsx", "ra-soat-ky-thuat-pccc.xlsx", "TASK-0001.yaml"}
+
+
+def con_trong(da: Path) -> bool:
+    """Dự án vừa tạo, chưa có hồ sơ, vòng kiểm hay phiếu việc nào."""
+    if any(f.name not in MAU_SAN for f in (da / "01_lam_viec").rglob("*") if f.is_file()) or thu_thap(da)["rfi"]:
+        return False
+    return not any(f.is_file() for t in ("00_goc", "02_doi_chieu", "03_rfi", "04_draft", "05_kiem_cheo") for f in (da / t).rglob("*")) and not any(p.get("tieu_de") for p in doc_phieu(da)[0])
 
 
 SO_NGAN = 3

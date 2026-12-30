@@ -53,6 +53,7 @@ class LoiNhap(ValueError):
 
 class TrungTam:
     def __init__(self, goc: Path):
+        self.rac: dict[str, str] = {}  # dự án trong Thùng rác vừa tìm thấy: chỗ nằm, mã
         self.dat_goc(goc)
 
     def dat_goc(self, goc: Path) -> None:
@@ -103,7 +104,7 @@ class TrungTam:
         dem = Counter(xet_van_ban(sh, so, dt.date.today())[0] for so in [self.so()] for sh in so)
         nhat_ky = self.he_thong / "nhat-ky.csv"
         return {"du_an": da, "hieu_luc": dem.most_common(), "de_xuat": len(self.ds_de_xuat()),
-                "nhat_ky": c.doc_csv(nhat_ky)[-12:][::-1] if nhat_ky.exists() else [], "goc": str(self.goc), "ngan_tu": self.ngan_tu()}
+                "nhat_ky": c.doc_csv(nhat_ky)[-12:][::-1] if nhat_ky.exists() else [], "goc": str(self.goc), "ngan_tu": self.ngan_tu(), "kho_chung": du_lieu.la_kho_chung(self.goc), "kho_de_nghi": str(khoi_phuc.kho_mac_dinh())}
 
     def kho_du_an(self, _q) -> dict:
         """Các thư mục projects trên máy, vì mỗi lần giải nén bản mới có thể còn dữ liệu ở bản cũ."""
@@ -124,8 +125,30 @@ class TrungTam:
     def tim_du_an(self, q) -> dict:
         """Tìm trên mọi ổ đĩa theo mã; bỏ trống mã thì tìm mọi dự án. Bản nhiều góp ý đứng đầu."""
         thay, rac, het_gio = khoi_phuc.quet_may(str(q.get("ma", "")))
-        kho = [self._mot_kho(k) for k in dict.fromkeys(d.parent for d in thay)]
-        return {"kho": sorted(kho, key=lambda k: (sum(d["y"] for d in k["du_an"]), k["luc"]), reverse=True), "rac": rac, "het_gio": het_gio}
+        kho = [self._mot_kho(k) for k in dict.fromkeys(map(khoi_phuc.kho_cua, thay))]
+        return {"kho": sorted(kho, key=lambda k: (sum(d["y"] for d in k["du_an"]), k["luc"]), reverse=True), "rac": [x for x, _ in rac], "het_gio": het_gio,
+                "rac_ct": sorted((self._xem_rac(x, d) for x, d in rac), key=lambda x: (x["vong"], x["y"], not x["trong"], x["luc"]), reverse=True)}
+
+    def _xem_rac(self, cu: str, d: Path) -> dict:
+        self.rac[str(d)] = cu.split("\\")[-1]
+        vong = kiem_cheo.cac_vong(d)
+        try:
+            y = len(kiem_cheo.con_mo(kiem_cheo.vong_co_kq(d)))
+        except (kiem_cheo.Loi, OSError):
+            y = 0
+        return {"ma": self.rac[str(d)], "cu": cu, "o": str(d), "vong": len(vong), "y": y, "trong": du_lieu.con_trong(d), "luc": max((f.stat().st_mtime for f in d.rglob("*") if f.is_file()), default=0)}
+
+    def cuu_tu_rac(self, b: dict) -> dict:
+        """Chép dự án từ Thùng rác về thư mục đang mở. Không đụng tới Thùng rác."""
+        o = str(b.get("o", ""))
+        if o not in self.rac or not Path(o).is_dir():  # chỉ nhận đúng chỗ máy vừa tìm thấy
+            raise LoiNhap("Không còn thấy dự án này trong Thùng rác. Tìm lại rồi thử.")
+        ten = self.rac[o]
+        so = self._so_ngan(b) if b.get("ngan") not in ("", None) else du_lieu.luu_tru(Path(o))["ngan"]
+        if bo := self._chep_vao(Path(o), self.goc, so, self.ngan_tu(), ten):
+            raise LoiNhap(bo + ".")
+        self.ghi_nhat_ky("Lấy lại từ Thùng rác", ten, "Xong")
+        return {"thong_bao": f"Đã lấy {ten} từ Thùng rác về {self.du_an(ten)}."}
 
     def doi_kho(self, b: dict) -> dict:
         kho = khoi_phuc.tim_kho(str(b.get("duong_dan", "")))
@@ -155,7 +178,11 @@ class TrungTam:
         for p in d["phieu"]:
             if p.get("phan") and p.get("trang_thai") != "xong":
                 p["_thieu_ho_so"] = kiem_cheo.chua_co_ho_so(da, p, [da / t for t in chon])
-        return d | {"tep": tep, "tong_hop": tong_hop, "loi_mo": kiem_cheo.con_mo(vong[-1]) if vong else [], "khong_nhan": kiem_cheo.khong_nhan(vong[-1]) if vong else [], "sua_xong": kiem_cheo.sua_xong(vong[-1]) if vong else [],
+        try:
+            rfi_moi = [] if bang_hong else kiem_cheo.rfi_de_xuat(da)
+        except Exception:  # file RFI hỏng hoặc đang mở dở, tên tệp đã nằm trong tep_hong
+            rfi_moi = []
+        return d | {"rfi_moi": rfi_moi, "trong": du_lieu.con_trong(da), "tep": tep, "tong_hop": tong_hop, "duong_dan": str(da), "loi_mo": kiem_cheo.con_mo(vong[-1]) if vong else [], "khong_nhan": kiem_cheo.khong_nhan(vong[-1]) if vong else [], "sua_xong": kiem_cheo.sua_xong(vong[-1]) if vong else [],
                     "can_goi_them": len(kiem_cheo.thieu_lenh(da)) if vong and vong[-1] == kiem_cheo.cac_vong(da)[-1] else 0, "de_bai": kiem_cheo.doc_de_bai(da), "vong_loi": vong[-1].name if vong else "", "nhap": self.doc_nhap(da, vong[-1].name if vong else ""), "nhat_ky": self.nhat_ky_du_an(da)[-200:][::-1], "chon_san": chon,
                                     "vong_cho": next((v.name for v in kiem_cheo.cac_vong(da)[-1:] if v not in vong), ""), "chua_xong": [f"Không đọc được bảng góp ý {bang_hong}"] if bang_hong else kiem_cheo.chua_xong(da), "co_agy": bool(goi_anti.tim_agy())}
 
@@ -370,10 +397,127 @@ class TrungTam:
                             capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=900)
         return kq.returncode, (kq.stdout + kq.stderr).strip()
 
+    # ---- kho cố định, chia thư mục theo công ty hoặc theo người ----
+    def _cho_luu(self, kho: Path, ngan: int | None, ten: list[str]) -> Path:
+        if not du_lieu.la_kho_chung(kho):
+            return kho
+        return kho / (du_lieu.ten_thu_muc(ten[ngan]) if ngan is not None else "Chưa xếp")
+
+    def _chep_vao(self, da: Path, kho: Path, ngan: int | None, ten: list[str], ma: str = "") -> str:
+        """Chép một dự án vào kho, đối chiếu từng tệp rồi mới đặt vào chỗ. Bản nguồn giữ nguyên. Trả về câu báo nếu bỏ qua."""
+        ma = ma or da.name
+        cu = next((d for d in du_lieu.ds_du_an(kho) if d.name.lower() == ma.lower()), None)
+        if cu and not du_lieu.con_trong(cu):
+            return f"{ma} đang có dữ liệu ở {cu}, giữ bản đó"
+        tam = kho / "_he-thong" / "dang-chep" / f"{ma}-{secrets.token_hex(4)}"
+        try:
+            shutil.copytree(da, tam, ignore=shutil.ignore_patterns("~$*"))
+            dau = lambda g: {f.relative_to(g).as_posix(): kiem_cheo.dau_vet(f) for f in g.rglob("*") if f.is_file() and not any(p.startswith("~$") for p in f.relative_to(g).parts)}
+            if dau(da) != dau(tam):
+                raise LoiNhap(f"Chép {ma} chưa khớp bản nguồn, đã dừng. Bản nguồn vẫn nguyên, thử lại.")
+            if cu:  # bản trống trùng mã: cất riêng, không xóa
+                cat = kho / "_he-thong" / "ban-trong"
+                cat.mkdir(parents=True, exist_ok=True)
+                cu.rename(cat / f"{cu.name}-{secrets.token_hex(4)}")
+            dich = self._cho_luu(kho, ngan, ten) / ma
+            dich.parent.mkdir(parents=True, exist_ok=True)
+            tam.rename(dich)
+        except (OSError, shutil.Error) as loi:
+            raise LoiNhap(f"Không chép được {ma}: tệp đang mở, ổ đầy hoặc không có quyền ghi. Đóng Excel, AutoCAD rồi thử lại. Bản nguồn vẫn nguyên. ({str(loi)[:150]})") from None
+        finally:
+            shutil.rmtree(tam, ignore_errors=True)
+        du_lieu.ghi_luu_tru(dich, ngan=ngan, ten_ngan=ten[ngan] if ngan is not None else "")
+        return ""
+
+    def lap_rfi(self, b: dict) -> dict:
+        da = self.du_an(b.get("du_an"))
+        try:
+            n = kiem_cheo.lap_rfi(da)
+        except (OSError, KeyError, kiem_cheo.Loi):
+            raise LoiNhap(f"Không ghi được {kiem_cheo.TEP_RFI}. Đóng tệp này trong Excel rồi bấm lại.") from None
+        self.ghi_nhat_ky("Lập RFI", da.name, f"{n} RFI Draft")
+        return {"thong_bao": f"Đã ghi {n} RFI Draft vào {kiem_cheo.TEP_RFI}."}
+
+    def tao_kho(self, b: dict) -> dict:
+        """Lập kho cố định và chép mọi dự án đang mở vào, theo công ty hoặc người chủ OPC chọn."""
+        kho = Path(str(b.get("duong_dan", "")).strip().strip('"'))
+        if not kho.is_absolute() or kho == Path(kho.anchor):
+            raise LoiNhap("Nhập đường dẫn đầy đủ của một thư mục, ví dụ G:\\DAU-OPC-DU-AN.")
+        kho = kho.resolve()
+        if goi_anti.DANG:
+            raise LoiNhap("Antigravity đang chạy, chờ xong rồi chuyển.")
+        nay = self.goc.resolve()
+        if du_lieu.la_kho_chung(nay):
+            raise LoiNhap(f"Đang dùng kho chung ở {nay} rồi.")
+        if kho.is_relative_to(nay) or nay.is_relative_to(kho) or kho.is_relative_to(c.CORE.parent.resolve()) or any((x / ".git").exists() for x in (kho, *kho.parents)):
+            raise LoiNhap("Kho phải nằm ngoài thư mục cài đặt và ngoài thư mục dự án đang mở.")
+        if kho.exists() and any(kho.iterdir()) and not du_lieu.la_kho_chung(kho):
+            raise LoiNhap(f"{kho} đã có dữ liệu khác. Chọn thư mục mới.")
+        ten, xep = self.ngan_tu(), b.get("xep") or {}
+        ds = du_lieu.ds_du_an(nay)
+        viec = [(d, self._so_ngan({"ngan": xep[d.name]}) if d.name in xep else du_lieu.luu_tru(d)["ngan"]) for d in ds]
+        try:
+            (kho / "_he-thong").mkdir(parents=True, exist_ok=True)
+            can = sum(f.stat().st_size for f in nay.rglob("*") if f.is_file())
+            if shutil.disk_usage(kho).free < can * 1.05:
+                raise LoiNhap(f"Ổ đĩa không đủ chỗ: cần khoảng {can // 1048576 + 1} MB.")
+            for f in sorted(self.he_thong.rglob("*")):  # tiêu chuẩn đã tải, cấu hình, nhật ký; tệp đã có trong kho thì giữ
+                d = kho / "_he-thong" / f.relative_to(self.he_thong)
+                if f.is_file() and not d.exists():
+                    d.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(f, d)
+            (kho / "_he-thong" / "kho-chung.json").write_text(json.dumps({"tao": dt.date.today().isoformat(), "tu": str(nay)}, ensure_ascii=False), encoding="utf-8")
+        except OSError as loi:
+            raise LoiNhap(f"Không ghi được vào {kho}: {loi.strerror or loi}. Chọn thư mục khác.") from None
+        bo = [x for d, n in viec if (x := self._chep_vao(d, kho, n, ten))]
+        khoi_phuc.ghi_nho(kho)
+        self.dat_goc(kho)
+        for t in ten:
+            (kho / du_lieu.ten_thu_muc(t)).mkdir(exist_ok=True)
+        self._ghi_ngan(self.ngan_tu())
+        self._them_csv("nhat-ky.csv", {"luc": f"{dt.datetime.now():%Y-%m-%d %H:%M}", "viec": "Lập kho chung", "noi": str(kho), "ket_qua": f"{len(ds) - len(bo)} dự án"})
+        return {"thong_bao": f"Đã chép {len(ds) - len(bo)} dự án vào {kho}, đối chiếu đủ tệp. Bản cũ vẫn nguyên." + (f" Bỏ qua: {'; '.join(bo)}." if bo else "")}
+
+    def nhap_vao_kho(self, b: dict) -> dict:
+        """Dự án tìm thấy ở nơi khác thì chép vào kho chung, không chuyển sang làm việc ở thư mục cũ."""
+        if not du_lieu.la_kho_chung(self.goc):
+            raise LoiNhap("Chưa lập kho chung.")
+        nguon = khoi_phuc.tim_kho(str(b.get("duong_dan", "")))
+        da = next((d for d in du_lieu.ds_du_an(nguon) if d.name == b.get("ma")), None) if nguon else None
+        if da is None:
+            raise LoiNhap("Không còn thấy dự án này ở thư mục đã tìm.")
+        so = self._so_ngan(b) if b.get("ngan") not in ("", None) else du_lieu.luu_tru(da)["ngan"]
+        if bo := self._chep_vao(da, self.goc, so, self.ngan_tu()):
+            raise LoiNhap(bo + ".")
+        self.ghi_nhat_ky("Chép vào kho", da.name, str(da))
+        return {"thong_bao": f"Đã chép {da.name} vào {self.du_an(da.name)}. Bản cũ ở {da} vẫn nguyên."}
+
+    def _ve_dung_cho(self, ten: list[str]) -> None:
+        """Đổi công ty hoặc đổi tên thì thư mục dự án chuyển theo, chỉ trong kho chung."""
+        for da in du_lieu.ds_du_an(self.goc):
+            dich = self._cho_luu(self.goc, du_lieu.luu_tru(da)["ngan"], ten) / da.name
+            if dich == da:
+                continue
+            if dich.exists():
+                raise LoiNhap(f"{dich} đã có, không ghi đè.")
+            cu = da.parent
+            try:
+                dich.parent.mkdir(exist_ok=True)
+                da.rename(dich)
+            except OSError:
+                raise LoiNhap(f"Chưa chuyển được thư mục {da.name}: có tệp đang mở. Đóng Excel, AutoCAD rồi chọn lại.") from None
+            if cu != self.goc and not any(cu.iterdir()):
+                cu.rmdir()
+
     def tao_du_an(self, b: dict) -> dict:
-        ma, ra = self._cong_cu("tao_du_an.py", f"--goc={self.goc}", "--", str(b.get("ma", "")).strip())
+        ten, so, chung_ = str(b.get("ma", "")).strip(), self._so_ngan(b), du_lieu.la_kho_chung(self.goc)
+        if any(d.name.lower() == ten.lower() for d in du_lieu.ds_du_an(self.goc)):
+            raise LoiNhap(f"Dự án {ten} đã tồn tại, không ghi đè.")
+        ma, ra = self._cong_cu("tao_du_an.py", f"--goc={self._cho_luu(self.goc, so, self.ngan_tu()) if chung_ else self.goc}", "--", ten)
         if ma:
             raise LoiNhap(ra.removeprefix("LỖI: "))
+        if so is not None:
+            du_lieu.ghi_luu_tru(self.du_an(ten), ngan=so, ten_ngan=self.ngan_tu()[so])
         self.ghi_nhat_ky("Tạo dự án", b["ma"].strip(), "Xong")
         return {"thong_bao": f"Đã tạo dự án {b['ma'].strip()}.", "ma": b["ma"].strip()}
 
@@ -399,6 +543,8 @@ class TrungTam:
                 du_lieu.ghi_luu_tru(da, ten_ngan=ds[x["ngan"]])
         self.he_thong.mkdir(parents=True, exist_ok=True)
         (self.he_thong / "ngan-tu.json").write_text(json.dumps(ds, ensure_ascii=False), encoding="utf-8")
+        if du_lieu.la_kho_chung(self.goc):
+            self._ve_dung_cho(ds)
 
     @staticmethod
     def _so_ngan(b: dict) -> int | None:
@@ -412,11 +558,15 @@ class TrungTam:
         ds = [str(x).strip() for x in b.get("ten") or []]
         if len(ds) != du_lieu.SO_NGAN or not all(ds) or max(map(len, ds)) > 40:
             raise LoiNhap("Mỗi ngăn cần một tên, tối đa 40 ký tự.")
+        if du_lieu.la_kho_chung(self.goc) and (goi_anti.DANG or len({du_lieu.ten_thu_muc(x).lower() for x in ds} | {"chưa xếp"}) != len(ds) + 1):
+            raise LoiNhap("Tên các công ty phải khác nhau, và chờ Antigravity chạy xong rồi đổi.")
         self._ghi_ngan(ds)
         return {"thong_bao": "Đã đổi tên ngăn tủ."}
 
     def xep_ngan(self, b: dict) -> dict:
         da, so = self.du_an(b.get("du_an")), self._so_ngan(b)
+        if du_lieu.la_kho_chung(self.goc) and goi_anti.DANG:
+            raise LoiNhap("Antigravity đang chạy, chờ xong rồi đổi công ty.")
         du_lieu.ghi_luu_tru(da, ngan=so)
         self._ghi_ngan(self.ngan_tu())
         return {"thong_bao": f"Đã xếp {da.name} vào {self.ngan_tu()[so]}." if so is not None else f"{da.name} chưa xếp ngăn."}
@@ -686,8 +836,8 @@ class TrungTam:
 
 
 GET = ("tong_quan", "chi_tiet", "kho_du_an", "tim_du_an", "tieu_chuan", "tra_cuu", "bo_nho", "bo_nao", "tai_lieu", "de_xuat")
-POST = ("luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "giao_viec", "mo_ho_so", "cap_nhat_viec", "chon_y", "luu_nhap", "doi_kho", "hoan_thien", "xep_ngan", "doi_ten_ngan", "chay")
-KHOA_GHI = {"luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "cap_nhat_viec", "chon_y", "luu_nhap", "doi_kho", "hoan_thien", "xep_ngan", "doi_ten_ngan"}
+POST = ("luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "giao_viec", "mo_ho_so", "cap_nhat_viec", "chon_y", "luu_nhap", "doi_kho", "hoan_thien", "xep_ngan", "doi_ten_ngan", "tao_kho", "nhap_vao_kho", "lap_rfi", "cuu_tu_rac", "chay")
+KHOA_GHI = {"luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "cap_nhat_viec", "chon_y", "luu_nhap", "doi_kho", "hoan_thien", "xep_ngan", "doi_ten_ngan", "tao_kho", "nhap_vao_kho", "lap_rfi", "cuu_tu_rac"}
 
 
 class MayChu(ThreadingHTTPServer):

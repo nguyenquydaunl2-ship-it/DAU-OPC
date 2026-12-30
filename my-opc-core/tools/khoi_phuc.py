@@ -62,18 +62,18 @@ def da_nho(nho: Path) -> Path | None:
         p = Path(json.loads(nho.read_text(encoding="utf-8"))["projects"])
     except (OSError, ValueError, KeyError, TypeError):
         return None
-    return p if du_lieu.ds_du_an(p) else None
+    return p if du_lieu.la_kho_chung(p) or du_lieu.ds_du_an(p) else None
 
 
-def ghi_nho(kho: Path, nho: Path = NHO) -> None:
-    nho.write_text(json.dumps({"projects": str(kho)}, ensure_ascii=False), encoding="utf-8")
+def ghi_nho(kho: Path, nho: Path | None = None) -> None:
+    (nho or NHO).write_text(json.dumps({"projects": str(kho)}, ensure_ascii=False), encoding="utf-8")
 
 
-def ds_kho(core: Path = c.CORE, nho: Path = NHO) -> list[Path]:
+def ds_kho(core: Path = c.CORE, nho: Path | None = None) -> list[Path]:
     """Mọi thư mục projects có dự án, bản làm việc gần nhất đứng đầu."""
     khac = ban_khac(core)
     ung = [k.parent.parent / "projects" for k in (core, *khac)] + [k.parent / "projects" for k in khac]
-    ds = {p.resolve() for p in (*ung, da_nho(nho)) if p and du_lieu.ds_du_an(p)}
+    ds = {p.resolve() for p in (*ung, da_nho(nho or NHO), kho_mac_dinh(core)) if p and du_lieu.ds_du_an(p)}
     return sorted(ds, key=lan_cuoi, reverse=True)
 
 
@@ -82,7 +82,16 @@ def tim_kho(nhap: str) -> Path | None:
     p = Path(nhap.strip().strip('"'))
     if not nhap.strip() or not p.is_absolute():
         return None
-    return next((x.resolve() for x in (p, p / "projects", p.parent / "projects", p.parent) if du_lieu.ds_du_an(x)), None)
+    return next((x.resolve() for x in (p, p.parent, p.parent.parent) if du_lieu.la_kho_chung(x)), None) or next((x.resolve() for x in (p, p / "projects", p.parent / "projects", p.parent) if du_lieu.ds_du_an(x)), None)
+
+
+def kho_mac_dinh(core: Path = c.CORE) -> Path:
+    """Kho cố định đề nghị: cùng ổ đĩa với bản cài nhưng nằm ngoài, xóa bản cũ không mất dự án."""
+    return (Path(core.resolve().anchor) if os.name == "nt" else Path.home()) / "DAU-OPC-DU-AN"
+
+
+def kho_cua(da: Path) -> Path:
+    return da.parent.parent if du_lieu.la_kho_chung(da.parent.parent) else da.parent
 
 
 BO_QUA = {"windows", "program files", "program files (x86)", "programdata", "appdata", "node_modules", ".venv", ".git", "__pycache__", "system volume information", "proc", "sys", "dev"}
@@ -105,8 +114,8 @@ def ten_goc_trong_rac(muc: Path) -> str:
         return ""
 
 
-def quet_may(ma: str = "", goc: list[Path] | None = None, giay: float = 180, them: float = 10) -> tuple[list[Path], list[str], bool]:
-    """Tìm dự án trên cả máy, chỉ đọc tên thư mục. Trả về thư mục dự án, đường dẫn cũ của dự án trong Thùng rác, và có hết giờ không."""
+def quet_may(ma: str = "", goc: list[Path] | None = None, giay: float = 180, them: float = 10) -> tuple[list[Path], list[tuple[str, Path]], bool]:
+    """Tìm dự án trên cả máy, chỉ đọc tên thư mục. Trả về thư mục dự án; dự án trong Thùng rác (đường dẫn cũ, chỗ đang nằm); và có hết giờ không."""
     han, ma, thay_luc = time.monotonic() + giay, ma.strip().lower(), []
 
     def mot(o: Path) -> tuple[list[Path], bool]:
@@ -143,14 +152,15 @@ def quet_may(ma: str = "", goc: list[Path] | None = None, giay: float = 180, the
             muc = Path(*d.parts[:i + 3])
             cu = "\\".join([ten_goc_trong_rac(muc) or muc.name, *d.parts[i + 3:]])
             if ma in cu.lower():
-                rac.append(cu)
+                rac.append((cu, d))
     return sorted(set(thay)), sorted(rac), any(h for _, h in kq)
 
 
-def thu_muc_du_an(core: Path = c.CORE, nho: Path = NHO) -> tuple[Path, str]:
+def thu_muc_du_an(core: Path = c.CORE, nho: Path | None = None) -> tuple[Path, str]:
     """Mở tại chỗ, không chép: thư mục chủ OPC đã chọn, không có thì thư mục làm việc gần nhất."""
     rieng, ds = core.parent.parent / "projects", ds_kho(core, nho)
-    chon = da_nho(nho) or (ds[0] if ds else rieng)
+    mac = kho_mac_dinh(core)
+    chon = da_nho(nho or NHO) or (mac if du_lieu.la_kho_chung(mac) else ds[0] if ds else rieng)
     tin = f"Dùng {len(du_lieu.ds_du_an(chon))} dự án có sẵn ở {chon}" if ds and chon.resolve() != rieng.resolve() else ""
     if len(ds) > 1:
         tin += f"\nCó {len(ds)} thư mục dự án trên máy. Thiếu dữ liệu thì vào trang Dự án để đổi."
