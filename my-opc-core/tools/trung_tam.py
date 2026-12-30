@@ -144,7 +144,7 @@ class TrungTam:
             if p.get("phan") and p.get("trang_thai") != "xong":
                 p["_thieu_ho_so"] = kiem_cheo.chua_co_ho_so(da, p, [da / t for t in chon])
         return d | {"tep": tep, "loi_mo": kiem_cheo.con_mo(vong[-1]) if vong else [], "khong_nhan": kiem_cheo.khong_nhan(vong[-1]) if vong else [], "sua_xong": kiem_cheo.sua_xong(vong[-1]) if vong else [],
-                    "can_goi_them": len(kiem_cheo.thieu_lenh(da)) if vong and vong[-1] == kiem_cheo.cac_vong(da)[-1] else 0, "de_bai": kiem_cheo.doc_de_bai(da), "vong_loi": vong[-1].name if vong else "", "chon_san": chon,
+                    "can_goi_them": len(kiem_cheo.thieu_lenh(da)) if vong and vong[-1] == kiem_cheo.cac_vong(da)[-1] else 0, "de_bai": kiem_cheo.doc_de_bai(da), "vong_loi": vong[-1].name if vong else "", "nhap": self.doc_nhap(da, vong[-1].name if vong else ""), "nhat_ky": self.nhat_ky_du_an(da)[-200:][::-1], "chon_san": chon,
                                     "vong_cho": next((v.name for v in kiem_cheo.cac_vong(da)[-1:] if v not in vong), ""), "chua_xong": kiem_cheo.chua_xong(da), "co_agy": bool(goi_anti.tim_agy())}
 
     @staticmethod
@@ -275,6 +275,25 @@ class TrungTam:
 
     def ghi_nhat_ky(self, viec: str, noi: str, ket_qua: str) -> None:
         self._them_csv("nhat-ky.csv", {"luc": f"{dt.datetime.now():%Y-%m-%d %H:%M}", "viec": viec, "noi": noi, "ket_qua": ket_qua})
+        da = next((d for d in du_lieu.ds_du_an(self.goc) if d.name == noi), None)
+        if da is None:
+            return
+        # Dự án giữ nhật ký riêng để chép một thư mục là đủ. Lần đầu lấy cả phần đã ghi ở nhật ký chung.
+        with KHOA_CSV:
+            try:
+                f = da / "nhat-ky.csv"
+                cu = self.nhat_ky_du_an(da)
+                moi = {"luc": f"{dt.datetime.now():%Y-%m-%d %H:%M}", "viec": viec, "chi_tiet": ket_qua}
+                c.ghi_csv(f, cu + [moi] if f.exists() else cu, list(moi))
+            except OSError:  # tệp đang mở trong Excel: nhật ký chung vẫn có, không chặn việc đang làm
+                pass
+
+    def nhat_ky_du_an(self, da: Path) -> list[dict]:
+        f = da / "nhat-ky.csv"
+        if f.exists():
+            return c.doc_csv(f)
+        chung_ = self.he_thong / "nhat-ky.csv"
+        return [{"luc": d["luc"], "viec": d["viec"], "chi_tiet": d["ket_qua"]} for d in (c.doc_csv(chung_) if chung_.exists() else []) if d["noi"] == da.name]
 
     def duyet_bo_nho(self, b: dict) -> dict:
         ds = []
@@ -353,11 +372,19 @@ class TrungTam:
             ds = json.loads((self.he_thong / "ngan-tu.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             f = c.CORE.parent / "ngan-tu.txt"
-            ds = f.read_text(encoding="utf-8-sig").splitlines() if f.is_file() else []
+            ds = f.read_text(encoding="utf-8-sig").splitlines() if f.is_file() else self._ngan_trong_du_an()
         ds = [str(x).strip()[:40] for x in ds][:du_lieu.SO_NGAN] if isinstance(ds, list) else []
         return [ds[i] if i < len(ds) and ds[i] else f"Ngăn {i + 1}" for i in range(du_lieu.SO_NGAN)]
 
+    def _ngan_trong_du_an(self) -> list[str]:
+        ten = {x["ngan"]: x["ten_ngan"] for x in map(du_lieu.luu_tru, du_lieu.ds_du_an(self.goc)) if x["ngan"] is not None}
+        return [ten.get(i, "") for i in range(du_lieu.SO_NGAN)]
+
     def _ghi_ngan(self, ds: list[str]) -> None:
+        for da in du_lieu.ds_du_an(self.goc):
+            x = du_lieu.luu_tru(da)
+            if x["ngan"] is not None and x["ten_ngan"] != ds[x["ngan"]]:
+                du_lieu.ghi_luu_tru(da, ten_ngan=ds[x["ngan"]])
         self.he_thong.mkdir(parents=True, exist_ok=True)
         (self.he_thong / "ngan-tu.json").write_text(json.dumps(ds, ensure_ascii=False), encoding="utf-8")
 
@@ -424,12 +451,37 @@ class TrungTam:
         self.ghi_nhat_ky("Mở hồ sơ 2 phần", da.name, f"{m1}, {m2}")
         return {"thong_bao": f"Đã tạo {m1} (phần 1) và {m2} (phần 2, đang khóa)."}
 
+    @staticmethod
+    def _tep_nhap(da: Path, vong: str) -> Path:
+        v = next((v for v in kiem_cheo.cac_vong(da) if v.name == vong), None)
+        if v is None:
+            raise LoiNhap("Không có vòng kiểm này.")
+        return v / "nhap-chon.json"
+
+    def doc_nhap(self, da: Path, vong: str) -> list[dict]:
+        try:
+            ds = json.loads(self._tep_nhap(da, vong).read_text(encoding="utf-8")) if vong else []
+            return ds if isinstance(ds, list) else []
+        except (OSError, ValueError):
+            return []
+
+    def luu_nhap(self, b: dict) -> dict:
+        """Lựa chọn chưa bấm lưu cũng nằm trong thư mục dự án, không nằm trong trình duyệt."""
+        f = self._tep_nhap(self.du_an(b.get("du_an")), str(b.get("vong", "")))
+        nd = json.dumps([{k: str(x.get(k, ""))[:500] for k in ("ma", "quyet", "ly_do")} for x in (b.get("chon") or [])[:1000]], ensure_ascii=False)
+        if quet("nhap.txt", nd.encode()):
+            raise LoiNhap("Lý do có đơn giá hoặc số tiền, không lưu được. Chỉ ghi lý do, không ghi giá.")
+        f.write_text(nd, encoding="utf-8")
+        return {"thong_bao": "Đã lưu nháp."}
+
     def chon_y(self, b: dict) -> dict:
         da = self.du_an(b.get("du_an"))
         try:
             tin = kiem_cheo.chon_y(da, str(b.get("vong", "")), b.get("chon") or [])
         except kiem_cheo.Loi as e:
             raise LoiNhap(str(e)) from None
+        xong = {x.get("ma") for x in b.get("chon") or []}
+        self._tep_nhap(da, str(b.get("vong", ""))).write_text(json.dumps([x for x in self.doc_nhap(da, str(b.get("vong", ""))) if x.get("ma") not in xong], ensure_ascii=False), encoding="utf-8")
         self.ghi_nhat_ky("Chọn Sửa, Không sửa", da.name, ", ".join(f"{x.get('ma')}: {x.get('quyet') or 'bỏ chọn'}" for x in b.get("chon") or []))
         return {"thong_bao": tin}
 
@@ -620,8 +672,8 @@ class TrungTam:
 
 
 GET = ("tong_quan", "chi_tiet", "kho_du_an", "tim_du_an", "tieu_chuan", "tra_cuu", "bo_nho", "bo_nao", "tai_lieu", "de_xuat")
-POST = ("luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "giao_viec", "mo_ho_so", "cap_nhat_viec", "chon_y", "doi_kho", "hoan_thien", "xep_ngan", "doi_ten_ngan", "chay")
-KHOA_GHI = {"luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "cap_nhat_viec", "chon_y", "doi_kho", "hoan_thien", "xep_ngan", "doi_ten_ngan"}
+POST = ("luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "giao_viec", "mo_ho_so", "cap_nhat_viec", "chon_y", "luu_nhap", "doi_kho", "hoan_thien", "xep_ngan", "doi_ten_ngan", "chay")
+KHOA_GHI = {"luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "cap_nhat_viec", "chon_y", "luu_nhap", "doi_kho", "hoan_thien", "xep_ngan", "doi_ten_ngan"}
 
 
 class MayChu(ThreadingHTTPServer):

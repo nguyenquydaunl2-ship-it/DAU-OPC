@@ -445,6 +445,15 @@ def gt09(tam: Path) -> None:
         xep = [goi("POST", "/api/xep_ngan", {"du_an": "DA001", "ngan": n}, the)[0] for n in ("1", "9")]
         ten = [goi("POST", "/api/doi_ten_ngan", {"ten": x}, the)[0] for x in (["Tủ A", "Tủ B", "Tủ C"], ["Tủ A", "", "Tủ C"])]
         so("tủ lưu trữ: xếp ngăn, đổi tên, chặn ngăn lạ và tên trống", (xep, ten, xem()["ngan"], goi("GET", "/api/tong_quan")[1]["ngan_tu"]), ([200, 400], [200, 400], 1, ["Tủ A", "Tủ B", "Tủ C"]))
+        ct = lambda: goi("GET", "/api/chi_tiet?ma=DA001")[1]
+        nhap = [goi("POST", "/api/luu_nhap", {"du_an": "DA001", "vong": v, "chon": [{"ma": "KC-001", "quyet": "khong_sua", "ly_do": l}]}, the)[0] for v, l in (("vong-01", "Đã chốt"), ("vong-01", "Đơn giá: 125" + ".000"), ("../x", "a"))]
+        # Chép riêng thư mục dự án sang máy khác: lựa chọn nháp, nhật ký, ngăn tủ phải đi theo.
+        may2 = tam / "may2/projects"
+        shutil.copytree(da, may2 / "DA001")
+        t2 = web.TrungTam(may2)
+        d2 = t2.chi_tiet({"ma": "DA001"})
+        so("mọi thứ nằm trong thư mục dự án, chép sang máy khác vẫn đủ", (nhap, d2["nhap"], d2["nhat_ky"] == ct()["nhat_ky"], any(n["viec"] == "Tạo dự án" for n in d2["nhat_ky"]), d2["ngan"], t2.ngan_tu()[1]), ([200, 400, 400], [{"ma": "KC-001", "quyet": "khong_sua", "ly_do": "Đã chốt"}], True, True, 1, "Tủ B"))
+        so("nhật ký không bị tính là kết quả kiểm tra", [k_["tep"] for k_ in d2["ket_qua"] if "nhat-ky" in k_["tep"]], [])
         goi("POST", "/api/mo_ho_so", {"du_an": "DA001", "he": "chua_chay"}, the)
         so("còn việc dở thì hỏi lại trước khi đánh dấu", (bool(ht(xong=True).get("con")), xem()["hoan_thien"]), (True, ""))
         ds = [p for p in goi("GET", "/api/chi_tiet?ma=DA001")[1]["phieu"] if p.get("phan")]

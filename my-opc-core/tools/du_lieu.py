@@ -27,13 +27,13 @@ def luu_tru(da: Path) -> dict:
     """ngay: ngày chủ OPC đánh dấu hoàn thiện, rỗng là còn dở dang. ngan: ngăn tủ 0-2, None là chưa xếp."""
     try:
         d = json.loads((da / "hoan-thien.json").read_text(encoding="utf-8"))
-        return {"ngay": str(d.get("ngay") or ""), "ngan": d.get("ngan") if d.get("ngan") in range(SO_NGAN) else None}
+        return {"ngay": str(d.get("ngay") or ""), "ngan": d.get("ngan") if d.get("ngan") in range(SO_NGAN) else None, "ten_ngan": str(d.get("ten_ngan") or "")}
     except (OSError, ValueError, AttributeError):
-        return {"ngay": "", "ngan": None}
+        return {"ngay": "", "ngan": None, "ten_ngan": ""}
 
 
 def ghi_luu_tru(da: Path, **doi) -> None:
-    (da / "hoan-thien.json").write_text(json.dumps(luu_tru(da) | doi), encoding="utf-8")
+    (da / "hoan-thien.json").write_text(json.dumps(luu_tru(da) | doi, ensure_ascii=False), encoding="utf-8")
 
 
 def tim(da: Path, mau: str) -> list[Path]:
