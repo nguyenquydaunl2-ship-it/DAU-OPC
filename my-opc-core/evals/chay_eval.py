@@ -934,6 +934,9 @@ def gt13(tam: Path) -> None:
     so("dự án dở dang thiếu thư mục, bảng góp ý hỏng vẫn mở được và báo tệp hỏng",
        ([d["ma"] for d in t._mot_kho(do)["du_an"]], any("can-sua.csv" in x for x in ct["tep_hong"]), t.chi_tiet({"ma": "DO-02"})["ma"], [p.name for p in kp.quet_may("do-02", [tam / "do"])[0]]),
        (["DO-01", "DO-02"], True, "DO-02", ["DO-02"]))
+    (do / "vo/projects/DO-03/04_draft").mkdir(parents=True)
+    (do / "a/b/c/projects/DO-03/05_kiem_cheo/vong-01").mkdir(parents=True)
+    so("bản trống trùng mã gặp trước không làm ngừng tìm bản có góp ý", len(kp.quet_may("do-03", [do], them=0)[0]), 2)
     so("quá thời gian thì báo, không treo", kp.quet_may("nda", [may], 0)[2], True)
     so("đã có bộ nhớ thì không đụng", (kp.bo_nho(it), kp.so_bai(it / "memory")), ("", 1))
     le = tam / "a/b/c/le/DAU-OPC/my-opc-core"

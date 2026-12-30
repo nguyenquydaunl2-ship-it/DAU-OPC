@@ -105,7 +105,7 @@ def ten_goc_trong_rac(muc: Path) -> str:
         return ""
 
 
-def quet_may(ma: str = "", goc: list[Path] | None = None, giay: float = 90, them: float = 10) -> tuple[list[Path], list[str], bool]:
+def quet_may(ma: str = "", goc: list[Path] | None = None, giay: float = 180, them: float = 10) -> tuple[list[Path], list[str], bool]:
     """Tìm dự án trên cả máy, chỉ đọc tên thư mục. Trả về thư mục dự án, đường dẫn cũ của dự án trong Thùng rác, và có hết giờ không."""
     han, ma, thay_luc = time.monotonic() + giay, ma.strip().lower(), []
 
@@ -125,7 +125,7 @@ def quet_may(ma: str = "", goc: list[Path] | None = None, giay: float = 90, them
             if du_lieu.DAU_HIEU & set(con):
                 if ma in Path(d).name.lower() or "$recycle.bin" in d.lower():
                     ds.append(Path(d))
-                if ma and ma == Path(d).name.lower() and "$recycle.bin" not in d.lower():
+                if ma and ma == Path(d).name.lower() and "$recycle.bin" not in d.lower() and any((Path(d) / "05_kiem_cheo").glob("vong-*")):  # bản trống trùng mã không được làm ngừng tìm
                     thay_luc.append(time.monotonic())
             elif sau < 12:
                 cho += [(os.path.join(d, t), sau + 1) for t in con if t.lower() not in BO_QUA]
