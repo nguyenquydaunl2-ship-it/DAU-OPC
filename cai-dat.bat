@@ -29,11 +29,17 @@ echo [4/4] Chay bai kiem thu
 ".venv\Scripts\python.exe" my-opc-core\tools\khoi_phuc.py
 if errorlevel 1 goto loi
 ".venv\Scripts\python.exe" my-opc-core\evals\chay_eval.py
-if errorlevel 1 goto loi
+if errorlevel 1 goto loi_kiem_thu
 echo.
 echo CAI DAT XONG. Bam dup vao OPC.bat de su dung.
 pause
 exit /b 0
+:loi_kiem_thu
+echo.
+echo DA CAI XONG, nhung co bai kiem thu chua dat, xem phan CHI TIET LOI o tren.
+echo Van mo duoc OPC.bat. Chup man hinh nay gui cho Claude de xu ly.
+pause
+exit /b 1
 :thieu_python
 echo Chua co Python 3.11 tro len.
 echo Tai tai https://www.python.org/downloads/ va danh dau "Add python.exe to PATH" khi cai.

@@ -940,12 +940,16 @@ if __name__ == "__main__":
     if a.bai:
         raise SystemExit(chay_mot(a.bai))
     # Các bài độc lập với nhau nên chạy song song, mỗi bài một tiến trình.
-    truot = []
+    truot, chi_tiet = [], []
     with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as nhom:
         for ten, kq in zip(BAI, nhom.map(chay_rieng, BAI)):
             print(kq.stdout, end="", flush=True)
             if kq.returncode:
                 truot.append(ten)
+                dong = kq.stdout.splitlines()
+                chi_tiet += [f"{ten}: {x.strip()[:300]}" for i, d in enumerate(dong) if "[TRƯỢT]" in d for x in dong[i:i + 3]] or [f"{ten}: {x[:300]}" for x in kq.stderr.strip().splitlines()[-4:]]
                 print(kq.stderr, end="")
     print(f"KẾT QUẢ: {'TẤT CẢ ĐẠT' if not truot else 'TRƯỢT BÀI ' + ', '.join(truot)}")
+    if chi_tiet:  # nhắc lại ở cuối để ảnh chụp màn hình luôn thấy lỗi gì
+        print("CHI TIẾT LỖI:", *chi_tiet, sep="\n")
     raise SystemExit(1 if truot else 0)

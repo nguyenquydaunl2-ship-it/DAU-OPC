@@ -111,7 +111,7 @@ def quet_may(ma: str = "", goc: list[Path] | None = None, giay: float = 90) -> t
     def mot(o: Path) -> tuple[list[Path], bool]:
         ds, cho = [], [(str(o), 0)]
         while cho:
-            if time.monotonic() > han:
+            if time.monotonic() >= han:  # đồng hồ Windows nhảy bước 15,6 ms nên phải tính cả bằng
                 return ds, True
             d, sau = cho.pop()
             try:
