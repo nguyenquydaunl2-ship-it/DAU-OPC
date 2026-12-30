@@ -350,6 +350,8 @@ def gt09(tam: Path) -> None:
     # Bộ nhớ và kho Git tạm, để bài kiểm thử không đụng bộ nhớ thật.
     core = tam / "kho" / "my-opc-core"
     shutil.copytree(DAY.parent / "memory", core / "memory")
+    for f in (core / "memory/roles").glob("*.md"):  # máy chủ OPC đã có bài được duyệt: bỏ khỏi bản tạm để không trùng mã với bài thử
+        f.write_text(f.read_text(encoding="utf-8").split("\n## ")[0] + "\n", encoding="utf-8")
     shutil.copytree(DAY.parent / "registry", core / "registry")
     web.BO_NHO, web.DE_XUAT, goc_core = core / "memory/roles", core / "memory/de-xuat", c.CORE
     for f in web.DE_XUAT.glob("*.md"):
