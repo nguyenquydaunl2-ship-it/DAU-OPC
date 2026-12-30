@@ -895,6 +895,13 @@ def gt13(tam: Path) -> None:
     so("nhiều bản cũ thì mở bản làm việc gần nhất, không phải bản nhiều dự án nhất", (kp.thu_muc_du_an(moi, nho)[0], len(kp.ds_kho(moi, nho))), ((tam / "cu/projects").resolve(), 2))
     kp.ghi_nho(kp.tim_kho(str(tam / "it/projects/DA002")), nho)
     so("nhớ thư mục chủ OPC đã chọn", kp.thu_muc_du_an(moi, nho)[0], (tam / "it/projects").resolve())
+    may = tam / "may"
+    for d in ("D/Viec cu/projects/NDA-01/04_draft", "D/node_modules/NDA-02/04_draft", "G/$Recycle.Bin/S-1/$RAB/projects/NDA-03/04_draft", "G/x/DB-9/04_draft"):
+        (may / d).mkdir(parents=True)
+    (may / "G/$Recycle.Bin/S-1/$IAB").write_bytes(b"\x02" + bytes(27) + "D:\\DAU-OPC cũ\0".encode("utf-16-le"))
+    tim = kp.quet_may("nda", [may / "D", may / "G"])
+    so("gõ mã thì tìm được trên mọi ổ đĩa, chỉ ra dự án trong Thùng rác", tim, ([(may / "D/Viec cu/projects/NDA-01").resolve()], ["D:\\DAU-OPC cũ\\projects\\NDA-03"], False))
+    so("quá thời gian thì báo, không treo", kp.quet_may("nda", [may], 0)[2], True)
     so("đã có bộ nhớ thì không đụng", (kp.bo_nho(it), kp.so_bai(it / "memory")), ("", 1))
     le = tam / "a/b/c/le/DAU-OPC/my-opc-core"
     shutil.copytree(moi / "memory-goc", le / "memory-goc")

@@ -20,7 +20,7 @@ Bản cũ nâng lên: chạy lại `cai-dat.bat` một lần để có thư vi�
 |---|---|
 | Tổng quan | Việc chờ duyệt, RFI, hiệu lực tiêu chuẩn, hoạt động gần đây |
 | Đã hoàn thiện | Tủ lưu trữ 3 ngăn, tự đặt tên ngăn (tên chỉ nằm trên máy); tra cứu theo mã, mở lại được |
-| Dự án | Dự án còn dở dang; đổi thư mục dữ liệu khi máy có nhiều bản cài. Tạo dự án, kéo thả DXF/BOQ, chạy công cụ, xuất báo cáo PowerPoint và PDF |
+| Dự án | Dự án còn dở dang; gõ mã là mở lại dự án cũ ở bất kỳ ổ đĩa nào, chưa có mới tạo; đổi thư mục dữ liệu khi máy có nhiều bản cài. Tạo dự án, kéo thả DXF/BOQ, chạy công cụ, xuất báo cáo PowerPoint và PDF |
 | Văn phòng ảo | Xem 4 vai đang làm gì bằng 3D, theo trạng thái phiếu việc |
 | Việc, Giao việc | Lập phiếu, duyệt L2, chép lệnh sang Claude |
 | Sơ đồ bộ não | Xem vai, bài học, văn bản căn cứ và tri thức theo hệ nối với nhau ra sao, màu theo hiệu lực |

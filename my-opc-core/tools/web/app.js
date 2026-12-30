@@ -51,7 +51,7 @@ async function veMenu() {
   TQ.xong = TQ.du_an.filter(d => d.hoan_thien); TQ.du_an = TQ.du_an.filter(d => !d.hoan_thien);
   const dang = location.hash.slice(1).split("/"), cho = TQ.du_an.flatMap(d => d.phieu).filter(p => p.trang_thai === "cho_duyet" && !p._cho_kiem).length;
   const so = { viec: cho, duyet: TQ.de_xuat }, loc = $("#loc")?.value ?? "";
-  $("#menu").innerHTML = `<div class="hieu"><span class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#cfe3f5" d="M0 0h64v64H0z"/><path fill="#0b57a4" d="M8 64c0-11 9-17 24-17s24 6 24 17z"/><path fill="#f08a1c" d="M14 64V51l10-4 8 9 8-9 10 4v13z"/><path fill="#fff3b0" d="M18 50l4-2v16h-4zM42 48l4 2v14h-4z"/><path fill="#e3a878" d="M26 40h12v9l-6 7-6-7z"/><path fill="#33231a" d="M17 25h30v9H17z"/><path fill="#f6c89c" d="M19 25h26v9c0 8-6 13-13 13s-13-5-13-13z"/><circle cx="18.500" cy="33" r="3" fill="#f6c89c"/><circle cx="45.500" cy="33" r="3" fill="#f6c89c"/><path d="M23.500 29.500q2.500-1.500 5 0M35.500 29.500q2.500-1.500 5 0" fill="none" stroke="#33231a" stroke-width="1.800" stroke-linecap="round"/><circle cx="26.200" cy="33.500" r="1.900" fill="#16222f"/><circle cx="37.800" cy="33.500" r="1.900" fill="#16222f"/><path d="M27 39.500q5 4 10 0" fill="none" stroke="#8a4a2c" stroke-width="2" stroke-linecap="round"/><path fill="#c8421b" d="M16 24C16 12 23 6 32 6s16 6 16 18z"/><path fill="#a53212" d="M12 23h40q2 0 2 2t-2 2.500H12q-2-.5-2-2.500t2-2z"/><path fill="#e2643c" d="M29.500 5h5v7h-5z"/><path fill="#ffd84a" d="M32 11c.5 2.500 4 4 4 7.500a4 4 0 01-8 0c0-2 1.300-2.500 1.500-4.500 1 .6 1.600 1.200 1.700 2 .8-1.300 1-3 .8-5z"/></svg></span><div><b>DAU-OPC</b><small>Bản 29.12.2026-4</small></div></div>`
+  $("#menu").innerHTML = `<div class="hieu"><span class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#cfe3f5" d="M0 0h64v64H0z"/><path fill="#0b57a4" d="M8 64c0-11 9-17 24-17s24 6 24 17z"/><path fill="#f08a1c" d="M14 64V51l10-4 8 9 8-9 10 4v13z"/><path fill="#fff3b0" d="M18 50l4-2v16h-4zM42 48l4 2v14h-4z"/><path fill="#e3a878" d="M26 40h12v9l-6 7-6-7z"/><path fill="#33231a" d="M17 25h30v9H17z"/><path fill="#f6c89c" d="M19 25h26v9c0 8-6 13-13 13s-13-5-13-13z"/><circle cx="18.500" cy="33" r="3" fill="#f6c89c"/><circle cx="45.500" cy="33" r="3" fill="#f6c89c"/><path d="M23.500 29.500q2.500-1.500 5 0M35.500 29.500q2.500-1.500 5 0" fill="none" stroke="#33231a" stroke-width="1.800" stroke-linecap="round"/><circle cx="26.200" cy="33.500" r="1.900" fill="#16222f"/><circle cx="37.800" cy="33.500" r="1.900" fill="#16222f"/><path d="M27 39.500q5 4 10 0" fill="none" stroke="#8a4a2c" stroke-width="2" stroke-linecap="round"/><path fill="#c8421b" d="M16 24C16 12 23 6 32 6s16 6 16 18z"/><path fill="#a53212" d="M12 23h40q2 0 2 2t-2 2.500H12q-2-.5-2-2.500t2-2z"/><path fill="#e2643c" d="M29.500 5h5v7h-5z"/><path fill="#ffd84a" d="M32 11c.5 2.500 4 4 4 7.500a4 4 0 01-8 0c0-2 1.300-2.500 1.500-4.500 1 .6 1.600 1.200 1.700 2 .8-1.300 1-3 .8-5z"/></svg></span><div><b>DAU-OPC</b><small>Bản 30.12.2026-1</small></div></div>`
     + MENU.map(m => m ? `<a href="#${m[0]}" class="${m[0] === dang[0] && !dang[1] ? "dang" : ""}">${hinh(m[2])}${m[1]}${so[m[0]] ? `<em>${so[m[0]]}</em>` : ""}</a>` : "<h6>BỘ NÃO</h6>").join("")
     + `<h6>DỰ ÁN DỞ DANG</h6><input id="loc" placeholder="Tìm dự án" aria-label="Tìm dự án" value="${e(loc)}">`
     + TQ.du_an.map(d => `<a class="da ${dang[1] === d.ma ? "dang" : ""}" href="#du-an/${encodeURIComponent(d.ma)}"><span class="o-ma">${e(d.ma.slice(0, 2).toUpperCase())}</span>${e(d.ma)}<span class="cham ${["can_ban", "loi"].includes(d.tu_dong.trang_thai) || d.phieu.some(p => p._can_chu_y.length) || d.tep_hong.length ? "cam" : ""}"></span></a>`).join("")
@@ -77,16 +77,37 @@ const TRANG = {
   async "du-an"(t, ma) {
     if (ma) return chiTiet(t, ma);
     t.innerHTML = `<h1>Dự án</h1><p class="gt">Các dự án còn dở dang. Dự án đã xong nằm ở mục <a href="#hoan-thien">Đã hoàn thiện</a>. Dữ liệu nằm ở <code>${e(TQ.goc)}</code>, ngoài Git. Không để đơn giá, giá thầu hay hợp đồng vào đây.</p>`
-      + the("Tạo dự án mới", `<form class="than hang"><input name="ma" required pattern="[A-Za-z0-9][A-Za-z0-9_\\-]*" placeholder="Ví dụ: DA001" aria-label="Mã dự án" style="max-width:240px"><button class="chinh">Tạo dự án</button><small>Chữ không dấu, số, gạch nối. Không dùng tên khách hàng.</small></form>`)
+      + the("Mở hoặc tạo dự án", `<form class="than hang"><input name="ma" required pattern="[A-Za-z0-9][A-Za-z0-9_\\-]*" placeholder="Ví dụ: DA001" aria-label="Mã dự án" style="max-width:240px"><button class="chinh">Mở hoặc tạo</button><small>Chỉ cần gõ mã. Mã đã có thì máy tự tìm trên các ổ đĩa và mở dự án cũ; chưa có mới tạo. Chữ không dấu, số, gạch nối, không dùng tên khách hàng.</small></form><div id="kq-tao" aria-live="polite"></div>`)
       + the("Danh sách", TQ.du_an.length ? bang(["Mã", "Việc chưa xong", "RFI mở", "Kết quả kiểm tra", ""], TQ.du_an.map(d => `<tr><td><b>${e(d.ma)}</b></td><td>${d.phieu.filter(p => p.trang_thai !== "xong").length}</td><td>${d.rfi.filter(r => r.trang_thai !== "Đóng").length}</td><td>${d.ket_qua.length}</td><td><a href="#du-an/${encodeURIComponent(d.ma)}">Mở</a></td></tr>`)) : trong("Không có dự án dở dang.")) + `<div id="kho"></div>`;
     const kho = (await goi("kho_du_an")).kho;
-    $("#kho").innerHTML = the("Thư mục dự án trên máy", `<p class="than" style="margin:0">Mỗi bản cài có thể còn dữ liệu riêng. Thiếu vòng kiểm hay góp ý thì mở thư mục khác ở đây. Hệ thống chỉ mở, không chép và không xóa.</p>`
-      + (kho.length ? bang(["Thư mục", "Dự án", "Làm việc gần nhất", ""], kho.map((k, i) => `<tr><td><code>${e(k.goc)}</code></td><td>${k.du_an.map(d => `<b>${e(d.ma)}</b>: ${d.vong} vòng kiểm, ${d.y} ý chưa xử lý`).join("<br>")}</td><td class="gon">${e(ngay(k.luc))}</td><td>${k.dang_mo ? nhan("Đang mở", "tot") : `<button data-kho="${i}">Mở thư mục này</button>`}</td></tr>`)) : "")
-      + `<form class="than hang"><input name="p" required placeholder="Không thấy trong bảng? Dán đường dẫn thư mục projects hoặc thư mục dự án" aria-label="Đường dẫn thư mục dự án" style="flex:1;min-width:240px"><button>Mở</button></form>`, `${kho.length} thư mục`);
-    const doi = (n, p) => lam(n, async () => { bao((await goi("doi_kho", { duong_dan: p })).thong_bao); await ve(); });
-    $$("[data-kho]", t).forEach(n => n.onclick = () => doi(n, kho[n.dataset.kho].goc));
-    $("#kho form").onsubmit = ev => { ev.preventDefault(); doi(ev.submitter, ev.target.p.value); };
-    $("form", t).onsubmit = ev => { ev.preventDefault(); lam(ev.submitter, async () => { const r = await goi("tao_du_an", { ma: ev.target.ma.value }); bao(r.thong_bao); location.hash = "du-an/" + encodeURIComponent(r.ma); }); };
+    const bangKho = ds => ds.length ? bang(["Thư mục", "Dự án", "Làm việc gần nhất", ""], ds.map(k => `<tr><td><code>${e(k.goc)}</code></td><td>${k.du_an.map(d => `<b>${e(d.ma)}</b>: ${d.vong} vòng kiểm, ${d.y} ý chưa xử lý`).join("<br>")}</td><td class="gon">${e(ngay(k.luc))}</td><td>${k.dang_mo ? nhan("Đang mở", "tot") : `<button data-kho="${e(k.goc)}">Mở thư mục này</button>`}</td></tr>`)) : "";
+    $("#kho").innerHTML = the("Thư mục dự án trên máy", `<p class="than" style="margin:0">Mỗi bản cài có thể còn dữ liệu riêng. Thiếu dự án, vòng kiểm hay góp ý thì gõ <b>mã dự án</b> vào ô dưới rồi bấm <b>Tìm trên cả máy</b>. Hệ thống chỉ tìm và mở, không chép và không xóa.</p>${bangKho(kho)}
+      <form class="than hang"><input name="p" placeholder="Mã dự án, hoặc đường dẫn thư mục" aria-label="Mã dự án hoặc đường dẫn" style="flex:1;min-width:240px"><button class="chinh">Tìm trên cả máy</button></form><div id="kq-tim" aria-live="polite"></div>`, `${kho.length} thư mục`);
+    const mo = async p => { bao((await goi("doi_kho", { duong_dan: p })).thong_bao); await ve(); };
+    const gan = () => $$("[data-kho]", t).forEach(n => n.onclick = () => lam(n, () => mo(n.dataset.kho))); gan();
+    $("#kho form").onsubmit = ev => { ev.preventDefault(); const p = ev.target.p.value.trim(); lam(ev.submitter, async () => {
+      if (/[\\/]/.test(p)) return mo(p);
+      const o = $("#kq-tim"); o.innerHTML = `<p class="than">Đang tìm trên các ổ đĩa, có thể mất tới 2 phút. Giữ nguyên trang này...</p>`;
+      let r; try { r = await goi("tim_du_an?ma=" + encodeURIComponent(p)); } catch (x) { o.innerHTML = ""; throw x; }
+      o.innerHTML = `<p class="than"><b>${r.kho.length ? `Tìm thấy ${r.kho.length} thư mục. Chọn dòng có số ý chưa xử lý lớn hơn 0:` : "Không tìm thấy trên các ổ đĩa của máy này."}</b>${r.het_gio ? " Đã hết thời gian tìm, có thể còn thư mục chưa quét tới." : ""}${!r.kho.length && !r.rac.length ? " Dự án có thể nằm ở máy khác hoặc ổ rời chưa cắm. Chép thư mục projects từ máy đó sang rồi tìm lại." : ""}</p>${bangKho(r.kho)}`
+        + (r.rac.length ? `<div class="than">${nhan("Có trong Thùng rác", "canh")} Mở Recycle Bin, bấm chuột phải vào thư mục, chọn Restore, rồi tìm lại:${r.rac.map(x => `<br><code>${e(x)}</code>`).join("")}</div>` : "");
+      gan();
+    }); };
+    $("form", t).onsubmit = ev => { ev.preventDefault(); const go = ev.target.ma.value.trim(), la = d => d.ma.toLowerCase() === go.toLowerCase(), den = ma => { location.hash = "du-an/" + encodeURIComponent(ma); }; lam(ev.submitter, async () => {
+      const san = [...TQ.du_an, ...TQ.xong].find(la);
+      if (san?.ket_qua.length) return den(san.ma);
+      // Chưa có, hoặc chỉ là bản trống: tìm bản có góp ý trước khi tạo để không sinh dự án trùng mã.
+      const o = $("#kq-tao"); o.innerHTML = `<p class="than">Đang tìm ${e(go)} trên các ổ đĩa, có thể mất tới 2 phút. Giữ nguyên trang này...</p>`;
+      let r; try { r = await goi("tim_du_an?ma=" + encodeURIComponent(go)); } finally { o.innerHTML = ""; }
+      const co = r.kho.flatMap(k => k.du_an.filter(la).map(d => ({ ...d, goc: k.goc, dang_mo: k.dang_mo, luc: k.luc }))).sort((a, b) => b.y - a.y || b.vong - a.vong || String(b.luc).localeCompare(String(a.luc)));
+      if (co.length) {
+        const d = co[0]; if (!d.dang_mo) await goi("doi_kho", { duong_dan: d.goc });
+        bao(`Đã mở ${d.ma} ở ${d.goc}: ${d.vong} vòng kiểm, ${d.y} ý chưa xử lý.${co.length > 1 ? ` Máy còn ${co.length - 1} bản khác cùng mã, xem ở trang Dự án.` : ""}`); return den(d.ma);
+      }
+      if (r.rac.length && !confirm(`${go} đang nằm trong Thùng rác:\n${r.rac.join("\n")}\n\nNên bấm Cancel, mở Recycle Bin, chọn Restore rồi gõ lại mã.\nBấm OK nếu vẫn muốn tạo dự án mới trống.`)) return;
+      if (!r.rac.length && r.het_gio && !confirm(`Chưa quét hết các ổ đĩa mà chưa thấy ${go}. Bấm OK để tạo dự án mới trống.`)) return;
+      const m = await goi("tao_du_an", { ma: go }); bao("Không thấy dự án cũ trên máy này. " + m.thong_bao); den(m.ma);
+    }); };
   },
   async "hoan-thien"(t) {
     const xep = [...TQ.xong].sort((a, b) => b.hoan_thien.localeCompare(a.hoan_thien)), ten = TQ.ngan_tu;

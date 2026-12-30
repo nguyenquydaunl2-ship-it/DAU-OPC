@@ -7,7 +7,10 @@ Chỉ chép, không xóa và không sửa bản cũ.
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import chung as c
@@ -79,6 +82,64 @@ def tim_kho(nhap: str) -> Path | None:
     if not nhap.strip() or not p.is_absolute():
         return None
     return next((x.resolve() for x in (p, p / "projects", p.parent / "projects", p.parent) if du_lieu.ds_du_an(x)), None)
+
+
+BO_QUA = {"windows", "program files", "program files (x86)", "programdata", "appdata", "node_modules", ".venv", ".git", "__pycache__", "system volume information", "proc", "sys", "dev"}
+
+
+def o_dia() -> list[Path]:
+    """Ổ cứng và ổ rời đang cắm. Bỏ ổ mạng và ổ đĩa quang vì rất chậm."""
+    if os.name != "nt":
+        return [Path.home()]
+    import ctypes
+    return [Path(f"{k}:\\") for k in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" if ctypes.windll.kernel32.GetDriveTypeW(f"{k}:\\") in (2, 3)]
+
+
+def ten_goc_trong_rac(muc: Path) -> str:
+    """Thùng rác Windows đổi tên thư mục thành $R..., tên cũ nằm trong tệp $I... cùng đuôi."""
+    try:
+        b = muc.with_name("$I" + muc.name[2:]).read_bytes()
+        return b[28 if b[0] == 2 else 24:].decode("utf-16-le").split("\0")[0]
+    except (OSError, IndexError, UnicodeDecodeError):
+        return ""
+
+
+def quet_may(ma: str = "", goc: list[Path] | None = None, giay: float = 90) -> tuple[list[Path], list[str], bool]:
+    """Tìm dự án trên cả máy, chỉ đọc tên thư mục. Trả về thư mục dự án, đường dẫn cũ của dự án trong Thùng rác, và có hết giờ không."""
+    han, ma = time.monotonic() + giay, ma.strip().lower()
+
+    def mot(o: Path) -> tuple[list[Path], bool]:
+        ds, cho = [], [(str(o), 0)]
+        while cho:
+            if time.monotonic() > han:
+                return ds, True
+            d, sau = cho.pop()
+            try:
+                with os.scandir(d) as q:
+                    con = [x.name for x in q if x.is_dir(follow_symlinks=False)]
+            except OSError:
+                continue
+            if "04_draft" in con:
+                if ma in Path(d).name.lower() or "$recycle.bin" in d.lower():
+                    ds.append(Path(d))
+            elif sau < 12:
+                cho += [(os.path.join(d, t), sau + 1) for t in con if t.lower() not in BO_QUA]
+        return ds, False
+
+    goc = o_dia() if goc is None else goc
+    with ThreadPoolExecutor(max(1, len(goc))) as nhom:
+        kq = list(nhom.map(mot, goc))
+    thay, rac = [], []
+    for d in (x for ds, _ in kq for x in ds):
+        i = next((i for i, p in enumerate(d.parts) if p.lower() == "$recycle.bin"), None)
+        if i is None:
+            thay.append(d.resolve())
+        elif len(d.parts) > i + 2:
+            muc = Path(*d.parts[:i + 3])
+            cu = "\\".join([ten_goc_trong_rac(muc) or muc.name, *d.parts[i + 3:]])
+            if ma in cu.lower():
+                rac.append(cu)
+    return sorted(set(thay)), sorted(rac), any(h for _, h in kq)
 
 
 def thu_muc_du_an(core: Path = c.CORE, nho: Path = NHO) -> tuple[Path, str]:

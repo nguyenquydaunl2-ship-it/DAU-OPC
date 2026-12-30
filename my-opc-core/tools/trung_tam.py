@@ -106,12 +106,21 @@ class TrungTam:
 
     def kho_du_an(self, _q) -> dict:
         """Các thư mục projects trên máy, vì mỗi lần giải nén bản mới có thể còn dữ liệu ở bản cũ."""
+        nay = self.goc.resolve()
+        ds = dict.fromkeys([*khoi_phuc.ds_kho(), *([nay] if du_lieu.ds_du_an(nay) else [])])
+        return {"kho": [self._mot_kho(k) for k in ds]}
+
+    def _mot_kho(self, k: Path) -> dict:
         def mot(d: Path) -> dict:
             vong = kiem_cheo.cac_vong(d)
             return {"ma": d.name, "vong": len(vong), "y": len(kiem_cheo.con_mo(kiem_cheo.vong_co_kq(d))) if vong else 0}
-        nay = self.goc.resolve()
-        ds = dict.fromkeys([*khoi_phuc.ds_kho(), *([nay] if du_lieu.ds_du_an(nay) else [])])
-        return {"kho": [{"goc": str(k), "dang_mo": k == nay, "luc": dt.datetime.fromtimestamp(khoi_phuc.lan_cuoi(k)), "du_an": [mot(d) for d in du_lieu.ds_du_an(k)]} for k in ds]}
+        return {"goc": str(k), "dang_mo": k == self.goc.resolve(), "luc": dt.datetime.fromtimestamp(khoi_phuc.lan_cuoi(k)), "du_an": [mot(d) for d in du_lieu.ds_du_an(k)]}
+
+    def tim_du_an(self, q) -> dict:
+        """Tìm trên mọi ổ đĩa theo mã; bỏ trống mã thì tìm mọi dự án. Bản nhiều góp ý đứng đầu."""
+        thay, rac, het_gio = khoi_phuc.quet_may(str(q.get("ma", "")))
+        kho = [self._mot_kho(k) for k in dict.fromkeys(d.parent for d in thay)]
+        return {"kho": sorted(kho, key=lambda k: (sum(d["y"] for d in k["du_an"]), k["luc"]), reverse=True), "rac": rac, "het_gio": het_gio}
 
     def doi_kho(self, b: dict) -> dict:
         kho = khoi_phuc.tim_kho(str(b.get("duong_dan", "")))
@@ -610,7 +619,7 @@ class TrungTam:
         return self.trong(self.du_an(q.get("ma")), q.get("tep", ""))
 
 
-GET = ("tong_quan", "chi_tiet", "kho_du_an", "tieu_chuan", "tra_cuu", "bo_nho", "bo_nao", "tai_lieu", "de_xuat")
+GET = ("tong_quan", "chi_tiet", "kho_du_an", "tim_du_an", "tieu_chuan", "tra_cuu", "bo_nho", "bo_nao", "tai_lieu", "de_xuat")
 POST = ("luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "giao_viec", "mo_ho_so", "cap_nhat_viec", "chon_y", "doi_kho", "hoan_thien", "xep_ngan", "doi_ten_ngan", "chay")
 KHOA_GHI = {"luu_cau_hinh", "duyet_bo_nho", "tu_choi_bo_nho", "tao_du_an", "cap_nhat_viec", "chon_y", "doi_kho", "hoan_thien", "xep_ngan", "doi_ten_ngan"}
 
