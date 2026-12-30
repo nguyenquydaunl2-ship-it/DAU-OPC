@@ -1,4 +1,4 @@
-// Trang trí Tết cho Văn phòng ảo. Tách riêng để tắt hoặc bỏ mà không đụng phần văn phòng.
+// Trang trí Tết cho Văn phòng 3D. Tách riêng để tắt hoặc bỏ mà không đụng phần văn phòng.
 import * as T from "./three.module.min.js";
 
 const CAN = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];

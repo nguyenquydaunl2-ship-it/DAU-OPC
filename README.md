@@ -21,14 +21,14 @@ Bản cũ nâng lên: chạy lại `cai-dat.bat` một lần để có thư vi�
 | Tổng quan | Việc chờ duyệt, RFI, hiệu lực tiêu chuẩn, hoạt động gần đây |
 | Đã hoàn thiện | Tủ lưu trữ 3 ngăn, tự đặt tên ngăn (tên chỉ nằm trên máy); tra cứu theo mã, mở lại được |
 | Dự án | Dự án còn dở dang; gõ mã là mở lại dự án cũ ở bất kỳ ổ đĩa nào, chưa có mới tạo; đổi thư mục dữ liệu khi máy có nhiều bản cài. Tạo dự án, kéo thả DXF/BOQ, chạy công cụ, xuất báo cáo PowerPoint và PDF |
-| Văn phòng ảo | Xem 4 vai đang làm gì bằng 3D, theo trạng thái phiếu việc |
+| Văn phòng 3D | Xem 4 vai đang làm gì bằng 3D, theo trạng thái phiếu việc |
 | Việc, Giao việc | Lập phiếu, duyệt L2, chép lệnh sang Claude |
 | Sơ đồ bộ não | Xem vai, bài học, văn bản căn cứ và tri thức theo hệ nối với nhau ra sao, màu theo hiệu lực |
 | Phê duyệt bộ nhớ | Đọc rồi duyệt hoặc từ chối bài học AI đề xuất; commit trên máy, không tự đẩy lên GitHub |
 | Tra cứu nhanh | Trị số tiêu chuẩn kèm điều khoản, gõ không dấu cũng tìm được |
 | Tiêu chuẩn | Hiệu lực văn bản, mở file trong thư viện trên máy |
 
-Web chỉ nhận kết nối từ chính máy đó, không gọi API và không phát sinh phí. Văn phòng ảo dùng [three.js](https://threejs.org) 0.170.0 (giấy phép MIT, kèm trong `tools/web/three-LICENSE.txt`). Đóng cửa sổ đen là tắt. `OPC-menu.bat` là menu dạng chữ cũ, dùng khi không mở được trình duyệt. Đổi trang trí Giáng sinh, Tết hoặc tắt ở cuối menu trái.
+Web chỉ nhận kết nối từ chính máy đó, không gọi API và không phát sinh phí. Văn phòng 3D dùng [three.js](https://threejs.org) 0.170.0 (giấy phép MIT, kèm trong `tools/web/three-LICENSE.txt`). Đóng cửa sổ đen là tắt. `OPC-menu.bat` là menu dạng chữ cũ, dùng khi không mở được trình duyệt. Đổi trang trí Giáng sinh, Tết hoặc tắt ở cuối menu trái.
 
 ## Cài đặt bằng dòng lệnh
 Cần Python 3.11 trở lên. Chạy lần lượt trong thư mục kho:

@@ -1,19 +1,20 @@
-// Phòng làm việc kiểu Loft London cho Văn phòng ảo: tường gạch, khung thép đen, không gian mở, bàn gỗ lớn để họp ở giữa.
+// Văn phòng tầng 1 cho Văn phòng 3D: giàn thép đen, sàn gỗ, lan can kính nhìn ra biển, bàn gỗ lớn để họp ở giữa.
 // Mọi hình tự dựng bằng mã, không tải mô hình hay ảnh ngoài.
 import * as T from "./three.module.min.js";
+import { NHA, dungBien, taoTroi } from "./bien.js";
 
 const PI = Math.PI, T2 = PI / 2, H = 4.5, DEN = 0x1f2326, DA = 0x9a5426;
-export const NEN = 0xcfcac3;
+export const NEN = 0xbfe0f2;
 
 const kho = new Map();
-const vl = (c, nham = .7, kim = 0) => { const k = `${c}|${nham}|${kim}`; if (!kho.has(k)) kho.set(k, new T.MeshStandardMaterial({ color: c, roughness: nham, metalness: kim })); return kho.get(k); };
+export const vl = (c, nham = .7, kim = 0) => { const k = `${c}|${nham}|${kim}`; if (!kho.has(k)) kho.set(k, new T.MeshStandardMaterial({ color: c, roughness: nham, metalness: kim })); return kho.get(k); };
 /** Vật liệu đã giải phóng cùng cảnh cũ thì phải tạo lại ở lần mở sau. */
 export const xoaVatLieu = () => kho.clear();
 export function khoi(cha, hinh, c, x, y, z) { const m = new T.Mesh(hinh, typeof c === "number" ? vl(c) : c); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; cha.add(m); return m; }
 /** Hộp bo cạnh; cạnh quá nhỏ thì dùng hộp thường cho nhẹ. */
 function hinhBo(w, h, d, r) {
   r = Math.min(r, w / 2, h / 2, d / 2); if (r < .012) return new T.BoxGeometry(w, h, d);
-  const n = 2, s = 2 * n + 1, g = new T.BoxGeometry(1, 1, 1, s, s, s).toNonIndexed(), p = g.attributes.position, nn = g.attributes.normal, trong = new T.Vector3(w / 2 - r, h / 2 - r, d / 2 - r), am = trong.clone().negate(), v = new T.Vector3(), t = new T.Vector3();
+  const n = 3, s = 2 * n + 1, g = new T.BoxGeometry(1, 1, 1, s, s, s).toNonIndexed(), p = g.attributes.position, nn = g.attributes.normal, trong = new T.Vector3(w / 2 - r, h / 2 - r, d / 2 - r), am = trong.clone().negate(), v = new T.Vector3(), t = new T.Vector3();
   const dat = (q, b) => { const i = Math.round((q + .5) * s); return i <= n ? -b - r * (1 - i / n) : b + r * ((i - n - 1) / n); };
   for (let i = 0; i < p.count; i++) {
     v.set(dat(p.getX(i), trong.x), dat(p.getY(i), trong.y), dat(p.getZ(i), trong.z)); t.copy(v).clamp(am, trong); v.sub(t);
@@ -23,15 +24,15 @@ function hinhBo(w, h, d, r) {
   return g;
 }
 export const hop = (cha, w, h, d, c, x, y, z, r = .02) => khoi(cha, hinhBo(w, h, d, r), c, x, y, z);
-export const tru = (cha, r, h, c, x, y, z, r2 = r) => khoi(cha, new T.CylinderGeometry(r2, r, h, 24), c, x, y, z);
-const cau = (cha, r, c, x, y, z) => khoi(cha, new T.SphereGeometry(r, 18, 12), c, x, y, z);
+export const tru = (cha, r, h, c, x, y, z, r2 = r) => khoi(cha, new T.CylinderGeometry(r2, r, h, 40), c, x, y, z);
+const cau = (cha, r, c, x, y, z) => khoi(cha, new T.SphereGeometry(r, 32, 22), c, x, y, z);
 const sang = (c, m) => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: m });
 
 function anh(w, h, ve, lap) { const o = document.createElement("canvas"); o.width = w; o.height = h; ve(o.getContext("2d"), w, h); const t = new T.CanvasTexture(o); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (lap) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...lap); } return t; }
 /** Số giả ngẫu nhiên cố định để cảnh không đổi mỗi lần mở. */
 const ngau = hat => () => (hat = (hat * 16807) % 2147483647) / 2147483647;
 /** Gỗ ghép bốn thanh; có `lap` thì là sàn, vẽ thêm mạch ngang. */
-const go = (mau, lap) => new T.MeshStandardMaterial({ roughness: .5, map: anh(1024, 512, c => {
+export const go = (mau, lap) => new T.MeshStandardMaterial({ roughness: .5, map: anh(1024, 512, c => {
   const r = ngau(7);
   for (let i = 0; i < 4; i++) {
     const y = i * 128; c.save(); c.beginPath(); c.rect(0, y, 1024, 128); c.clip(); c.fillStyle = mau[i]; c.fillRect(0, y, 1024, 128); const tam = r() * 1024, lech = y + 30 + r() * 68;
@@ -47,26 +48,20 @@ const tham = () => new T.MeshStandardMaterial({ roughness: 1, map: anh(1024, 700
   g.fillStyle = "#3a3f44"; g.fillRect(0, 0, w, h);
   for (const [m, ...e] of [["#6a6762", w * .3, h * .55, 330, 250, .4], ["#7d5338", w * .75, h * .3, 260, 190, -.3]]) { g.fillStyle = m; g.beginPath(); g.ellipse(...e, 0, 7); g.fill(); }
 }) });
-const canhPho = i => anh(512, 1024, (g, w, h) => {
-  const n = g.createLinearGradient(0, 0, 0, h), m = ["#d9c7a6", "#cdb690", "#e2d3b6", "#c9ac84"]; n.addColorStop(0, "#7fb4e2"); n.addColorStop(.75, "#f3ead9"); g.fillStyle = n; g.fillRect(0, 0, w, h);
-  g.fillStyle = "rgba(255,255,255,.7)"; for (const [x, y, q] of [[120, 200, 60], [180, 190, 80], [250, 210, 55], [380, 330, 60], [430, 320, 45]]) { g.beginPath(); g.ellipse((x + i * 170) % w, y, q, q * .4, 0, 0, 7); g.fill(); }
-  for (let k = 0; k < 6; k++) { const y = h - 170 - ((k + i) * 53 % 90), x = k * 90 - 8; g.fillStyle = m[(k + i) % 4]; g.fillRect(x, y, 88, h); g.fillStyle = "#58667a"; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 12, y - 46); g.lineTo(x + 76, y - 46); g.lineTo(x + 88, y); g.fill(); g.fillStyle = "#5b6a78"; for (let v = y + 22; v < h; v += 48) for (let u = 0; u < 3; u++) g.fillRect(x + 12 + u * 26, v, 13, 26); }
-  g.fillStyle = "#5d8a5a"; for (let k = 0; k < 9; k++) { g.beginPath(); g.arc(k * 64, h - 18, 48, 0, 7); g.fill(); }
-});
-
-/** Người bo tròn, áo phản quang, mũ bảo hộ. Khớp tay chân nằm ở n.tay và n.chan. */
-export function nguoi(cha, c, mauMu = c) {
-  const n = new T.Group(), da = vl(0xf1c7a3, .6), ao = vl(c, .8), so = vl(0xe8eef4, .85), quan = vl(0x2a3a4c, .9), pq = vl(0xf0f2b0, .35), toc = vl(0x2b1d14, .9), mu = vl(mauMu, .28), con = (r, d) => new T.CapsuleGeometry(r, d, 5, 14);
-  n.chan = [-.12, .12].map(x => { const k = new T.Group(); k.position.set(x, .62, 0); khoi(k, con(.095, .4), quan, 0, -.27, 0); hop(k, .16, .1, .28, 0x3a2a1e, 0, -.57, .04, .045); n.add(k); return k; });
+/** Người bo tròn mặc đồ văn phòng: áo vest theo màu vai, sơ mi trắng, cà vạt. Khớp tay chân nằm ở n.tay và n.chan. */
+export function nguoi(cha, c, mauToc = 0x2b1d14) {
+  const n = new T.Group(), da = vl(0xf1c7a3, .6), ao = vl(c, .75), so = vl(0xfafcfd, .8), quan = vl(0x252d38, .9), toc = vl(mauToc, .85), giay = vl(0x17191c, .35), toi = vl(new T.Color(c).multiplyScalar(.55).getHex(), .6), con = (r, d) => new T.CapsuleGeometry(r, d, 12, 32);
+  n.chan = [-.12, .12].map(x => { const k = new T.Group(); k.position.set(x, .62, 0); khoi(k, con(.095, .4), quan, 0, -.27, 0); hop(k, .15, .09, .29, giay, 0, -.575, .045, .04); n.add(k); return k; });
   khoi(n, con(.24, .34), ao, 0, .97, 0).scale.set(1.08, 1, .74);
-  for (const y of [.8, .98]) khoi(n, new T.CylinderGeometry(.247, .247, .05, 28, 1, true), pq, 0, y, 0).scale.set(1.08, 1, .76);
-  for (const x of [-.13, .13]) hop(n, .05, .3, .02, pq, x, 1.1, .165, 0);
-  khoi(n, new T.ConeGeometry(.09, .16, 4), so, 0, 1.2, .14).rotation.x = PI; hop(n, .035, .16, .02, 0x9d2b2b, 0, 1.13, .187, 0); hop(n, .1, .13, .015, 0xffffff, .14, .9, .19, 0);
-  n.tay = [-.31, .31].map(x => { const k = new T.Group(); k.position.set(x, 1.2, 0); khoi(k, con(.075, .36), so, 0, -.21, 0); cau(k, .075, da, 0, -.5, 0); k.rotation.z = x * .25; n.add(k); return k; });
-  tru(n, .075, .12, da, 0, 1.33, 0); cau(n, .225, da, 0, 1.55, 0).scale.set(.95, 1.05, .95); khoi(n, new T.SphereGeometry(.236, 20, 14, 0, 7, 0, 1.9), toc, 0, 1.555, -.03).rotation.x = -.35;
+  // Ngực áo: sơ mi hình chữ V, ve áo, cà vạt, một cúc
+  const v = new T.Shape([[-.105, .17], [.105, .17], [0, -.17]].map(p => new T.Vector2(...p))), nguc = khoi(n, new T.ExtrudeGeometry(v, { depth: .02, bevelEnabled: false }), so, 0, 1.12, .163); nguc.rotation.x = -.04;
+  for (const i of [-1, 1]) { hop(n, .045, .37, .02, toi, i * .062, 1.12, .18, 0).rotation.z = i * -.31; hop(n, .085, .04, .05, so, i * .045, 1.29, .1, .01).rotation.z = i * .45; }
+  hop(n, .05, .045, .03, toi, 0, 1.262, .18, .008); hop(n, .042, .24, .018, toi, 0, 1.125, .19, 0); cau(n, .014, giay, 0, .9, .187); hop(n, .07, .022, .012, so, .13, 1.06, .172, 0);
+  n.tay = [-.31, .31].map(x => { const k = new T.Group(); k.position.set(x, 1.2, 0); khoi(k, con(.075, .33), ao, 0, -.19, 0); tru(k, .066, .05, so, 0, -.43, 0); cau(k, .072, da, 0, -.5, 0); k.rotation.z = x * .25; n.add(k); return k; });
+  tru(n, .075, .12, da, 0, 1.33, 0); cau(n, .225, da, 0, 1.55, 0).scale.set(.95, 1.05, .95);
+  khoi(n, new T.SphereGeometry(.243, 40, 24, 0, 7, 0, 1.75), toc, 0, 1.57, -.025).rotation.x = -.42; khoi(n, new T.SphereGeometry(.15, 32, 20), toc, -.06, 1.735, .075).scale.set(1.15, .42, .8);
   for (const x of [-.08, .08]) { cau(n, .028, 0x1a2330, x, 1.55, .2).scale.y = 1.35; hop(n, .06, .012, .02, toc, x, 1.62, .205, 0); cau(n, .04, da, x * 2.75, 1.54, 0); }
   cau(n, .026, da, 0, 1.51, .222); khoi(n, new T.TorusGeometry(.05, .009, 6, 14, PI), 0xb0574a, 0, 1.475, .195).rotation.z = PI;
-  khoi(n, new T.SphereGeometry(.275, 26, 12, 0, 7, 0, T2), mu, 0, 1.62, 0).scale.set(1, .95, 1.08); tru(n, .3, .022, mu, 0, 1.625, .05).scale.z = 1.18; khoi(n, new T.TorusGeometry(.268, .025, 6, 20, PI), mu, 0, 1.625, 0).rotation.y = T2;
   cha.add(n); return n;
 }
 
@@ -97,7 +92,7 @@ function gop(g) {
   for (const ds of nhom.values()) {
     if (ds.length < 2) continue; const hinh = ds.map(m => (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrixWorld)), kq = new T.BufferGeometry();
     for (const [ten, co] of [["position", 3], ["normal", 3], ["uv", 2]]) { const v = new Float32Array(hinh.reduce((s, h) => s + h.attributes[ten].array.length, 0)); let i = 0; for (const h of hinh) { v.set(h.attributes[ten].array, i); i += h.attributes[ten].array.length; } kq.setAttribute(ten, new T.BufferAttribute(v, co)); }
-    const m = new T.Mesh(kq, ds[0].material); m.castShadow = ds[0].castShadow; m.receiveShadow = true; g.parent.add(m); ds.forEach(x => { bo.push(x); x.geometry.dispose(); });
+    const m = new T.Mesh(kq, ds[0].material); m.castShadow = ds[0].castShadow; m.receiveShadow = true; m.renderOrder = ds[0].material.transparent ? 2 : 0; g.parent.add(m); ds.forEach(x => { bo.push(x); x.geometry.dispose(); });
   }
   bo.forEach(m => m.removeFromParent());
 }
@@ -107,31 +102,36 @@ export function dungPhong(canh, { tranh, bang, matBang, bieuDo, bangTinh, tienDo
   const s = new T.Group(); canh.add(s);
   const thep = vl(DEN, .5, .85), do_ = vl(0xc8321b, .35), da = vl(DA, .45), goN = go(["#8a5a35", "#94633c", "#7f512e", "#8e5e38"]), la = [vl(0x3f7a4c, .6), vl(0x2f6a40, .6), vl(0x558f58, .6)];
 
-  // Sàn gỗ, tường gạch, viền thép
-  hop(s, 17.4, .3, 12.4, 0x4a3524, 0, -.16, 0, 0); hop(s, 17, .02, 12, go(["#7b5a3e", "#6f5037", "#866347", "#745439"], [4, 8]), 0, 0, 0, 0);
-  const g = gach(); hop(s, 17.4, H, .2, g, 0, H / 2, -6.1, 0); hop(s, .2, H, 12.2, g, -8.6, H / 2, 0, 0);
-  hop(s, 17.4, .05, .24, DEN, 0, H + .02, -6.1, 0); hop(s, .24, .05, 12.2, DEN, -8.6, H + .02, 0, 0); hop(s, 17, .14, .05, DEN, 0, .08, -5.975, 0); hop(s, .05, .14, 12, DEN, -8.475, .08, 0, 0);
+  // Sàn gỗ, giàn thép mở phía sau và bên trái, lan can kính quanh nhà
+  const { x0, x1, z0, z1 } = NHA, X0 = (x0 + x1) / 2, kinh = new T.MeshStandardMaterial({ color: 0xcdeaf2, transparent: true, opacity: .22, roughness: .05, metalness: .1, depthWrite: false });
+  hop(s, x1 - x0 + .5, .33, z1 - z0 + .5, 0xd8d2c6, X0, -.18, 0, 0); hop(s, 17, .02, 12, go(["#8a6a4b", "#7d5e42", "#957455", "#84654a"], [4, 8]), 0, 0, 0, 0);
+  const canhKinh = (x, z, dai, xoay) => { const b = new T.Group(); b.position.set(x, 0, z); b.rotation.y = xoay; s.add(b); hop(b, dai, .06, .07, thep, 0, 1.12, 0, 0); hop(b, dai, .08, .1, thep, 0, .04, 0, 0); const n = Math.round(dai / 1.6); for (let i = 0; i <= n; i++) hop(b, .05, 1.1, .05, thep, dai * (i / n - .5), .55, 0, 0); hop(b, dai, .98, .02, kinh, 0, .58, 0, 0).castShadow = false; };
+  canhKinh(X0, z1 + .1, x1 - x0 + .2, 0); canhKinh(X0, z0 - .1, x1 - x0 + .2, 0); canhKinh(x1 + .1, 0, z1 - z0 + .2, T2); canhKinh(x0 - .1, 0, z1 - z0 + .2, T2);
+  for (const [x, z] of [[-8.6, -6.05], [-3.8, -6.05], [.4, -6.05], [4.1, -6.05], [8.45, -6.05], [8.45, -2.3], [-8.6, -.85], [-8.6, 3.35]]) hop(s, .14, H, .14, thep, x, H / 2, z, 0);
+  for (const z of [-6.05, -2.3]) hop(s, 17.25, .22, .12, thep, -.07, H, z, 0); for (const x of [-8.6, 8.45]) hop(s, .12, .22, x < 0 ? 9.5 : 3.9, thep, x, H, x < 0 ? -1.35 : -4.2, 0); hop(s, .1, .18, 5.7, thep, -7.05, H, .5, 0);
+  for (let i = 0; i < 24; i++) hop(s, .06, .14, 4.1, goN, -8.2 + i * .72, H + .17, -4.2, 0); for (let z = -1.6; z < 3.4; z += .72) hop(s, 1.9, .14, .06, goN, -7.8, H + .17, z, 0);
+
+  // Vách gạch cho hệ PCCC, vách gỗ treo bảng RFI, tum thang xuống nhà
+  const g = gach(); hop(s, 2.6, 2.7, .2, g, 7.1, 1.35, -6.1, 0); hop(s, 2.7, .07, .3, DEN, 7.1, 2.73, -6.1, 0); hop(s, .1, 3.2, 4, goN, -8.53, 1.6, 1.25, 0);
+  hop(s, 2.5, 3.2, 2.3, g, -9.78, 1.6, 4.3, 0); hop(s, 2.8, .14, 2.6, DEN, -9.78, 3.27, 4.3, 0);
+  tru(s, .75, 1.5, vl(0xc9d2d8, .3, .8), -10, 1.05, -4.3); for (const a of [0, 1, 2, 3]) hop(s, .08, .3, .08, thep, -10 + Math.cos(a * T2) * .55, .15, -4.3 + Math.sin(a * T2) * .55, 0);
+  for (const z of [-1.7, -.2]) { hop(s, .95, .8, 1.1, 0xeef1f2, -10.2, .45, z, .04); tru(s, .33, .03, 0x39424a, -9.71, .47, z).rotation.z = T2; }
 
   // Mảng tên công ty; hai mép chừa chỗ cho câu đối hoặc vòng nguyệt quế
   hop(s, 3.9, H - .1, .06, 0x23272a, -1.7, H / 2, -5.97, 0);
   const ten = khoi(s, new T.PlaneGeometry(2.5, 1.44), new T.MeshBasicMaterial({ transparent: true, toneMapped: false, map: anh(1024, 590, (c, w, h) => { c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `bold ${h * .29}px "Segoe UI",Arial,sans-serif`; c.fillText("DAU-OPC", w / 2, h * .36); c.fillStyle = "#e2703a"; c.fillRect(w * .3, h * .57, w * .4, 6); c.fillStyle = "#fff"; c.font = `${h * .115}px "Segoe UI",Arial,sans-serif`; c.fillText("KỸ THUẬT PCCC & QS", w / 2, h * .74); }) }), -1.7, 2.75, -5.92); ten.castShadow = false;
 
-  // Cửa sổ khung thép ô nhỏ
-  [-4.45, 1.05, 2.9].forEach((x, i) => {
-    const w = 1.4, h = 3.1, y = .9; khoi(s, new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: canhPho(i), toneMapped: false }), x, y + h / 2, -5.975).castShadow = false;
-    for (const q of [-1, 1]) { hop(s, .05, h, .12, thep, x + q * w / 2, y + h / 2, -5.94, 0); hop(s, .03, h, .07, thep, x + q * w / 4, y + h / 2, -5.94, 0); }
-    hop(s, .035, h, .08, thep, x, y + h / 2, -5.94, 0); for (let k = 0; k < 8; k++) hop(s, w, k % 7 ? .03 : .05, k % 7 ? .07 : .12, thep, x, y + h * k / 7, -5.94, 0); hop(s, w + .3, .08, .26, thep, x, y - .03, -5.88);
-  });
+  // Màn hình và bảng tiến độ gắn vào khung thép
+  for (const [x, w] of [[-6.7, 1], [5.15, .7]]) for (const q of [-1, 1]) hop(s, .07, H, .07, thep, x + q * w, H / 2, -6, 0);
   hop(s, 2.5, 1.5, .08, 0x14181c, -6.7, 2.65, -5.9, .03); tranh(s, 2.36, 1.36, -6.7, 2.65, -5.85, matBang(true)); hop(s, 1.75, 1.35, .06, DEN, 5.15, 2.7, -5.92); tranh(s, 1.62, 1.22, 5.15, 2.7, -5.88, tienDo);
 
-  // Hệ PCCC của văn phòng và ống gió
-  tru(s, .05, 16.6, do_, 0, H - .16, -5.45).rotation.z = T2; tru(s, .07, H - .1, do_, 8.25, H / 2, -5.7); for (let x = -7; x < 8; x += 2.8) { tru(s, .025, .14, do_, x, H - .26, -5.45); tru(s, .075, .02, 0xd9a441, x, H - .34, -5.45); }
+  // Hệ PCCC của văn phòng
+  tru(s, .05, 16.6, do_, 0, H - .2, -5.75).rotation.z = T2; tru(s, .07, H - .2, do_, 8.25, H / 2 - .1, -5.75); for (let x = -7; x < 8; x += 2.8) { tru(s, .025, .14, do_, x, H - .3, -5.75); tru(s, .075, .02, 0xd9a441, x, H - .38, -5.75); }
   hop(s, .8, 1.1, .24, do_, 7.35, 1.25, -5.86, .04); bang(s, "HỌNG\nNƯỚC", "#8f2412", .6, .44, 7.35, 1.42, -5.73);
   for (const x of [6.4, 6.68]) { tru(s, .1, .46, do_, x, .28, -5.75); cau(s, .1, do_, x, .51, -5.75); tru(s, .035, .12, 0x16222f, x, .64, -5.75); }
   hop(s, .46, .58, .12, 0xf2f4f5, 6.55, 1.95, -5.92, .03); hop(s, .32, .14, .02, sang(0x8fe0bd, .5), 6.55, 2.08, -5.85);
-  tru(s, .26, 11.6, vl(0x8f979c, .35, .8), -8, H - .3, 0).rotation.x = T2; for (let z = -5; z < 6; z += 1.4) khoi(s, new T.TorusGeometry(.265, .02, 6, 28), vl(0x767e83, .4, .8), -8, H - .3, z);
 
-  // Tường trái: kệ sách, bảng RFI, mũ bảo hộ, cửa EXIT
+  // Bên trái: kệ sách, bảng RFI, mũ bảo hộ, cửa EXIT
   const sach = [0x1f3d5a, 0xe8dcc2, 0x8d2f3a, 0x2d5a47, 0xe8dcc2, 0xc08a3e];
   for (let i = 0; i < 2; i++) {
     const z = -4.35 + i * 1.75; hop(s, .04, 3, 1.62, goN, -8.44, 1.5, z, 0); for (const q of [-1, 1]) hop(s, .46, 3, .06, thep, -8.24, 1.5, z + q * .82, 0); for (let t = 0; t < 6; t++) hop(s, .46, .045, 1.62, goN, -8.24, .1 + t * .575, z, 0);
@@ -178,20 +178,22 @@ export function dungPhong(canh, { tranh, bang, matBang, bieuDo, bangTinh, tienDo
   cumBom(s, 7.35, .75); hop(s, 1.9, .8, .6, goN, 7.2, .42, -1.4, .03); hop(s, 1.94, .05, .64, goN, 7.2, .85, -1.4); for (const x of [6.75, 7.65]) { hop(s, .84, .66, .02, goN, x, .42, -1.09, 0); hop(s, .02, .2, .03, thep, x + (x < 7 ? .32 : -.32), .45, -1.07, 0); } hop(s, .7, .3, .46, 0xf2f4f5, 6.75, 1.03, -1.4, .04); hop(s, .5, .02, .24, 0xffffff, 6.75, 1.05, -1.1, 0);
 
   // Cây xanh
-  const cay = (x, z, t) => { const b = new T.Group(); b.position.set(x, 0, z); b.scale.setScalar(t); s.add(b); khoi(b, new T.CylinderGeometry(.27, .19, .46, 24), 0x3a3f44, 0, .24, 0); tru(b, .25, .02, 0x3b2a1c, 0, .468, 0); tru(b, .022, .75, 0x6b4a2c, 0, .82, 0); for (let i = 0; i < 26; i++) { const a = i * 2.4, k = .36 - i * .007, l = khoi(b, new T.SphereGeometry(.17, 8, 6), la[i % 3], Math.sin(a) * k, .62 + i * .042, Math.cos(a) * k); l.scale.set(.5, .12, 1.25); l.rotation.set(-.55 + (i % 4) * .1, a, 0, "YXZ"); } };
+  const cay = (x, z, t) => { const b = new T.Group(); b.position.set(x, 0, z); b.scale.setScalar(t); s.add(b); khoi(b, new T.CylinderGeometry(.27, .19, .46, 24), 0x3a3f44, 0, .24, 0); tru(b, .25, .02, 0x3b2a1c, 0, .468, 0); tru(b, .022, .75, 0x6b4a2c, 0, .82, 0); for (let i = 0; i < 26; i++) { const a = i * 2.4, k = .36 - i * .007, l = khoi(b, new T.SphereGeometry(.17, 18, 12), la[i % 3], Math.sin(a) * k, .62 + i * .042, Math.cos(a) * k); l.scale.set(.5, .12, 1.25); l.rotation.set(-.55 + (i % 4) * .1, a, 0, "YXZ"); } };
   cay(-7.75, 5.4, 1.1); cay(7.9, 2.35, 1); cay(8, -3, 1.05); cay(-7.7, 1.95, .75);
-  for (const x of [-3.65, -.15, 3.35]) { hop(s, .36, .44, 1.2, goN, x, .23, -4.5, .03); for (let i = 0; i < 12; i++) { const k = (i % 3) - 1, l = khoi(s, new T.SphereGeometry(.13, 8, 6), la[i % 2 * 2], x + k * .08, .56 + (i % 4) * .05, -5 + i * .09); l.scale.set(.35, 1.4, .8); l.rotation.z = k * -.5; } }
+  for (const x of [-3.65, -.15, 3.35]) { hop(s, .36, .44, 1.2, goN, x, .23, -4.5, .03); for (let i = 0; i < 12; i++) { const k = (i % 3) - 1, l = khoi(s, new T.SphereGeometry(.13, 18, 12), la[i % 2 * 2], x + k * .08, .56 + (i % 4) * .05, -5 + i * .09); l.scale.set(.35, 1.4, .8); l.rotation.z = k * -.5; } }
 
-  // Đèn thả: bóng Edison dọc lối đi, hai chao đèn trên bàn họp
-  const day = (x, y, z) => tru(s, .008, H + .4 - y, thep, x, (H + .4 + y) / 2, z).castShadow = false, vangDen = sang(0xffc070, 2), chao = new T.MeshStandardMaterial({ color: DEN, side: 2, roughness: .4 });
-  for (let i = 0; i < 6; i++) { const x = -6.4 + i * 2.4, y = 3.1 + (i % 3) * .2; day(x, y, -2.3); tru(s, .035, .1, thep, x, y, -2.3); const l = cau(s, .085, vangDen, x, y - .12, -2.3); l.scale.y = 1.3; l.castShadow = false; }
-  for (const i of [-1, 1]) { const x = X + i * .95; day(x, 2.85, Z); khoi(s, new T.CylinderGeometry(.08, .34, .28, 28, 1, true), chao, x, 2.75, Z).castShadow = false; cau(s, .09, vangDen, x, 2.65, Z).castShadow = false; }
-  gop(s);
+  // Đèn thả: bóng Edison dọc dầm ngoài của giàn
+  const day = (x, y, z) => tru(s, .008, H - y, thep, x, (H + y) / 2, z).castShadow = false, vangDen = sang(0xffc070, 2);
+  for (let i = 0; i < 6; i++) { const x = -6.4 + i * 2.4, y = 3.5 + (i % 3) * .2; day(x, y, -2.3); tru(s, .035, .1, thep, x, y, -2.3); const l = cau(s, .085, vangDen, x, y - .12, -2.3); l.scale.y = 1.3; l.castShadow = false; }
+  // Bóng tiếp xúc mềm dưới chân đồ đạc
+  const mo = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: anh(256, 256, c => { const q = c.createRadialGradient(128, 128, 20, 128, 128, 128); q.addColorStop(0, "rgba(24,14,6,.55)"); q.addColorStop(.55, "rgba(24,14,6,.26)"); q.addColorStop(1, "rgba(24,14,6,0)"); c.fillStyle = q; c.fillRect(0, 0, 256, 256); }) });
+  for (const [x, z, w, d] of [...Object.values(vai).map(v => [v[2], -4, 3.3, 2.6]), [4.6, 3.7, 3.9, 2.8], [X, Z, 5.4, 3.8], [-5.1, 5.1, 4.8, 2], [-5.1, 4.05, 2, 1.1], [7.35, .75, 2.5, 1.9], [7.2, -1.4, 2.6, 1.3], [-8.1, -3.5, 1.7, 4.2], [-9.8, 4.3, 3.4, 3.2], [-7.75, 5.4, 1.1, 1.1], [7.9, 2.35, 1, 1], [8, -3, 1.1, 1.1], [-7.7, 1.95, .8, .8]]) { const m = khoi(s, new T.PlaneGeometry(w, d), mo, x, .032, z); m.rotation.x = -T2; m.castShadow = m.receiveShadow = false; }
+  const bien = dungBien(canh, gop);
+  gop(s); return bien;
 }
 
-/** Ánh sáng môi trường tự dựng để kim loại và da có phản chiếu nhẹ. */
+/** Ánh sáng môi trường lấy từ chính bầu trời, để kính và kim loại phản chiếu trời. */
 export function moiTruong(ve, s) {
-  const e = new T.Scene(), p = new T.PMREMGenerator(ve); e.background = new T.Color(0xb9b2a8);
-  for (const [c, m, w, h, ...o] of [[0xffffff, 5, 8, 5, 0, 9, 2], [0xfff0d8, 7, 4, 6, 9, 3, 5], [0xdbe9ff, 3, 5, 6, -9, 3, 4], [0x6b5a48, 1, 16, 16, 0, -8, .01]]) { const q = new T.Mesh(new T.BoxGeometry(w, h, .2), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(m) })); q.position.set(...o); q.lookAt(0, 0, 0); e.add(q); }
-  const kq = p.fromScene(e, .04); s.environment = kq.texture; s.environmentIntensity = .55; p.dispose(); e.traverse(m => { m.geometry?.dispose(); m.material?.dispose(); }); return kq;
+  const e = new T.Scene(), p = new T.PMREMGenerator(ve), t = taoTroi(true); e.add(t);
+  const kq = p.fromScene(e, .01, .1, 1000); s.environment = kq.texture; s.environmentIntensity = .75; p.dispose(); t.geometry.dispose(); t.material.dispose(); return kq;
 }

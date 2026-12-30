@@ -1,6 +1,8 @@
-// Văn phòng ảo 3D. Vị trí nhân vật lấy từ trạng thái phiếu việc, không gọi AI.
+// Văn phòng 3D ở tầng 1 homestay nhìn ra biển. Vị trí nhân vật lấy từ trạng thái phiếu việc, không gọi AI.
 import * as T from "./three.module.min.js";
 import { GHE_HOP, NEN, dungPhong, duong, hop, khoi, moiTruong, nguoi, tru, xoaVatLieu } from "./loft.js";
+import { NANG } from "./bien.js";
+import { taoRender } from "./render.js";
 import { trangTriTet } from "./tet.js";
 import { trangTriNoel } from "./noel.js";
 
@@ -20,20 +22,20 @@ export function trangThai(duAn) {
 }
 
 function bang(cha, chu, nen, w, h, x, y, z, xoay = 0) {
-  const o = document.createElement("canvas"); o.width = 512; o.height = Math.round(512 * h / w);
-  const g = o.getContext("2d"); g.fillStyle = nen; g.fillRect(0, 0, o.width, o.height);
+  const o = document.createElement("canvas"), W = 512, cao = Math.round(512 * h / w); o.width = W * 2; o.height = cao * 2;
+  const g = o.getContext("2d"); g.scale(2, 2); g.fillStyle = nen; g.fillRect(0, 0, W, cao);
   g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
   const dong = chu.split("\n"), phong = n => g.font = `bold ${n}px "Segoe UI",Arial,sans-serif`; phong(100);
-  phong(Math.min(o.height / (dong.length + .6), 100 * 450 / Math.max(...dong.map(s => g.measureText(s).width))));
-  dong.forEach((s, i) => g.fillText(s, 256, o.height * (i + .5) / dong.length));
-  const tx = new T.CanvasTexture(o); tx.colorSpace = T.SRGBColorSpace;
+  phong(Math.min(cao / (dong.length + .6), 100 * 450 / Math.max(...dong.map(s => g.measureText(s).width))));
+  dong.forEach((s, i) => g.fillText(s, 256, cao * (i + .5) / dong.length));
+  const tx = new T.CanvasTexture(o); tx.anisotropy = 8; tx.colorSpace = T.SRGBColorSpace;
   const m = khoi(cha, new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tx, toneMapped: false }), x, y, z); m.rotation.y = xoay; m.castShadow = false; return m;
 }
 
 /** Mặt phẳng có hình tự vẽ bằng canvas, không cần tệp ảnh. */
 function tranh(cha, w, h, x, y, z, ham, xoay = 0) {
-  const o = document.createElement("canvas"); o.width = 640; o.height = Math.round(640 * h / w); ham(o.getContext("2d"), o.width, o.height);
-  const tx = new T.CanvasTexture(o); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4;
+  const o = document.createElement("canvas"); const cao = Math.round(640 * h / w), g = o.getContext("2d"); o.width = 1280; o.height = cao * 2; g.scale(2, 2); ham(g, 640, cao);
+  const tx = new T.CanvasTexture(o); tx.anisotropy = 8; tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4;
   const m = khoi(cha, new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tx, toneMapped: false }), x, y, z); m.rotation.y = xoay; m.castShadow = false; return m;
 }
 const net = (g, mau, day, ...d) => { g.strokeStyle = mau; g.lineWidth = day; g.beginPath(); d.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
@@ -73,26 +75,28 @@ function cumBom(s, x, z) {
   for (const k of [-.28, .28]) { hop(b, 1.25, .06, .3, 0x33475b, -.05, .58, k); tru(b, .13, .5, 0x2f6ea5, -.35, .77, k).rotation.z = tr; for (let i = 0; i < 4; i++) tru(b, .145, .025, 0x255a88, -.52 + i * .11, .77, k).rotation.z = tr; tru(b, .15, .14, d, .1, .77, k).rotation.z = tr; tru(b, .055, .36, d, .1, 1, k); tru(b, .09, .03, d, .1, 1.05, k); const v = khoi(b, new T.TorusGeometry(.08, .016, 8, 20), 0xe0a21b, .1, 1.1, k + .12); v.rotation.x = 0; }
   tru(b, .07, .95, d, .1, 1.2, 0).rotation.x = tr; tru(b, .07, .6, d, .1, 1.2, -.4); tru(b, .06, .03, 0xffffff, .1, 1.32, .3); hop(b, .3, .62, .26, 0xb8321a, .62, .86, 0); hop(b, .2, .12, .02, 0x9fe0c0, .62, 1.02, .14);
 }
-export function moVanPhong(khung, chon, kieu = "khong") {
-  const ve = new T.WebGLRenderer({ antialias: true }); ve.setPixelRatio(Math.min(devicePixelRatio, 2)); ve.shadowMap.enabled = true; ve.shadowMap.type = T.PCFSoftShadowMap;
+/** `net`: "auto" vẽ kỹ như ảnh render khi đứng yên, "dong" luôn chuyển động, "nhe" cho máy yếu. Máy chậm thì tự giảm độ nét. */
+export function moVanPhong(khung, chon, kieu = "khong", net = "auto") {
+  const ve = new T.WebGLRenderer({ antialias: true }); let tiLe = net === "nhe" ? 1 : Math.max(1.5, Math.min(devicePixelRatio, 2)), cham = 0, dem = 0; ve.setPixelRatio(tiLe); ve.shadowMap.enabled = true; ve.shadowMap.type = T.PCFShadowMap;
   ve.domElement.setAttribute("aria-hidden", "true"); khung.append(ve.domElement);
-  const s = new T.Scene(); s.background = new T.Color(NEN); ve.toneMapping = T.ACESFilmicToneMapping; ve.toneMappingExposure = .95; const mt = moiTruong(ve, s);
-  s.add(new T.HemisphereLight(0xffffff, 0xb09a80, 1.2)); const den = new T.DirectionalLight(0xffe6c8, 2.6); den.position.set(7, 13, 9); den.castShadow = true;
-  den.shadow.mapSize.set(2048, 2048); Object.assign(den.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 }); den.shadow.bias = -.0006; s.add(den);
-  dungPhong(s, { tranh, bang, matBang, bieuDo, bangTinh, tienDo, cumBom, vai: VAI });
-  const mayQuay = new T.PerspectiveCamera(36, 1, .1, 100), goc = { a: .5, b: .6, r: 23.5 }, dung = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const s = new T.Scene(); s.background = new T.Color(NEN); ve.toneMapping = T.ACESFilmicToneMapping; ve.toneMappingExposure = .9; const mt = moiTruong(ve, s);
+  const hemi = new T.HemisphereLight(0xe8f4ff, 0xcdb48c, .35); s.add(hemi); const den = new T.DirectionalLight(0xffedd0, 3.6); den.position.copy(NANG).multiplyScalar(40); den.castShadow = true;
+  const bd = net === "nhe" ? 2048 : 4096; den.shadow.mapSize.set(bd, bd); Object.assign(den.shadow.camera, { left: -22, right: 22, top: 20, bottom: -22, near: 5, far: 80 }); den.shadow.radius = 2.2; den.shadow.bias = -.0004; den.shadow.normalBias = .02; s.add(den);
+  const bien = dungPhong(s, { tranh, bang, matBang, bieuDo, bangTinh, tienDo, cumBom, vai: VAI });
+  const mayQuay = new T.PerspectiveCamera(40, 1, .5, 1000), goc = { a: .58, b: .4, r: 30 }, dung = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const chu = nguoi(s, 0x1f3a57, 0xffffff); chu.position.set(4.6, -.06, 4.33); chu.rotation.y = Math.PI; chu.chan.forEach(k => k.rotation.x = -1.45); chu.tay.forEach(k => k.rotation.x = -.9);
+  const chu = nguoi(s, 0x1f3a57); chu.position.set(4.6, -.06, 4.33); chu.rotation.y = Math.PI; chu.chan.forEach(k => k.rotation.x = -1.45); chu.tay.forEach(k => k.rotation.x = -.9);
+  const kyThuat = net === "auto" ? taoRender(ve, s, mayQuay, den, { hemi }) : null; let yen = 0, thoiGian = 0, cu = "";
   const nv = {};
   Object.entries(VAI).forEach(([k, [ten, c, x]], i) => {
-    const n = nguoi(s, c, k === "check" ? 0xffffff : c), nh = document.createElement("button");
+    const n = nguoi(s, c, [0x2b1d14, 0x15161a, 0x4a2f1c, 0x24262b][i]), nh = document.createElement("button");
     nh.className = "nhan-nv"; nh.onclick = () => chon(k); khung.append(nh);
     // Mỗi điểm: x, z, hướng nhìn
     nv[k] = { n, nh, ten, i, cho: { ban: [x, -3.32, Math.PI], kiem: [6.3 - i * 1.3, -.6, Math.PI], duyet: [2.8 + i * 1.2, 1.9, 0], rfi: [-7.2, -.5 + i * .75, -Math.PI / 2], nghi: i < 2 ? [-6.4 + i * 2.3, 5.05, Math.PI] : [...GHE_HOP[i - 2], Math.PI] }, dau: true };
   });
   // Mỗi kiểu trang trí chỉ dựng khi được chọn lần đầu.
-  const TAO = { tet: trangTriTet, noel: trangTriNoel }, daDung = {}; let nay = null;
-  const trangTri = k => { if (TAO[k] && !daDung[k]) daDung[k] = TAO[k](s, { hop, tru, khoi, tranh, nguoi: [chu, ...Object.values(nv).map(v => v.n)] }); for (const [x, d] of Object.entries(daDung)) d.bat(x === k); nay = daDung[k]; };
+  const TAO = { tet: trangTriTet, noel: trangTriNoel }, daDung = {}; let nay = null, kieuNay = "";
+  const trangTri = k => { if (TAO[k] && !daDung[k]) daDung[k] = TAO[k](s, { hop, tru, khoi, tranh, nguoi: [chu, ...Object.values(nv).map(v => v.n)] }); for (const [x, d] of Object.entries(daDung)) d.bat(x === k); nay = daDung[k]; kieuNay = k; };
   trangTri(kieu);
   const NOI = { cho_duyet: "duyet", cho_kiem: "kiem", dang_lam: "ban", moi: "ban", cho_rfi: "rfi", nghi: "nghi" };
   function capNhat(tt) {
@@ -103,23 +107,34 @@ export function moVanPhong(khung, chon, kieu = "khong") {
     }
   }
 
-  let keo = null; const o = ve.domElement;
-  o.onpointerdown = e => { keo = [e.clientX, e.clientY]; o.setPointerCapture(e.pointerId); };
-  o.onpointermove = e => { if (!keo) return; goc.a = T.MathUtils.clamp(goc.a - (e.clientX - keo[0]) * .005, -.15, 1.35); goc.b = T.MathUtils.clamp(goc.b + (e.clientY - keo[1]) * .004, .25, 1.3); keo = [e.clientX, e.clientY]; };
+  const tam = new T.Vector2(.2, .8); let keo = null; const o = ve.domElement; o.oncontextmenu = e => e.preventDefault();
+  o.onpointerdown = e => { keo = [e.clientX, e.clientY]; keo.doi = e.button === 2 || e.shiftKey; o.setPointerCapture(e.pointerId); };
+  o.onpointermove = e => { if (!keo) return;
+    if (keo.doi) { const m = goc.r * .0014, x = (e.clientX - keo[0]) * m, z = (e.clientY - keo[1]) * m / Math.max(.35, Math.sin(goc.b)), c = Math.cos(goc.a), n = Math.sin(goc.a); tam.set(T.MathUtils.clamp(tam.x - x * c - z * n, -17, 16), T.MathUtils.clamp(tam.y + x * n - z * c, -12, 15)); keo[0] = e.clientX; keo[1] = e.clientY; return; }
+    goc.a -= (e.clientX - keo[0]) * .005; goc.b = T.MathUtils.clamp(goc.b + (e.clientY - keo[1]) * .004, .06, 1.3); keo = [e.clientX, e.clientY]; };
   o.onpointerup = o.onpointercancel = () => keo = null;
-  o.addEventListener("wheel", e => { e.preventDefault(); goc.r = T.MathUtils.clamp(goc.r + e.deltaY * .012, 11, 30); }, { passive: false });
+  o.addEventListener("wheel", e => { e.preventDefault(); goc.r = T.MathUtils.clamp(goc.r + e.deltaY * .02, 9, 60); }, { passive: false });
 
   const p = new T.Vector3(); let truoc = 0;
   function khungHinh(ms) {
-    if (!khung.isConnected) { ve.setAnimationLoop(null); s.traverse(m => { m.geometry?.dispose(); m.material?.map?.dispose(); m.material?.dispose(); }); mt.dispose(); xoaVatLieu(); ve.dispose(); return; }
+    if (!khung.isConnected) { ve.setAnimationLoop(null); s.traverse(m => { m.geometry?.dispose(); m.material?.map?.dispose(); m.material?.dispose(); }); mt.dispose(); bien.xoa(); kyThuat?.xoa(); xoaVatLieu(); ve.dispose(); return; }
     const t = ms / 1000, dt = Math.min(t - truoc, .1), w = khung.clientWidth, h = khung.clientHeight; truoc = t;
+    // Máy chậm thì giảm dần độ nét để không giật.
+    if (net !== "nhe" && !kyThuat?.n && t > 3 && ++dem && (cham += dt) > 2) { if (dem / cham < 24 && tiLe > 1) ve.setPixelRatio(tiLe = Math.max(1, tiLe - .25)); cham = dem = 0; }
     if (o.clientWidth !== w || o.clientHeight !== h) { ve.setSize(w, h); mayQuay.aspect = w / h; mayQuay.updateProjectionMatrix(); }
     const r = goc.r * Math.max(1, 1.45 / mayQuay.aspect);
-    mayQuay.position.set(Math.sin(goc.a) * Math.cos(goc.b) * r, Math.sin(goc.b) * r, Math.cos(goc.a) * Math.cos(goc.b) * r); mayQuay.lookAt(-.1, .7, .5);
+    // Nhìn ra sân thì hạ điểm nhìn xuống mặt đất.
+    const xa = Math.max(tam.x - 8.7, -11.4 - tam.x, Math.abs(tam.y) - 6.4, 0), cao = -.2 - 2.8 * T.MathUtils.smoothstep(xa, 0, 2);
+    mayQuay.position.set(tam.x + Math.sin(goc.a) * Math.cos(goc.b) * r, Math.max(-3.2, cao + Math.sin(goc.b) * r), tam.y + Math.cos(goc.a) * Math.cos(goc.b) * r); mayQuay.lookAt(tam.x, cao, tam.y);
+    // Đứng yên hơn 1,5 giây thì chuyển sang vẽ kỹ; vừa đụng vào là chuyển động lại ngay.
+    const dang = [tam.x, tam.y, goc.a, goc.b, goc.r, w, h, tiLe, kieuNay, ...Object.values(nv).map(v => v.tt)].join(); let dungYen = dang === cu && !keo; cu = dang;
+    for (const v of Object.values(nv)) if (v.dich && Math.hypot(v.dich[0] - v.n.position.x, v.dich[1] - v.n.position.z) > .05) dungYen = false;
+    if (!dungYen) { yen = t; kyThuat?.dung(); } else if (kyThuat && t - yen > 1.5) { kyThuat.them(); return; }
+    thoiGian += dt;
     for (const v of Object.values(nv)) {
       if (!v.dich) continue;
       const n = v.n; while (v.di.length > 1 && Math.hypot(v.di[0][0] - n.position.x, v.di[0][1] - n.position.z) < .06) v.di.shift();
-      const dx = v.di[0][0] - n.position.x, dz = v.di[0][1] - n.position.z, xa = Math.hypot(dx, dz), di = xa > .04, buoc = Math.min(xa, dt * 2.4), nhip = dung ? 0 : t * 9 + v.i;
+      const dx = v.di[0][0] - n.position.x, dz = v.di[0][1] - n.position.z, xa = Math.hypot(dx, dz), di = xa > .04, buoc = Math.min(xa, dt * 2.4), nhip = dung ? 0 : thoiGian * 9 + v.i;
       if (di) { n.position.x += dx / xa * buoc; n.position.z += dz / xa * buoc; n.rotation.y = Math.atan2(dx, dz); } else n.rotation.y = v.dich[2];
       const ngoi = !di && (NOI[v.tt] === "ban" || v.tt === "nghi");
       n.position.y = ngoi ? -.06 : 0;
@@ -127,7 +142,7 @@ export function moVanPhong(khung, chon, kieu = "khong") {
       n.tay.forEach((k, i) => k.rotation.x = di ? -Math.sin(nhip + i * Math.PI) * .6 : v.tt === "dang_lam" ? -1.15 + Math.sin(nhip * 1.6 + i * 2) * .09 : v.tt === "cho_duyet" && i ? -2.7 + Math.sin(nhip * .4) * .15 : ngoi ? -.5 : 0);
       p.set(n.position.x, 2.25, n.position.z).project(mayQuay); v.nh.style.transform = `translate(-50%,-100%) translate(${(p.x + 1) / 2 * w}px,${(1 - p.y) / 2 * h}px)`;
     }
-    if (nay && !dung) nay.bay(t);
+    if (!dung) { bien.bay(thoiGian); nay?.bay(thoiGian); }
     ve.render(s, mayQuay);
   }
   ve.setAnimationLoop(khungHinh);

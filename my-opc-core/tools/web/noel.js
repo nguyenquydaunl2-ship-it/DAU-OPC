@@ -1,4 +1,4 @@
-// Trang trí Giáng sinh cho Văn phòng ảo. Tách riêng để tắt hoặc bỏ mà không đụng phần văn phòng.
+// Trang trí Giáng sinh cho Văn phòng 3D. Tách riêng để tắt hoặc bỏ mà không đụng phần văn phòng.
 import * as T from "./three.module.min.js";
 
 /** Số giả ngẫu nhiên cố định để cảnh không đổi mỗi lần mở. */
@@ -48,8 +48,8 @@ export function trangTriNoel(s, { hop, tru, khoi, tranh, nguoi }) {
     for (const i of [-1, 1]) { const n = khoi(g, new T.ConeGeometry(.1, .22, 4), DO, x + i * .11, 1.94, -5.74); n.rotation.z = i * T2; } cau(g, .05, VANG, x, 1.94, -5.7);
   }
 
-  // Mũ ông già Noel cho mọi người, đội ngoài mũ bảo hộ
-  const mu = nguoi.map(n => { const m = new T.Group(); n.add(m); tru(m, .31, .1, TRANG, 0, 1.76, 0); const c = khoi(m, new T.ConeGeometry(.29, .46, 16), DO, .03, 2.02, 0); c.rotation.z = -.16; cau(m, .08, TRANG, .1, 2.27, 0); return m; });
+  // Mũ ông già Noel cho mọi người, ôm sát tóc
+  const mu = nguoi.map(n => { const m = new T.Group(); m.scale.setScalar(.84); m.position.y = .22; n.add(m); tru(m, .31, .1, TRANG, 0, 1.76, 0); const c = khoi(m, new T.ConeGeometry(.29, .46, 16), DO, .03, 2.02, 0); c.rotation.z = -.16; cau(m, .08, TRANG, .1, 2.27, 0); return m; });
 
   // Tuyết rơi nhẹ
   const SO = 260, vt = new Float32Array(SO * 3), goc = Array.from({ length: SO }, () => [r() * 17 - 8.5, r() * 4.2, r() * 12 - 6, .22 + r() * .28, r() * 6]);
